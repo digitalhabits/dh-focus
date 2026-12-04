@@ -2208,8 +2208,22 @@
                 const tabs = document.querySelectorAll('[data-testid="primaryColumn"] [role="tablist"] > [role="presentation"] > div[role="tab"]');
                 if (tabs.length > 1 && tabs[0].getAttribute('aria-selected') === 'true') tabs[1].click();
             }
+            // Replies: on a post's page, everything listed below the post itself (article[tabindex="-1"],
+            // which also holds the reply box). X only keeps on-screen rows in the page, so remember the
+            // post's position and compare rows by their translateY once it has scrolled away.
+            if (!/^\/[^/]+\/status\/\d+/.test(window.location.pathname)) {
+                document.querySelectorAll('[data-dh-reply]').forEach(row => row.removeAttribute('data-dh-reply'));
+                return;
+            }
+            const rows = document.querySelectorAll('[data-testid="primaryColumn"] [data-testid="cellInnerDiv"]');
+            const rowY = row => parseFloat((row.style.transform.match(/translateY\(([-\d.]+)px\)/) || [])[1]);
+            const focal = [...rows].find(row => row.querySelector('article[tabindex="-1"]'));
+            if (focal) xFocalPost = { path: window.location.pathname, y: rowY(focal) };
+            if (!xFocalPost || xFocalPost.path !== window.location.pathname) return;
+            rows.forEach(row => row.toggleAttribute('data-dh-reply', rowY(row) > xFocalPost.y));
         }
     };
+    let xFocalPost = null;
     if (postTaggers[currentPlatform]) {
         let tagQueued = false;
         const runTagger = () => { tagQueued = false; try { postTaggers[currentPlatform](); } catch (e) { /* never break the page */ } };

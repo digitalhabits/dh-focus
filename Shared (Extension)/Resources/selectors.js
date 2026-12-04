@@ -93,6 +93,9 @@ const cssSelectors = {
     // Explore page: hide its tab strip and content so only the search box is left (search results pages have no /explore/tabs/ links).
     xExploreFeedCssOn: '',
     xExploreFeedCssOff: '[data-testid="primaryColumn"]:has(a[role="tab"][href^="/explore/tabs/"]) :is(nav[role="navigation"]:has(a[role="tab"][href^="/explore/tabs/"]), section[role="region"]) { display: none !important; }',
+    // Replies: content.js tags rows listed below the post on a post's page with data-dh-reply.
+    xRepliesCssOn: '',
+    xRepliesCssOff: '[data-testid="primaryColumn"] div[data-testid="cellInnerDiv"][data-dh-reply] { display: none !important; }',
     xTimelineCssOn: 'div[data-testid="cellInnerDiv"]:has(article[data-testid="tweet"]) { visibility: visible !important; }',
     xTimelineCssOff: 'div[data-testid="cellInnerDiv"]:has(article[data-testid="tweet"]), div[data-testid="cellInnerDiv"]:has(> div.r-j5o65s.r-qklmqi.r-1adg3ll.r-1ny4l3l > button[role="button"]), div[data-testid="cellInnerDiv"]:has(h2[role="heading"]):has(+ div[data-testid="cellInnerDiv"] article[data-testid="tweet"]) { visibility: hidden !important; } div[data-testid="primaryColumn"] div[data-testid="cellInnerDiv"]:has(li[id*="search-grid"]) { visibility: hidden !important; } div[data-testid="primaryColumn"] div[data-testid="cellInnerDiv"]:has(ul[aria-owns*="search-grid"]) { visibility: hidden !important; }',
 

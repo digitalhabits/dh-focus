@@ -17,6 +17,7 @@ This update comes with some useful new features.
 - X: new option to hide the "For you" tab. Home then opens on Following.
 - X: new option to hide the Explore page's content, leaving only the search
   box.
+- X: new option to hide the replies under a post.
 - Instagram: new option to hide suggested posts from accounts you don't follow
   in your feed. This works when Instagram is set to English.
 - Instagram: new option to hide the Reposts tab on profiles.
