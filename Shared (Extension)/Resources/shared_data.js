@@ -32,13 +32,13 @@ const elementsThatCanBeHidden = [
     "youtubeShorts", "youtubeSubscriptions", "youtubeYou", "youtubeHistory", "youtubeExplore", "youtubeMore",
     "youtubeRelated", /* "youtubeSidebar", */ "youtubeComments", "youtubeViews", "youtubeLikes", "youtubeSubscribers",
     // X (Twitter)
-    "xExplore", "xNotifications", "xGrok", "xNews", "xTrends", "xFollow", "xTimeline",
+    "xExplore", "xNotifications", "xGrok", "xNews", "xTrends", "xFollow", "xForYou", "xExploreFeed", "xTimeline",
     // Facebook
     "facebookStories", "facebookReels", "facebookSuggestedFollows", "facebookSuggestedGroups", "facebookFeed", "facebookContacts", "facebookGroupChats", "facebookNotifications", "facebookNotificationBadges", "facebookOpenApp",
     // LinkedIn
     "linkedinNews", "linkedinNotifications", "linkedinFeed",
     // Instagram
-    "instagramFeed", "instagramSearchFeed", "instagramStories", "instagramMutedStories", "instagramExplore", "instagramReels", "instagramSuggestedFollows", "instagramComments", "instagramNotificationBadges",
+    "instagramFeed", "instagramSearchFeed", "instagramStories", "instagramMutedStories", "instagramExplore", "instagramReels", "instagramSuggestedFollows", "instagramSuggestedPosts", "instagramReposts", "instagramComments", "instagramNotificationBadges",
     // WhatsApp
     "whatsappPreview", "whatsappStatus", "whatsappChannels", "whatsappCommunities", "whatsappArchived", "whatsappProfilePictures", "whatsappNotificationPrompt",
     // Google

@@ -2187,6 +2187,38 @@
     // Also poll every 1 second as a safety net
     setInterval(applySettingsFromStorage, 1000);
 
+    // Some posts are only recognisable by their visible label, which CSS can't match.
+    // Tag them with a data attribute so plain CSS options (selectors.js) can hide them;
+    // the tag alone changes nothing, so this is safe whether or not the option is on.
+    const postTaggers = {
+        // English UI only: Instagram's markup gives suggested posts no other marker.
+        instagram: () => {
+            // Re-check every post each time: the feed may reuse post elements for new content.
+            document.querySelectorAll('main article').forEach(article => {
+                const suggested = [...article.querySelectorAll('span')].some(span => span.childElementCount === 0 && span.textContent.trim() === 'Suggested for you');
+                article.toggleAttribute('data-dh-suggested', suggested);
+            });
+        },
+        x: () => {
+            // Scope the For You tab rule to the home timeline (other pages have tab strips too).
+            const onHome = window.location.pathname === '/home';
+            document.documentElement.toggleAttribute('data-dh-x-home', onHome);
+            // With the For You tab hidden, leave it for the next tab (Following) if X opened on it.
+            if (onHome && lastAppliedSettings.xForYou === 'hidden') {
+                const tabs = document.querySelectorAll('[data-testid="primaryColumn"] [role="tablist"] > [role="presentation"] > div[role="tab"]');
+                if (tabs.length > 1 && tabs[0].getAttribute('aria-selected') === 'true') tabs[1].click();
+            }
+        }
+    };
+    if (postTaggers[currentPlatform]) {
+        let tagQueued = false;
+        const runTagger = () => { tagQueued = false; try { postTaggers[currentPlatform](); } catch (e) { /* never break the page */ } };
+        new MutationObserver(() => {
+            if (!tagQueued) { tagQueued = true; requestAnimationFrame(runTagger); }
+        }).observe(document.documentElement, { childList: true, subtree: true });
+        runTagger();
+    }
+
     // --- Handle session override messages and export for Save ---
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (!message || !message.type) return;

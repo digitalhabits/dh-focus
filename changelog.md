@@ -8,6 +8,19 @@ platform tags, and Internal). Store “What’s New” / AMO notes are generated
 `scripts/changelog-to-store-whats-new.js` (excludes Internal; keeps untagged
 plus platform-relevant tags; strips markdown).
 
+## v6.12.0
+
+This update comes with some useful new features.
+
+### Hide Distracting Elements
+
+- X: new option to hide the "For you" tab. Home then opens on Following.
+- X: new option to hide the Explore page's content, leaving only the search
+  box.
+- Instagram: new option to hide suggested posts from accounts you don't follow
+  in your feed. This works when Instagram is set to English.
+- Instagram: new option to hide the Reposts tab on profiles.
+
 ## v6.11.1
 
 This update comes with some design improvements and under-the-hood improvements.
