@@ -8,6 +8,29 @@ platform tags, and Internal). Store “What’s New” / AMO notes are generated
 `scripts/changelog-to-store-whats-new.js` (excludes Internal; keeps untagged
 plus platform-relevant tags; strips markdown).
 
+## v6.11.1
+
+This update comes with some design improvements and under-the-hood improvements.
+
+### Branding
+
+- [ios] On the iPhone and iPad home screen, the app is now called DH Focus, so
+  the name is no longer cut off.
+
+### Hide Distracting Elements
+
+- LinkedIn: hiding the feed works again. LinkedIn moved the feed into new
+  "For you" and "Network" tabs, and both are now hidden.
+- YouTube: hiding views now also hides the view count under the video you are
+  watching.
+- Instagram: hiding comments now also hides the comment button and the number
+  of comments under posts.
+
+### Internal
+
+- The popup shows the "cannot run on this page" message as plain text, so text
+  from a page's address is never read as markup.
+
 ## v6.11.0
 
 This update comes with some useful new features, design improvements, and under-the-hood improvements.
