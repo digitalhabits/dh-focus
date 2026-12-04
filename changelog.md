@@ -25,6 +25,9 @@ This update comes with some design improvements and under-the-hood improvements.
   watching.
 - Instagram: hiding comments now also hides the comment button and the number
   of comments under posts.
+- YouTube on phones: hiding search, Shorts, views, likes and profile pictures
+  works again, and hiding Subscriptions no longer hides the You tab.
+- Google: sponsored results further down the page are now highlighted too.
 
 ### Internal
 
