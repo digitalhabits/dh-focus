@@ -10,7 +10,7 @@
 //       { "blocklistId": "...", "name": "No Twitter", "emoji": "🐦",
 //         "color": "#A0CED9", "mode": "blocklist" | "allowlist",
 //         "domains": ["twitter.com","x.com"],
-//         "source": "schedule", "endsAt": 1745123400000,
+//         "source": "schedule" | "activeBlock" | "classroom", "endsAt": 1745123400000,
 //         "startedAt": 1745087400000 }, ...
 //     ] }
 // `blocks` is optional — older native-host builds that omit it still work,
@@ -94,6 +94,7 @@ function websiteRulesSignature(domains, blocks) {
           id: b.blocklistId || "",
           mode: blockModeIsAllowlist(b.mode) ? "allowlist" : "blocklist",
           domains: b.domains.map(d => String(d).toLowerCase()),
+          ...(b.source === "classroom" ? { classroom: true } : {}),
         }))
     : [];
   return JSON.stringify({
@@ -204,14 +205,19 @@ function updateTabToBlocked(tabId, url) {
 }
 
 // Pick the most salient active block for a given URL. When a domain
-// sits in multiple active rules, mirror the native-host / Automation rulebook:
-// blocklist hits win, otherwise attribute allowlist-caused redirects to the
-// earliest-started active allowlist that excludes the host.
+// sits in multiple active rules, show the room if its rules restrict the site.
+// For personal rules, prefer blocklist hits and then the earliest active
+// allowlist that excludes the host, as native Automation does.
 function blockInfoForUrl(url) {
   if (!url || activeBlocks.length === 0) return null;
   if (!isBlocked(url)) return null;
   const host = hostnameOf(url);
   if (!host) return null;
+  const classroom = activeWebsiteBlocks().find(block =>
+    block.source === "classroom" &&
+    block.domains.some(domain => domainMatches(host, domain)) !== blockModeIsAllowlist(block.mode)
+  );
+  if (classroom) return classroom;
   for (const block of activeWebsiteBlocks()) {
     if (blockModeIsAllowlist(block.mode)) continue;
     if (block.domains.some(d => domainMatches(host, d))) {
@@ -324,6 +330,14 @@ function restoreUnblockedTabs() {
       if (!originalUrl || !isHttpUrl(originalUrl)) continue;
       if (!isBlocked(originalUrl)) {
         chrome.tabs.update(tab.id, { url: originalUrl });
+        continue;
+      }
+      const params = new URL(url).searchParams;
+      const previousRoom = params.get("source") === "classroom" ? params.get("id") : null;
+      const info = blockInfoForUrl(originalUrl);
+      const currentRoom = info?.source === "classroom" ? info.blocklistId : null;
+      if (previousRoom !== currentRoom) {
+        updateTabToBlocked(tab.id, originalUrl);
       }
     }
   });

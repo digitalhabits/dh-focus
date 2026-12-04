@@ -44,7 +44,11 @@
   const da = (navigator.language || "").toLowerCase().startsWith("da");
   const subtitleEl = document.getElementById("subtitle");
   if (subtitleEl) {
-    if (blockMode === "allowlist") {
+    if (source === "classroom") {
+      subtitleEl.textContent = blockMode === "allowlist"
+        ? (da ? "Denne hjemmeside er ikke tilladt i denne undervisningssession." : "This site isn't allowed in this classroom session.")
+        : (da ? "Denne hjemmeside er blokeret i denne undervisningssession." : "This site is blocked by this classroom session.");
+    } else if (blockMode === "allowlist") {
       subtitleEl.textContent = da
         ? "Dette websted er ikke et af dem, du har givet dig selv lov til at bruge."
         : "This site isn't one of the ones you've allowed yourself to use.";
@@ -117,7 +121,10 @@
   }
 
   // ---- Source (manual vs schedule) ------------------------------------
-  if (source === "schedule") {
+  if (source === "classroom") {
+    setText("source-value", da ? "Undervisningsrum" : "Classroom");
+    show("row-source");
+  } else if (source === "schedule") {
     setText("source-value", "On schedule");
     show("row-source");
   } else if (source === "manual") {
