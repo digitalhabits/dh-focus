@@ -2051,7 +2051,8 @@
                                             cssToApply = cssSelectors[item + "Css" + state];
                                             lastAppliedSettings[item] = state;
                                         } else if (item === "linkedinFeed") {
-                                            let isMainFeed = window.location.pathname === '/' || window.location.pathname === '/feed' || window.location.pathname === '/feed/';
+                                            // /feed/ now redirects to tab paths such as /feed/foryou/; single posts (/feed/update/) are caught by isViewingPost first.
+                                            let isMainFeed = window.location.pathname === '/' || /^\/feed(?:\/|$)/.test(window.location.pathname);
                                             let isViewingPost = window.location.pathname.includes('/feed/update') || window.location.search.includes('highlightedUpdateUrn');
 
                                             if (statusValue === true) {
@@ -2337,9 +2338,8 @@
                                 lastAppliedSettings[item] = state;
                             } else if (item === "linkedinFeed") {
                                 // 3-state logic: Hidden (Main Feed) / Focused (View Post) / Visible (User ON)
-                                let isMainFeed = window.location.pathname === '/' ||
-                                    window.location.pathname === '/feed' ||
-                                    window.location.pathname === '/feed/';
+                                // /feed/ now redirects to tab paths such as /feed/foryou/; single posts (/feed/update/) are caught by isViewingPost first.
+                                let isMainFeed = window.location.pathname === '/' || /^\/feed(?:\/|$)/.test(window.location.pathname);
                                 let isViewingPost = window.location.pathname.includes('/feed/update') || window.location.search.includes('highlightedUpdateUrn');
 
                                 if (statusValue === true) {
