@@ -2203,23 +2203,41 @@
             // Scope the For You tab rule to the home timeline (other pages have tab strips too).
             const onHome = window.location.pathname === '/home';
             document.documentElement.toggleAttribute('data-dh-x-home', onHome);
-            // With the For You tab hidden, leave it for the next tab (Following) if X opened on it.
+            // With the For You tab hidden, leave it for Following if X opened on For You.
             if (onHome && lastAppliedSettings.xForYou === 'hidden') {
-                const tabs = document.querySelectorAll('[data-testid="primaryColumn"] [role="tablist"] > [role="presentation"] > div[role="tab"]');
-                if (tabs.length > 1 && tabs[0].getAttribute('aria-selected') === 'true') tabs[1].click();
+                // Site rebuilt in Dec 2026: tabs are buttons named by data-pinned-timeline.
+                const forYou = document.querySelector('main [role="tab"][data-pinned-timeline="for-you"]');
+                const following = document.querySelector('main [role="tab"][data-pinned-timeline="following"]');
+                if (forYou && following) {
+                    if (forYou.getAttribute('aria-selected') === 'true') following.click();
+                } else {
+                    // Earlier site: the first two div tabs.
+                    const tabs = document.querySelectorAll('[data-testid="primaryColumn"] [role="tablist"] > [role="presentation"] > div[role="tab"]');
+                    if (tabs.length > 1 && tabs[0].getAttribute('aria-selected') === 'true') tabs[1].click();
+                }
             }
-            // Replies: on a post's page, everything listed below the post itself (article[tabindex="-1"],
-            // which also holds the reply box). X only keeps on-screen rows in the page, so remember the
-            // post's position and compare rows by their translateY once it has scrolled away.
+            // Replies: on a post's page, tag every row listed below the post itself.
             if (!/^\/[^/]+\/status\/\d+/.test(window.location.pathname)) {
                 document.querySelectorAll('[data-dh-reply]').forEach(row => row.removeAttribute('data-dh-reply'));
                 return;
             }
+            // Site rebuilt in Dec 2026: rows are li[data-index] in order; the post itself is the one
+            // article not wrapped in a link. The numbers stay put while X drops off-screen rows.
+            const items = document.querySelectorAll('main li[data-index]');
+            if (items.length) {
+                const focalItem = [...items].find(li => { const a = li.querySelector('article'); return a && !a.closest('[role="link"]'); });
+                if (focalItem) xFocalPost = { path: window.location.pathname, index: Number(focalItem.dataset.index) };
+                if (!xFocalPost || xFocalPost.path !== window.location.pathname || xFocalPost.index === undefined) return;
+                items.forEach(li => li.toggleAttribute('data-dh-reply', Number(li.dataset.index) > xFocalPost.index));
+                return;
+            }
+            // Earlier site: the post is article[tabindex="-1"] (it also holds the reply box). X only keeps
+            // on-screen rows in the page, so remember its position and compare rows by translateY.
             const rows = document.querySelectorAll('[data-testid="primaryColumn"] [data-testid="cellInnerDiv"]');
             const rowY = row => parseFloat((row.style.transform.match(/translateY\(([-\d.]+)px\)/) || [])[1]);
             const focal = [...rows].find(row => row.querySelector('article[tabindex="-1"]'));
             if (focal) xFocalPost = { path: window.location.pathname, y: rowY(focal) };
-            if (!xFocalPost || xFocalPost.path !== window.location.pathname) return;
+            if (!xFocalPost || xFocalPost.path !== window.location.pathname || xFocalPost.y === undefined) return;
             rows.forEach(row => row.toggleAttribute('data-dh-reply', rowY(row) > xFocalPost.y));
         }
     };

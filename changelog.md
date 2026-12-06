@@ -14,6 +14,9 @@ This update comes with some useful new features.
 
 ### Hide Distracting Elements
 
+- X: hiding Explore, Notifications, Grok, News, Trending, Who to follow and the
+  timeline works again on X's redesigned website, which X rolled out in
+  December. Hiding Grok now also hides its floating button.
 - X: new option to hide the "For you" tab. Home then opens on Following.
 - X: new option to hide the Explore page's content, leaving only the search
   box.
