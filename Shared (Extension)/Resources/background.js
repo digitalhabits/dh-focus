@@ -37,7 +37,8 @@ const USE_REDD_BLOCK_NATIVE = !IS_IOS;
 
 function hostnameOf(url) {
   try {
-    return new URL(url).hostname.toLowerCase();
+    // `reddit.com.` is the fully-qualified form of `reddit.com`: same site.
+    return new URL(url).hostname.toLowerCase().replace(/\.$/, "");
   } catch {
     return null;
   }
