@@ -22,7 +22,11 @@ let activeBlocks = [];
 let port = null;
 let backoffMs = 5_000;
 const BACKOFF_MAX = 5 * 60_000;
-const REDIRECT_DEBOUNCE_MS = 30_000;
+// Short in-flight dedupe window so back-to-back tabs.onUpdated events
+// (changeInfo.url + status="loading") for the same navigation don't issue
+// duplicate chrome.tabs.update calls before blocked.html commits. Cleared as
+// soon as the tab lands on blocked.html, moves to an unblocked URL, or closes.
+const REDIRECT_DEBOUNCE_MS = 2_000;
 const recentRedirects = new Map();
 
 // URL prefix of our blocked page so a sweep can skip tabs that are
@@ -174,12 +178,14 @@ function originalUrlFromBlockedPage(url) {
 
 function shouldRedirectTab(tabId, url) {
   if (isBlockedPageUrl(url)) {
+    recentRedirects.delete(tabId);
     return false;
   }
   if (!isHttpUrl(url)) {
     return false;
   }
   if (!isBlocked(url)) {
+    recentRedirects.delete(tabId);
     return false;
   }
 
@@ -496,16 +502,30 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   refreshSafariBlocklist();
   // Cheap early-out when standalone (no active website rules).
   if (!webEnforcementActive()) {
+    recentRedirects.delete(tabId);
+    return;
+  }
+  const observedUrl = changeInfo.url || (tab && tab.url) || null;
+  if (isBlockedPageUrl(observedUrl)) {
+    // Once the redirect lands on blocked.html, re-arm immediately so
+    // re-entering the same blocked URL in this tab is blocked again.
+    recentRedirects.delete(tabId);
     return;
   }
   const url = changeInfo.url || (changeInfo.status === "loading" ? tab.url : null);
-  if (isBlockedPageUrl(url)) {
+  if (!url) {
     return;
   }
   if (shouldRedirectTab(tabId, url)) {
     updateTabToBlocked(tabId, url);
   }
 });
+
+if (chrome.tabs && chrome.tabs.onRemoved) {
+  chrome.tabs.onRemoved.addListener(tabId => {
+    recentRedirects.delete(tabId);
+  });
+}
 
 connectNative();
 refreshSafariBlocklist();
