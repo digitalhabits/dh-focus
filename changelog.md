@@ -8,6 +8,17 @@ platform tags, and Internal). Store “What’s New” / AMO notes are generated
 `scripts/changelog-to-store-whats-new.js` (excludes Internal; keeps untagged
 plus platform-relevant tags; strips markdown).
 
+## v6.12.1
+
+This update comes with some under-the-hood improvements.
+
+### Digital Habits: Blocker Integration
+
+- Opening the same blocked website again in the same tab, shortly after it was
+  blocked, no longer lets it load.
+- Adding a dot to the end of the address of a blocked website no longer gets
+  past the block.
+
 ## v6.12.0
 
 This update comes with some useful new features.
