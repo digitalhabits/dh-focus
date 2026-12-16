@@ -58,6 +58,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         let request = context.inputItems.first as? NSExtensionItem
         let incoming = request?.userInfo?[SFExtensionMessageKey]
         os_log(.default, "ReDDFocus native message: %@", String(describing: incoming))
+        let payload = buildPayload()
 
         #if os(macOS)
         // Persist any self-reported extension state (e.g. private-browsing
@@ -66,13 +67,18 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         // Extensions.plist. background.js sends this as
         // `{ type: "reddBlockRefresh", state: { privateBrowsing: bool } }`.
         if let dict = incoming as? [String: Any],
-           let state = dict["state"] as? [String: Any] {
+           var state = dict["state"] as? [String: Any] {
+            // Only confirm a room when this handler actually read its live
+            // website policy. Older handlers leave the capability unknown.
+            let blocks = payload["blocks"] as? [[String: Any]] ?? []
+            let room = blocks.first { ($0["source"] as? String) == "classroom" }
+            state["classroomBlockId"] = room?["blocklistId"]
             persistExtensionState(state)
         }
         #endif
 
         let response = NSExtensionItem()
-        response.userInfo = [SFExtensionMessageKey: buildPayload()]
+        response.userInfo = [SFExtensionMessageKey: payload]
         context.completeRequest(returningItems: [response], completionHandler: nil)
     }
 
@@ -128,6 +134,11 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         }
 
         let nowMs = UInt64(Date().timeIntervalSince1970 * 1000)
+        let classroom = activeClassroomWebsiteBlock(in: root, nowMs: nowMs)
+        if let room = classroom, (room["mode"] as? String) == "allowlist" {
+            // The room's website allowlist owns this dimension until expiry.
+            return ([], [room])
+        }
         let blocklists = root["blocklists"] as? [[String: Any]] ?? []
         let active = root["activeBlocks"] as? [[String: Any]] ?? []
         let schedules = root["schedules"] as? [[String: Any]] ?? []
@@ -196,6 +207,11 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             blocks.append(entry)
         }
 
+        if let room = classroom {
+            if let domains = room["domains"] as? [String] { domainSet.formUnion(domains) }
+            blocks.append(room)
+        }
+
         // Sort ascending by endsAt — matches the order background.js
         // iterates when picking the most-salient block per URL.
         blocks.sort { lhs, rhs in
@@ -204,6 +220,19 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             return l < r
         }
         return (Array(domainSet).sorted(), blocks)
+    }
+
+    private func activeClassroomWebsiteBlock(in root: [String: Any], nowMs: UInt64) -> [String: Any]? {
+        guard let room = root["classroomWebsiteBlock"] as? [String: Any],
+              (room["source"] as? String) == "classroom",
+              let id = room["blocklistId"] as? String, id.hasPrefix("classroom:"),
+              let mode = room["mode"] as? String, ["allowlist", "blocklist"].contains(mode),
+              let domains = room["domains"] as? [String], !domains.isEmpty,
+              let start = (room["startedAt"] as? NSNumber)?.uint64Value,
+              let end = (room["endsAt"] as? NSNumber)?.uint64Value,
+              start <= nowMs, nowMs < end, end - start <= 4 * 60 * 60 * 1000
+        else { return nil }
+        return room
     }
 
     private struct ScheduleMatch {
