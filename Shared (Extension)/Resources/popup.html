@@ -113,6 +113,10 @@
         </div>
 
             </div>
+            <div id="unlock-pause" class="unlock-pause" hidden>
+                <span id="unlock-pause-text"></span>
+                <button type="button" id="lock-now-btn">Lock now</button>
+            </div>
 
         </header>
 
@@ -668,7 +672,24 @@
                             </h4>
                             <div class="settings-panel">
                                 <div id="modal-settings" class="settings-panel-rows">
-                                    <div class="settings-row">
+                                    <div class="settings-row settings-row-select">
+                                        <label for="unlockType" class="settings-row-label">Unlock with</label>
+                                        <div class="settings-row-control">
+                                            <select id="unlockType" name="unlockType" class="settings-select-trigger">
+                                                <option value="countdown">Countdown</option>
+                                                <option value="words">Random words</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div id="unlock-words-row" class="settings-row settings-row-multiline" hidden>
+                                        <div class="words-slider-header">
+                                            <label for="unlockWordCount" class="settings-row-label">How many words</label>
+                                            <span id="unlock-words-estimate" class="words-slider-estimate"></span>
+                                        </div>
+                                        <input type="range" id="unlockWordCount" name="unlockWordCount" class="words-slider"
+                                            min="1" max="100" step="1" value="15">
+                                    </div>
+                                    <div id="unlock-wait-row" class="settings-row">
                                         <label for="waitTime" class="settings-row-label">Unlock wait (seconds)</label>
                                         <div class="settings-row-control">
                                             <input type="number" id="waitTime" name="waitTime" value="10" min="5" inputmode="numeric" pattern="[0-9]*"

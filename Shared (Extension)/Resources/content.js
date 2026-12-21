@@ -1109,8 +1109,8 @@
 
         // While settings are locked a pick can't be undone, so grey Undo out.
         if (currentSiteIdentifier && extensionAlive()) {
-            chrome.storage.sync.get(`${currentSiteIdentifier}SettingsLocked`, function (result) {
-                if (result[`${currentSiteIdentifier}SettingsLocked`] !== true || !naming || naming.undo !== undo) return;
+            chrome.storage.sync.get([`${currentSiteIdentifier}SettingsLocked`, `${currentSiteIdentifier}RelockAt`], function (result) {
+                if (!isSiteLocked(result, currentSiteIdentifier) || !naming || naming.undo !== undo) return;
                 undo.disabled = true;
                 undo.title = 'Settings are locked';
                 undo.style.opacity = '0.45';
@@ -1210,9 +1210,8 @@
     function removePick(selector) {
         if (!currentSiteIdentifier || !pickerStillWorks()) return;
         const storageKey = `${currentSiteIdentifier}CustomHiddenElements`;
-        const lockKey = `${currentSiteIdentifier}SettingsLocked`;
-        chrome.storage.sync.get([storageKey, lockKey], function (result) {
-            if (result[lockKey] === true) return;
+        chrome.storage.sync.get([storageKey, `${currentSiteIdentifier}SettingsLocked`, `${currentSiteIdentifier}RelockAt`], function (result) {
+            if (isSiteLocked(result, currentSiteIdentifier)) return;
             const index = sessionHiddenSelectors.findIndex(s => selectorOf(s) === selector);
             if (index > -1) sessionHiddenSelectors.splice(index, 1);
             hiddenThisRound = Math.max(0, hiddenThisRound - 1);
@@ -1986,12 +1985,14 @@
     // --- Listen for storage changes to apply settings immediately ---
     let lastAppliedSettings = {};
     let lastAppliedCustomElements = {};
+    let pauseEndsAt = 0;
 
     function applySettingsFromStorage() {
         if (!chrome.runtime?.id) // don't run if disconnected
             return;
 
         endAccessDelayIfTurnedOff();
+        if (pauseEndsAt && Date.now() >= pauseEndsAt) settlePause();
 
         if (currentPlatform) {
             const platformStatusKey = `${currentPlatform}Status`;
@@ -2136,9 +2137,49 @@
         }
     }
 
+    // Ends a timed pause that has run out, so a page hides things again with the popup closed.
+    function settlePause(done) {
+        pauseEndsAt = 0;
+        relockSite(currentSiteIdentifier, false, function (relockAt) {
+            pauseEndsAt = relockAt;
+            if (done) done();
+        });
+    }
+
+    // A page restored by the back button may have missed a pause starting.
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted && currentSiteIdentifier && extensionAlive()) settlePause();
+    });
+
+    let visitAtPause = null; // this visit's own hiding (auto-save off) when the pause began
+
+    function followPause(changes) {
+        const relock = changes[`${currentSiteIdentifier}RelockAt`];
+        if (!relock) return;
+        pauseEndsAt = relock.newValue || 0;
+        if (pauseEndsAt) {
+            const hidden = (lastAppliedCustomElements[currentSiteIdentifier] || []).filter(isPickEnabled).map(selectorOf);
+            visitAtPause = { overrides: Object.assign({}, sessionOverrides), picks: sessionHiddenSelectors.filter(s => hidden.includes(selectorOf(s))) };
+        } else if (relock.oldValue) {
+            // This visit's changes give way to what came back, unless stricter.
+            const restored = changes[`${currentSiteIdentifier}PauseSettings`];
+            Object.entries((restored && restored.oldValue) || {}).forEach(([key, value]) => {
+                if (stricterOf(value, sessionOverrides[key]) === value) delete sessionOverrides[key];
+            });
+            if (visitAtPause) {
+                Object.entries(visitAtPause.overrides).forEach(([key, value]) => { if (value && value !== 'On') sessionOverrides[key] = stricterOf(value, sessionOverrides[key]); });
+                const back = new Set(visitAtPause.picks.map(selectorOf));
+                sessionHiddenSelectors.splice(0, Infinity, ...visitAtPause.picks, ...sessionHiddenSelectors.filter(s => !back.has(selectorOf(s))));
+                visitAtPause = null;
+            }
+            applySettingsFromStorage();
+        }
+    }
+
     // Listen for storage changes to be responsive
     chrome.storage.onChanged.addListener(function (changes, namespace) {
         if (namespace === 'sync') {
+            followPause(changes);
             reportIfRuleActive();
             let hasRelevantChanges = false;
 
@@ -2475,8 +2516,11 @@
             applyGrayscaleStyle(result[grayscaleStatusKey] === true);
         });
 
-        maybeRedirectFromStorage();
-        reportIfRuleActive();
+        // A pause that ran out since the last visit comes before any redirect or delay.
+        settlePause(function () {
+            maybeRedirectFromStorage();
+            reportIfRuleActive();
+        });
     }
 
 })();
