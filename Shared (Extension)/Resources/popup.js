@@ -513,12 +513,14 @@ document.addEventListener('DOMContentLoaded', function () {
             let savedCount = 15;
 
             chrome.storage.sync.get([typeKey, countKey, 'lastPauseMinutes'], function (result) {
-                unlockWithWords = result[typeKey] === 'words';
-                countSlider.value = savedCount = result[countKey] || 15;
-                unlockWordCount = Number(countSlider.value);
-                lastPauseMinutes = result.lastPauseMinutes || 15;
-                typeSelect.value = unlockWithWords ? 'words' : 'countdown';
-                updateUnlockRows();
+                chrome.storage.local.get('unlockWithWordsByDefault', function (local) {
+                    unlockWithWords = (result[typeKey] || (local.unlockWithWordsByDefault ? 'words' : 'countdown')) === 'words';
+                    countSlider.value = savedCount = result[countKey] || 15;
+                    unlockWordCount = Number(countSlider.value);
+                    lastPauseMinutes = result.lastPauseMinutes || 15;
+                    typeSelect.value = unlockWithWords ? 'words' : 'countdown';
+                    updateUnlockRows();
+                });
             });
             typeSelect.addEventListener('change', function () {
                 if (isSettingsLocked) return;
