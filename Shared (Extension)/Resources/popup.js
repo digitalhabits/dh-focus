@@ -830,7 +830,7 @@ document.addEventListener('DOMContentLoaded', function () {
             relockSite(siteIdentifier, true, function (stillPaused) {
                 document.getElementById('cancel-edit')?.click(); // an open edit dialog could still change a locked pick
                 initializePopupUI();
-                showToast(stillPaused ? 'Could not lock just now. Please try again.' : 'Locked again. Everything that was locked before is back.');
+                if (!stillPaused) showToast('Locked again. Anything you hid meanwhile is locked too.');
             });
         }
 
@@ -1117,7 +1117,6 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('accept-lock-start').addEventListener('click', function () {
                 closeDialog();
                 onConfirm();
-                showToast(`Locked in. To change locked settings, click the lock icon again and ${verb} ${amount}.`);
             });
             cancelBtn.addEventListener('click', closeDialog);
             settingsBtn.addEventListener('click', function (e) {
