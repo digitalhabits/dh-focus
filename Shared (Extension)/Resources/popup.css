@@ -936,7 +936,7 @@ body.manual-css-enabled button[id$="ManualAddButton"] {
     cursor: not-allowed;
 }
 
-.friction-customisation.lock-protected-settings label {
+.friction-customisation.lock-protected-settings label:not([for="unlockWordCount"]) {
     cursor: not-allowed;
 }
 

@@ -510,10 +510,11 @@ document.addEventListener('DOMContentLoaded', function () {
             const countSlider = document.getElementById('unlockWordCount');
             const typeKey = `${siteIdentifier}UnlockType`;
             const countKey = `${siteIdentifier}UnlockWordCount`;
+            let savedCount = 15;
 
             chrome.storage.sync.get([typeKey, countKey, 'lastPauseMinutes'], function (result) {
                 unlockWithWords = result[typeKey] === 'words';
-                countSlider.value = result[countKey] || 15;
+                countSlider.value = savedCount = result[countKey] || 15;
                 unlockWordCount = Number(countSlider.value);
                 lastPauseMinutes = result.lastPauseMinutes || 15;
                 typeSelect.value = unlockWithWords ? 'words' : 'countdown';
@@ -526,14 +527,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateUnlockRows();
                 setupSettingsPanelTabOrder({ focusId: 'unlockType' });
             });
+            // As in Blocker, the count can go up but not down while locked.
             countSlider.addEventListener('input', function () {
-                if (isSettingsLocked) return;
+                if (isSettingsLocked) countSlider.value = Math.max(countSlider.value, savedCount);
                 unlockWordCount = Number(countSlider.value);
                 updateUnlockRows();
             });
             // Saved on release: sync storage limits writes.
             countSlider.addEventListener('change', function () {
-                if (!isSettingsLocked) chrome.storage.sync.set({ [countKey]: unlockWordCount });
+                chrome.storage.sync.set({ [countKey]: savedCount = unlockWordCount });
             });
         }
 
@@ -670,7 +672,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (waitTimeInput) waitTimeInput.disabled = isSettingsLocked;
             if (waitTextInput) waitTextInput.disabled = isSettingsLocked;
             document.getElementById('unlockType').disabled = isSettingsLocked;
-            document.getElementById('unlockWordCount').disabled = isSettingsLocked;
             if (frictionCustomisation) {
                 frictionCustomisation.classList.toggle('lock-protected-settings', isSettingsLocked);
             }
