@@ -1,7 +1,7 @@
 # Notice
 
 Digital Habits: Focus
-Copyright © 2022–2026 Centre for Digital Habits CIC
+Copyright © Centre for Digital Habits CIC and contributors
 
 The code in this repository is licensed under the GNU General Public License,
 version 3 only (`GPL-3.0-only`). See [`LICENSE`](LICENSE).

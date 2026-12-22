@@ -80,6 +80,6 @@ You can also report a bug or suggest an idea in [Issues](https://github.com/digi
 
 ## Licence
 
-Copyright © 2022–2026 Centre for Digital Habits CIC.
+Copyright © Centre for Digital Habits CIC and contributors.
 
 The code is licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). See [`LICENSE`](LICENSE). The licence does not cover our name, logos and icons, or those of others. See [`NOTICE.md`](NOTICE.md).
