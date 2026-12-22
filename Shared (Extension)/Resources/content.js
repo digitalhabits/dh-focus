@@ -23,16 +23,16 @@
         },
     };
 
-    const shadowSelectors = {
-        "redditPopular": "left-nav-top-section",
-        "redditChat": "left-nav-top-section",
-        // LinkedIn messaging overlay (unread chip) lives under open shadow DOM on this host
-        "linkedinNotifications": "#interop-outlet",
-    };
+    // Page styles do not reach inside a shadow root. For these settings, the CSS
+    // also goes into the open shadow root of the element given here.
+    const shadowHostBySetting = new Map([
+        ['redditPopular', 'left-nav-top-section'],
+        ['redditChat', 'left-nav-top-section'],
+        // LinkedIn messaging overlay (unread chip)
+        ['linkedinNotifications', '#interop-outlet'],
+    ]);
 
     function createStyleElement(some_style_id, some_css) {
-        const elementToHide = some_style_id.replace("Style", "");
-
         // Helper function to inject or update a style element in a given root
         function injectStyle(root, styleId, css) {
             if (!root) return;
@@ -53,9 +53,9 @@
         const styleRoot = document.head || document.documentElement;
         injectStyle(styleRoot, some_style_id, some_css);
 
-        // Additionally inject into shadow root if element is in shadowSelectors
-        if (elementToHide in shadowSelectors) {
-            const shadowHostSelector = shadowSelectors[elementToHide];
+        // Style ids are the setting's name followed by "Style"
+        const shadowHostSelector = shadowHostBySetting.get(some_style_id.replace(/Style$/, ''));
+        if (shadowHostSelector) {
             const shadowHost = document.querySelector(shadowHostSelector);
             if (shadowHost && shadowHost.shadowRoot) {
                 // Use a different ID for shadow root to avoid conflicts
