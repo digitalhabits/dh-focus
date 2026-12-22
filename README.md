@@ -75,5 +75,12 @@ Websites change their pages often, and the built-in options then stop working. I
 1. Find the option in [`selectors.js`](Shared%20(Extension)/Resources/selectors.js).
 2. Test the change on the website, logged in and logged out, on a computer and on a phone if you can.
 3. Submit a pull request that says which part of the page the change affects.
+4. Tick the box in the pull request to agree to the short [contributor agreement](CONTRIBUTING.md).
 
 You can also report a bug or suggest an idea in [Issues](https://github.com/digitalhabits/dh-focus/issues), or email [team@digitalhabits.org](mailto:team@digitalhabits.org).
+
+## Licence
+
+Copyright © 2022–2026 Centre for Digital Habits CIC.
+
+The code is licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). See [`LICENSE`](LICENSE). The licence does not cover our name, logos and icons, or those of others. See [`NOTICE.md`](NOTICE.md).
