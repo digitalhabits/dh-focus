@@ -3746,7 +3746,7 @@ body.eula-gate-active {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 18px 20px;
+    padding: 12px 20px;
     background-color: var(--bg-tertiary);
     border-bottom: 1px solid var(--border-color);
 }
@@ -3781,7 +3781,14 @@ body.eula-gate-active {
 }
 
 .eula-body {
-    padding: 20px 20px 18px;
+    padding: 14px 20px 16px;
+}
+
+.eula-intro {
+    margin: 0 0 12px;
+    font-size: 1.15em;
+    line-height: 1.5;
+    color: var(--text-primary);
 }
 
 .eula-body-title {
@@ -3845,14 +3852,14 @@ body.eula-gate-active {
 
 .eula-divider {
     height: 0;
-    margin: 16px 0;
+    margin: 10px 0 12px;
     border: none;
     border-top: 1px solid var(--border-color);
 }
 
-/* EULA: custom checkbox (same pattern as .hide-checkboxes; checkmark = agree, 22px to match EULA) */
+/* EULA: custom checkbox (same pattern as .hide-checkboxes; checkmark = agree) */
 .eula-card .eula-checkbox-row.eula-custom-checkbox {
-    --eula-checkbox-size: 22px;
+    --eula-checkbox-size: 30px;
     --eula-checkbox-gap: 12px;
     --eula-checkbox-radius: 8px;
     --eula-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");

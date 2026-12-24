@@ -1,7 +1,7 @@
 //
 //  WelcomeView.swift
-//  Shown once, before the rest of the app: who we are, what we count, and the
-//  End User License Agreement. It says the same as the welcome screen in the
+//  Shown once, before the rest of the app: what Focus does, what we count, who
+//  makes it, and the End User License Agreement. It says the same as the welcome screen in the
 //  extension (eula-overlay in popup.html), so change the two together.
 //
 
@@ -13,6 +13,7 @@ struct WelcomeView: View {
 
     @State private var agrees = false
     @State private var showsCounting = false
+    @ScaledMetric(relativeTo: .body) private var checkboxSize: CGFloat = 34
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
@@ -23,13 +24,12 @@ struct WelcomeView: View {
                         .tracking(-0.9)
                         .font(FocusFont.heading(width == .regular ? 52 : 38, relativeTo: .largeTitle))
                         .accessibilityAddTraits(.isHeader)
-                    Text("Focus is made by the [Centre for Digital Habits](https://digitalhabits.org), a not-for-profit creating digital focus tools in collaboration with researchers at the universities of Oxford, Copenhagen and Maastricht.")
-                        .font(FocusFont.text(17))
+                    Text(whatItDoes)
+                        .font(FocusFont.text(19))
                         .lineSpacing(5)
                 }
                 privacy
-                Text("[View the source code on GitHub](https://github.com/digitalhabits/dh-focus)")
-                    .font(FocusFont.text(15))
+                maker
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 18)
@@ -42,6 +42,26 @@ struct WelcomeView: View {
         .foregroundColor(.focusInk)
         .tint(.focusGreen)
         .background(CanvasBackground().ignoresSafeArea())
+    }
+
+    private var whatItDoes: String {
+        // The pause before apps needs iOS 26.5, like the Apps page.
+        if #available(iOS 26.5, *) {
+            return "Focus hides distractions on websites, and gives you a moment to breathe before you open distracting apps."
+        }
+        return "Focus hides distractions on websites, so you can get on with what you came for."
+    }
+
+    private var maker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Who makes Focus")
+                .font(FocusFont.heading(22))
+                .accessibilityAddTraits(.isHeader)
+            Text("The [Centre for Digital Habits](https://digitalhabits.org) is a not-for-profit creating digital focus tools in collaboration with researchers at the universities of Oxford, Copenhagen and Maastricht. [View the source code on GitHub](https://github.com/digitalhabits/dh-focus).")
+                .font(FocusFont.text(15))
+                .lineSpacing(4)
+        }
+        .padding(.horizontal, 18)
     }
 
     private var privacy: some View {
@@ -70,17 +90,17 @@ struct WelcomeView: View {
 
     private var agreement: some View {
         VStack(spacing: 16) {
-            HStack(spacing: 4) {
+            HStack(spacing: 10) {
                 Button { agrees.toggle() } label: {
                     Image(systemName: agrees ? "checkmark.square.fill" : "square")
-                        .font(.title2)
+                        .font(.system(size: checkboxSize, weight: .light))
                         .foregroundColor(.focusGreen)
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel("I agree to the End User License Agreement")
                 .accessibilityAddTraits(agrees ? .isSelected : [])
                 Text("I agree to the [End User License Agreement](https://digitalhabits.org/eula)")
-                    .font(FocusFont.text(15))
+                    .font(FocusFont.text(18))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onTapGesture { agrees.toggle() }
             }
