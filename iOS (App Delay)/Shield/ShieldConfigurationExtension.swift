@@ -13,7 +13,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         let navy = UIColor(red: 0x1B / 255, green: 0x3D / 255, blue: 0x4A / 255, alpha: 1)
         return ShieldConfiguration(
             backgroundColor: UIColor(red: 0xF5 / 255, green: 0xF1 / 255, blue: 0xEA / 255, alpha: 1),
-            icon: UIImage(named: "Calm"),
+            icon: UIImage(named: "Rings"),
             title: .init(text: AppDelayStore.config.displayMessage, color: navy),
             // Left out, iOS writes "You cannot use … because it is restricted" here.
             subtitle: .init(text: " ", color: navy),

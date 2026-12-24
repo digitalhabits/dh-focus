@@ -36,9 +36,7 @@ To see the screens in the Simulator, launch a Debug build with
 
 ## Before release
 
-- iOS App Store builds fail until Apple approves Family Controls (Distribution)
-  for the app and each of the three extensions. Request it at
-  https://developer.apple.com/contact/request/family-controls-distribution
-  To ship an iOS update before that, leave the three extensions and the
-  Family Controls entitlement out of the build.
+- Apple has approved Family Controls (Distribution) for our team, and it is
+  turned on for the app and the three extensions. A new extension needs it
+  turned on too, on its App ID page at developer.apple.com.
 - Remove the prototype log.

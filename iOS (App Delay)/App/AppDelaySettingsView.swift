@@ -102,10 +102,10 @@ struct AppDelaySettingsView: View {
     private var continueStep: some View {
         StepCard(
             number: 2,
-            title: "Choose the app to continue to automatically after the countdown (optional)",
+            title: "Choose the app to continue to automatically",
             instruction: apps.isEmpty
-                ? "Skip this, and you open the app yourself."
-                : "Apple doesn’t tell us which apps you chose, so pick each one again here. Skip this, and you open the app yourself.",
+                ? "Optional. Skip this, and you open the app yourself."
+                : "Apple doesn’t tell us which apps you chose, so pick each one again here. This is optional: skip it, and you open the app yourself.",
             hasContent: !apps.isEmpty
         ) {
             ForEach(apps, id: \.self) { token in
