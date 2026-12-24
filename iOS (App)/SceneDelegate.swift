@@ -17,9 +17,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if #available(iOS 26.5, *) {
             AppDelayPresenter.addPages(to: window)
         }
+        WelcomePresenter.showIfNeeded(in: window)
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
+        WelcomePresenter.sceneDidBecomeActive(window)
         guard #available(iOS 26.5, *) else { return }
         AppDelayPresenter.sceneDidBecomeActive(window)
 #if DEBUG

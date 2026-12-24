@@ -22,6 +22,16 @@ function show(platform, enabled) {
     }
 }
 
+/// Called from the native side until the End User License Agreement is accepted.
+function showWelcome() {
+    document.body.classList.add("show-welcome");
+}
+
+function acceptWelcome() {
+    document.body.classList.remove("show-welcome");
+    postToController("eula-accepted");
+}
+
 /// Called from the native side when the rename notice should be shown; see
 /// RebrandNotice.swift for the gating. Dismissal is one-way — the native side
 /// records it so the notice never appears again.
@@ -66,6 +76,16 @@ document.addEventListener("DOMContentLoaded", function() {
     const openPreferencesBtn = document.querySelector("button.open-preferences");
     if (openPreferencesBtn) {
         openPreferencesBtn.addEventListener("click", openPreferences);
+    }
+
+    // Welcome screen: Continue needs the agreement ticked
+    const welcomeAgree = document.getElementById("welcome-agree");
+    const welcomeContinueBtn = document.getElementById("welcome-continue-btn");
+    if (welcomeAgree && welcomeContinueBtn) {
+        welcomeAgree.addEventListener("change", function() {
+            welcomeContinueBtn.disabled = !welcomeAgree.checked;
+        });
+        welcomeContinueBtn.addEventListener("click", acceptWelcome);
     }
 
     // Rename notice continue button

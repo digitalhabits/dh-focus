@@ -58,7 +58,7 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
     /// `--mac-cta-min-width`). No min height — short windows scroll.
     private enum MacSetupWindowMetrics {
         static let defaultSize = NSSize(width: 820, height: 820)
-        static let sidePadding: CGFloat = 28
+        static let sidePadding: CGFloat = 40
         static let ctaMinWidth: CGFloat = 400
         static let minWidth = sidePadding + ctaMinWidth + sidePadding
     }
@@ -106,7 +106,20 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
     }
 #endif
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+#if os(macOS)
+    /// Web links open in the browser, not in this window.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard navigationAction.navigationType == .linkActivated,
+              let url = navigationAction.request.url, url.scheme == "https" else {
+            decisionHandler(.allow)
+            return
+        }
+        NSWorkspace.shared.open(url)
+        decisionHandler(.cancel)
+    }
+#endif
+
+    private func showNoticeIfNeeded() {
         // Ahead of the setup steps. While the notice is pending this launch's
         // version is deliberately not recorded yet — quitting without
         // acknowledging it should leave it to reappear next launch.
@@ -115,6 +128,19 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
         } else {
             AppVersionHistory.recordCurrentVersion()
         }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+#if os(macOS)
+        // First of all, and only once. The iOS app does this in WelcomePresenter.
+        if EulaAcceptance.isAccepted {
+            showNoticeIfNeeded()
+        } else {
+            webView.evaluateJavaScript("showWelcome()")
+        }
+#else
+        showNoticeIfNeeded()
+#endif
 
 #if os(iOS)
         webView.evaluateJavaScript("show('ios')")
@@ -213,6 +239,12 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
         }
 
 #if os(macOS)
+        if messageBody == "eula-accepted" {
+            EulaAcceptance.accept()
+            showNoticeIfNeeded()
+            return
+        }
+
         if (messageBody != "open-preferences") {
             return;
         }

@@ -25,11 +25,9 @@
     --radius-card: 12px;
 
     --bg-primary: var(--redd-canvas);
-    --header-bg: #f0ede8;
-    --title-bar-bg: #efede8;
     --title-bar-height: 44px;
     /* Mac setup: side inset for .mac-main. Window min width = this*2 + CTA min-width. */
-    --mac-side-padding: 28px;
+    --mac-side-padding: 40px;
     --mac-cta-min-width: 400px;
     --ios-side-padding: 20px;
     --accent: var(--redd-teal);
@@ -45,16 +43,6 @@
     --border-subtle: var(--redd-border-subtle);
     --white: #FFFFFF;
 
-    /* Extension popup footer tokens */
-    --footer-bg: var(--redd-canvas);
-    --footer-text: var(--redd-muted);
-    --footer-border: var(--redd-border-subtle);
-
-    /* Fixed entrance footer — space reserved in scroll areas.
-       iOS overrides via --app-entrance-footer-block when platform is set. */
-    --app-entrance-footer-block: calc(21px + 1.4em);
-    --app-entrance-footer-pad-top: 10px;
-    --app-entrance-footer-pad-bottom: 10px;
 }
 
 h1 {
@@ -76,53 +64,9 @@ html, body {
     background-color: var(--bg-primary);
 }
 
-/* Fixed footer — matches extension popup.css `footer` */
-footer.app-entrance-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    box-sizing: border-box;
-    width: 100%;
-    margin: 0;
-    text-align: center;
-    font-style: normal;
-    padding:
-        var(--app-entrance-footer-pad-top)
-        16px
-        calc(var(--app-entrance-footer-pad-bottom) + env(safe-area-inset-bottom, 0px));
-    font-size: 0.8em;
-    line-height: 1.4;
-    border-top: 1px solid var(--footer-border);
-    background-color: var(--footer-bg);
-    color: var(--footer-text);
-    -webkit-user-select: text;
-    user-select: text;
-    cursor: default;
-}
-
-body:not(.platform-mac, .platform-ios) footer.app-entrance-footer {
-    display: none;
-}
-
-footer.app-entrance-footer a,
-footer.app-entrance-footer a:visited {
-    color: var(--footer-text);
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-footer.app-entrance-footer a:hover,
-footer.app-entrance-footer a:visited:hover {
-    text-decoration: underline;
-    color: var(--text-link-hover);
-}
-
-/* iOS: the look of the Digital Habits Studio welcome page. The Apps page
-   (FocusStyle.swift) matches these, so change the two together. The cream
-   background and its glow are native, see FocusCanvas.swift. */
+/* The look of the Digital Habits Studio welcome page. The Apps page on iOS
+   (FocusStyle.swift) matches these, so change the two together. On iOS the cream
+   background and its glow are native (FocusCanvas.swift); on Mac see .mac-glow. */
 @font-face {
     font-family: "Source Serif 4";
     src: url("SourceSerif4VF.woff2") format("woff2");
@@ -135,7 +79,7 @@ footer.app-entrance-footer a:visited:hover {
     font-weight: 400 900;
 }
 
-body.platform-ios {
+body:is(.platform-ios, .platform-mac) {
     --redd-canvas: #f5f1ea;
     --bg-primary: #f5f1ea;
     --redd-navy: #1b3d4a;
@@ -152,31 +96,42 @@ body.platform-ios {
     --font-heading: "Source Serif 4", Georgia, serif;
     --font-body: "Schibsted Grotesk", -apple-system, sans-serif;
     font-family: var(--font-body);
+}
+
+body.platform-ios {
     background-color: transparent;
 }
 
-/* The credit scrolls with the page instead */
-body.platform-ios footer.app-entrance-footer {
+body.platform-mac {
+    background-color: var(--bg-primary);
+}
+
+/* Mint glow behind the Mac pages */
+.mac-glow {
     display: none;
 }
 
-.ios-attribution {
+body.platform-mac .mac-glow {
+    display: block;
+    position: fixed;
+    top: -110px;
+    right: -90px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 45% 45%, #a7ded2, rgba(167, 222, 210, 0) 72%);
+}
+
+.attribution {
     margin: 8px 0 0;
     font-size: 13px;
     text-align: center;
     color: rgba(27, 61, 74, 0.7);
 }
 
-.ios-attribution a {
+.attribution a {
     color: var(--redd-teal);
-}
-
-body.platform-mac footer.app-entrance-footer {
-    padding: 10px 0;
-    padding-bottom: 10px;
-}
-
-body {
+}body {
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -577,261 +532,231 @@ button.platform-ios.open-safari-btn:focus {
 
 
 /* ============================================
-   macOS Styles — setup redesign
+   macOS Styles
    ============================================ */
 
 .scrollable-content.platform-mac {
-    padding: 0;
-    padding-bottom: var(--app-entrance-footer-block);
+    position: relative;
     height: 100vh;
-    max-width: 100%;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    overflow-x: hidden;
-    overflow-y: auto;
-    background-color: var(--bg-primary);
+    background-color: transparent;
 }
 
-/* Safe-zone title bar — same height as ViewController TitlebarDragView (44px).
-   Window uses fullSizeContentView + transparent titlebar; this strip sits under
-   the traffic lights and shows the centred product name. */
+/* Same height as ViewController's TitlebarDragView (44px) */
 .mac-title-bar.platform-mac {
-    flex-shrink: 0;
     height: var(--title-bar-height);
-    background: var(--title-bar-bg);
-    box-shadow: inset 0 -1px 0 rgba(30, 45, 62, 0.08);
-    display: flex;
-    align-items: center;
-    justify-content: center;
     position: sticky;
     top: 0;
     z-index: 10;
 }
 
-.mac-window-title {
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--redd-muted);
-    letter-spacing: 0.01em;
-    line-height: 1;
-}
-
 .mac-main.platform-mac {
-    flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-    padding: 28px var(--mac-side-padding) 0;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px var(--mac-side-padding) 24px;
     box-sizing: border-box;
-    max-width: 100%;
-    min-width: 0;
 }
 
 .mac-intro {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 28px;
-}
-
-.mac-intro-logo {
-    width: 52px;
-    height: 52px;
-    border-radius: 12px;
-    flex-shrink: 0;
-}
-
-.mac-intro-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
+    margin-bottom: 36px;
 }
 
 .mac-intro-title {
-    font-family: var(--font-heading);
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--redd-navy);
-    letter-spacing: -0.01em;
     margin: 0;
-    padding: 0;
-    line-height: 1.15;
-    text-align: left;
+    font-family: var(--font-heading);
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--text-dark);
 }
 
 .mac-intro-subtitle {
-    font-family: var(--font-body);
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--redd-muted);
-    margin: 0;
-    padding: 0;
-    line-height: 1.35;
+    margin: 10px 0 0;
+    font-size: 19px;
+    line-height: 1.4;
+    color: var(--text-dark);
 }
 
 .steps-container.platform-mac {
-    padding: 0;
-    background-color: transparent;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 16px;
 }
 
 .steps-container.platform-mac .step-card {
-    background: var(--redd-card);
-    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
     border-radius: var(--radius-card);
-    padding: 20px 22px;
-    box-sizing: border-box;
+    background: var(--redd-card);
+    box-shadow: var(--shadow-card);
 }
 
 .steps-container.platform-mac .step-card-heading {
     display: flex;
-    align-items: flex-start;
+    align-items: baseline;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 24px;
 }
 
-.steps-container.platform-mac .step-card-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-    flex: 1;
+.steps-container.platform-mac :is(.step-badge, .step-title) {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 23px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.014em;
+    color: var(--text-dark);
 }
 
 .steps-container.platform-mac .step-badge {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background-color: var(--redd-teal);
-    color: var(--white);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-body);
-    font-size: 15px;
-    font-weight: 700;
-    flex-shrink: 0;
-    margin-top: 1px;
-    transform: translateY(-4px);
-}
-
-.steps-container.platform-mac .step-title {
-    font-family: var(--font-heading);
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--redd-navy);
-    letter-spacing: -0.01em;
-    margin: 0;
-    padding: 0;
-    line-height: 1.25;
+    color: var(--accent);
 }
 
 .steps-container.platform-mac .step-instruction {
-    font-family: var(--font-body);
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--redd-muted);
-    margin: 0;
-    padding: 0;
+    margin: 6px 0 0;
+    font-size: 15px;
     line-height: 1.45;
-    text-align: left;
+    color: var(--text-light);
+    text-wrap: pretty;
 }
 
-.steps-container.platform-mac .step-instruction strong {
-    color: var(--redd-navy);
-    font-weight: 600;
-}
-
-.steps-container.platform-mac .inline-app-icon {
-    width: 16px;
-    height: 16px;
-    border-radius: 3px;
-    vertical-align: -3px;
-    display: inline-block;
-}
-
+/* Small drawings of Safari's own controls, in the system font */
 .steps-container.platform-mac .step-visuals {
+    flex: 1;
     display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    min-width: 0;
-    width: 100%;
-}
-
-.steps-container.platform-mac .step-image {
-    flex: 1 1 0;
-    min-width: 0;
-    max-width: 46%;
-    width: auto;
-    height: auto;
-    max-height: none;
-    object-fit: contain;
-    display: block;
-    box-shadow: none;
-    background: transparent;
-    border-radius: 6px;
+    gap: 12px;
+    font: 14px -apple-system, sans-serif;
+    color: #333;
 }
 
 .steps-container.platform-mac .step-arrow {
-    font-size: 18px;
-    color: var(--redd-muted);
+    font-size: 16px;
     line-height: 1;
-    flex: 0 0 auto;
-    opacity: 0.7;
+    color: rgba(27, 61, 74, 0.5);
 }
 
-.steps-container.platform-mac .step-footnote {
-    margin: 14px 0 0;
-    padding: 0;
-    font-family: var(--font-body);
-    font-size: 12px;
-    color: var(--redd-muted);
-    line-height: 1.4;
-    text-align: left;
+.mock {
+    width: 100%;
+    max-width: 290px;
+    box-sizing: border-box;
+    border: 1px solid rgba(27, 61, 74, 0.14);
+    border-radius: 14px;
+}
+
+.mock-target {
+    outline: 2px solid #ee9a6b;
+    outline-offset: 3px;
+}
+
+.mock-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px 14px;
+}
+
+.mock-menu-title {
+    font-weight: 600;
+}
+
+.mock-menu-item {
+    align-self: stretch;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #2f7cf6;
+    color: #fff;
+}
+
+.mock-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+}
+
+.mock-row img {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+.mock-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: #2f7cf6 url("welcome-check.svg") center / 13px no-repeat;
+}
+
+.mock-toolbar .mock-target {
+    border-radius: 6px;
+}
+
+.mock-address {
+    flex: 1;
+    padding-right: 24px;
+    text-align: center;
+}
+
+.mock-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 14px;
+}
+
+.mock-buttons span {
+    padding: 6px;
+    border-radius: 99px;
+    background: #ebebeb;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.mock-buttons .mock-default {
+    background: #2f7cf6;
+    color: #fff;
+}
+
+.mock-buttons .mock-target {
+    outline-offset: 2px;
 }
 
 button.platform-mac.open-safari-btn {
-    width: auto;
-    min-width: var(--mac-cta-min-width);
-    max-width: 100%;
-    margin: 36px auto 20px;
-    padding: 18px 36px;
-    background-color: var(--accent);
-    color: var(--white);
-    border: none;
-    border-radius: 10px;
-    font-family: var(--font-body);
-    font-size: 18px;
-    font-weight: 600;
-    cursor: pointer;
     display: block;
-    flex-shrink: 0;
-    transition: background-color 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    min-width: 320px;
+    margin: 32px auto 20px;
+    padding: 15px 28px;
+    border: none;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    font: 600 16px var(--font-body);
+    cursor: pointer;
 }
 
 button.platform-mac.open-safari-btn:hover {
-    background-color: var(--accent-hover);
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    background: var(--accent-hover);
 }
 
-button.platform-mac.open-safari-btn:active {
-    background-color: var(--accent-hover);
-    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
-    transform: translateY(1px);
-}
-
-button.platform-mac.open-safari-btn:focus {
+button.platform-mac.open-safari-btn:focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+    .mac-intro-title {
+        font-size: 42px;
+    }
+
+    .mac-intro-subtitle {
+        font-size: 17px;
+    }
 }
 
 /* ============================================
@@ -841,8 +766,7 @@ button.platform-mac.open-safari-btn:focus {
 @media only screen and (min-device-width: 768px) {
     :root {
         --ios-side-padding: 32px;
-        --app-entrance-footer-block: calc(26px + 1.45em);
-    }
+        }
 
     .ios-intro-title {
         font-size: 52px;
@@ -932,8 +856,7 @@ body.show-rebrand-notice .rebrand-notice {
 }
 
 /* The notice owns the window while it is up. */
-body.show-rebrand-notice .scrollable-content,
-body.show-rebrand-notice footer.app-entrance-footer {
+body.show-rebrand-notice .scrollable-content {
     display: none;
 }
 
@@ -1026,4 +949,176 @@ body.show-rebrand-notice footer.app-entrance-footer {
 /* iOS windows are narrower than the Mac CTA floor. */
 body.platform-ios .rebrand-notice-continue-btn {
     min-width: 0;
+}
+
+/* Mac welcome screen, in place of the setup steps until it is accepted.
+   Same look as the Digital Habits Studio welcome page: one large light heading,
+   a mint glow, and the small print kept quiet. */
+.welcome {
+    display: none;
+}
+
+body.show-welcome .welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    overflow: hidden auto;
+    padding: calc(var(--title-bar-height) + 20px) 72px 48px;
+    box-sizing: border-box;
+    color: var(--text-dark);
+    font-family: var(--font-body);
+}
+
+body.show-welcome .scrollable-content {
+    display: none;
+}
+
+.welcome-content {
+    position: relative;
+    width: 100%;
+    max-width: 660px;
+    margin: auto;
+}
+
+.welcome-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(42px, 8.2vw, 66px);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+}
+
+.welcome-lead {
+    max-width: 25em;
+    margin: 18px 0 0;
+    font-size: 19px;
+    line-height: 1.5;
+    text-wrap: balance;
+}
+
+.welcome-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px 48px;
+    margin: 72px 0 48px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-light);
+}
+
+.welcome-notes h2 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.welcome-notes p {
+    margin: 0 0 4px;
+}
+
+.welcome summary {
+    width: fit-content;
+    list-style: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.welcome summary::-webkit-details-marker {
+    display: none;
+}
+
+.welcome details p {
+    margin-top: 6px;
+}
+
+.welcome a {
+    color: inherit;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.welcome-agreement {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    font-size: 16px;
+}
+
+.welcome-agreement input {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border: 1.5px solid rgba(27, 61, 74, 0.45);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.6) center / 16px no-repeat;
+    cursor: pointer;
+}
+
+.welcome-agreement input:checked {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    background-image: url("welcome-check.svg");
+}
+
+.welcome-agreement label {
+    cursor: pointer;
+}
+
+.welcome-continue-btn {
+    width: 240px;
+    padding: 15px;
+    border: none;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    font: 600 16px var(--font-body);
+    cursor: pointer;
+}
+
+.welcome-continue-btn:hover {
+    background: var(--accent-hover);
+}
+
+.welcome-continue-btn:disabled {
+    background: var(--accent);
+    opacity: 0.35;
+    cursor: default;
+}
+
+.welcome :is(a, summary, input, button):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Small windows: keep Continue in view */
+@media (max-width: 640px), (max-height: 660px) {
+    body.show-welcome .welcome {
+        padding: calc(var(--title-bar-height) + 8px) 40px 28px;
+    }
+
+    .welcome-title {
+        font-size: 40px;
+    }
+
+    .welcome-lead {
+        margin-top: 10px;
+        font-size: 17px;
+    }
+
+    .welcome-notes {
+        gap: 16px 40px;
+        margin: 28px 0 24px;
+    }
+
+    .welcome-agreement {
+        margin-bottom: 14px;
+    }
 }

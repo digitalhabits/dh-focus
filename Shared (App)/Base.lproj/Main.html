@@ -10,6 +10,7 @@
     <script src="../Script.js" defer></script>
 </head>
 <body>
+  <div class="mac-glow" aria-hidden="true"></div>
 
   <!-- One-time rename announcement for users upgrading from ReDD Focus.
        Covers the setup steps until dismissed; shown only when the native side
@@ -26,6 +27,35 @@
         <p class="rebrand-notice-footnote">On your computer, the app is now called <strong>“Digital Habits: Focus”</strong>.</p>
       </div>
       <button class="rebrand-notice-continue-btn" id="rebrand-notice-continue-btn" type="button">Continue</button>
+    </div>
+  </div>
+
+  <!-- Mac welcome screen, shown once by showWelcome(). The iOS app has its own
+       (WelcomeView.swift), so change the two together. -->
+  <div class="welcome" id="welcome">
+    <div class="welcome-content">
+      <h1 class="welcome-title">Digital Habits: Focus</h1>
+      <p class="welcome-lead">Hide distractions on websites, so you can get on with what you came for.</p>
+      <div class="welcome-notes">
+        <div>
+          <h2>Private by design</h2>
+          <p>We collect no personal data. We only count how many people use Focus.</p>
+          <details>
+            <summary>How we count</summary>
+            <p>At most once a day, on a day Focus has a rule on a site you visit, the Safari extension sends one anonymous count with an ID that changes every month. You can turn it off in the extension’s settings. <a href="https://digitalhabits.org/privacy-policy#usage-count">Privacy Policy</a></p>
+          </details>
+        </div>
+        <div>
+          <h2>Made by a not-for-profit</h2>
+          <p>The <a href="https://digitalhabits.org">Centre for Digital Habits</a> works with researchers at Oxford, Copenhagen and Maastricht.</p>
+          <p><a href="https://github.com/digitalhabits/dh-focus">View the source code</a></p>
+        </div>
+      </div>
+      <div class="welcome-agreement">
+        <input type="checkbox" id="welcome-agree">
+        <label for="welcome-agree">I agree to the <a href="https://digitalhabits.org/eula">End User License Agreement</a></label>
+      </div>
+      <button class="welcome-continue-btn" id="welcome-continue-btn" type="button" disabled>Continue</button>
     </div>
   </div>
 
@@ -112,7 +142,7 @@
         </div>
       </div>
 
-      <p class="ios-attribution">Made with ❤️ by <a href="https://digitalhabits.org" target="_blank" rel="noopener noreferrer">digitalhabits.org</a></p>
+      <p class="attribution">Made with ❤️ by <a href="https://digitalhabits.org" target="_blank" rel="noopener noreferrer">digitalhabits.org</a></p>
     </div>
 
   </div>
@@ -120,18 +150,13 @@
   <!-- macOS version -->
   <div class="scrollable-content platform-mac">
 
-    <!-- Safe-zone title bar (aligns with traffic lights / 44px drag overlay) -->
-    <div class="mac-title-bar platform-mac" aria-hidden="true">
-      <span class="mac-window-title">Digital Habits: Focus</span>
-    </div>
+    <!-- Keeps scrolled content clear of the window buttons (44px drag overlay) -->
+    <div class="mac-title-bar platform-mac" aria-hidden="true"></div>
 
     <div class="mac-main platform-mac">
       <div class="mac-intro">
-        <img class="mac-intro-logo" src="../icon-512.png" alt="Digital Habits: Focus Icon">
-        <div class="mac-intro-text">
-          <h1 class="mac-intro-title">Set up Digital Habits: Focus</h1>
-          <p class="mac-intro-subtitle">Hide distracting elements on any website.</p>
-        </div>
+        <h1 class="mac-intro-title">Set up Focus</h1>
+        <p class="mac-intro-subtitle">Two steps in Safari, and you’re ready.</p>
       </div>
 
       <div class="steps-container platform-mac">
@@ -141,13 +166,21 @@
             <div class="step-badge">1</div>
             <div class="step-card-copy">
               <h3 class="step-title">Turn on the extension</h3>
-              <p class="step-instruction">Open Safari’s Extensions settings and select Digital Habits: Focus to enable it.</p>
+              <p class="step-instruction">In Safari’s Extensions settings, tick Digital Habits: Focus.</p>
             </div>
           </div>
-          <div class="step-visuals">
-            <img src="../mac-1-settings.png" alt="Safari → Safari Extensions" class="step-image">
-            <span class="step-arrow" aria-hidden="true">→</span>
-            <img src="../mac-2-check.png" alt="Enable Digital Habits: Focus" class="step-image">
+          <!-- Drawn rather than screenshots, so they stay sharp and show the current icon -->
+          <div class="step-visuals" aria-hidden="true">
+            <div class="mock mock-menu">
+              <span class="mock-menu-title">Safari</span>
+              <span class="mock-menu-item mock-target">Safari Extensions…</span>
+            </div>
+            <span class="step-arrow">↓</span>
+            <div class="mock mock-row">
+              <span class="mock-check mock-target"></span>
+              <img src="../icon-512.png" alt="">
+              <span>Digital Habits: Focus</span>
+            </div>
           </div>
         </div>
 
@@ -156,26 +189,30 @@
             <div class="step-badge">2</div>
             <div class="step-card-copy">
               <h3 class="step-title">Allow it on websites</h3>
-              <p class="step-instruction">On any site, click the <img class="inline-app-icon" src="../icon-512.png" alt=""> icon and select ‘Always Allow on Every Website…’.</p>
+              <p class="step-instruction">On any site, click the boat and choose Always Allow on Every Website, so you only do this once.</p>
             </div>
           </div>
-          <div class="step-visuals">
-            <img src="../mac-3-warning.png" alt="Toolbar icon on a website" class="step-image">
-            <span class="step-arrow" aria-hidden="true">→</span>
-            <img src="../mac-4-allow.png" alt="Always Allow on Every Website" class="step-image">
+          <div class="step-visuals" aria-hidden="true">
+            <div class="mock mock-row mock-toolbar">
+              <span class="mock-target"><img src="../icon-512.png" alt=""></span>
+              <span class="mock-address">youtube.com</span>
+            </div>
+            <span class="step-arrow">↓</span>
+            <div class="mock mock-buttons">
+              <span class="mock-default">Allow for One Day</span>
+              <span>Always Allow on This Website</span>
+              <span class="mock-target">Always Allow on Every Website…</span>
+            </div>
           </div>
-          <p class="step-footnote">The other options expire or only cover one site — you’d have to do this again.</p>
         </div>
 
       </div>
 
-      <button class="open-safari-btn platform-mac open-preferences">Open Safari Extensions Preferences...</button>
+      <button class="open-safari-btn platform-mac open-preferences">Open Safari’s Extensions settings</button>
+
+      <p class="attribution">Made with ❤️ by <a href="https://digitalhabits.org" target="_blank" rel="noopener noreferrer">digitalhabits.org</a></p>
     </div>
 
   </div>
-
-  <footer class="app-entrance-footer">
-    Made with ❤️ by <a href="https://digitalhabits.org" target="_blank" rel="noopener noreferrer">digitalhabits.org</a>
-  </footer>
 </body>
 </html>

@@ -3746,7 +3746,7 @@ body.eula-gate-active {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 18px 20px;
+    padding: 14px 20px;
     background-color: var(--bg-tertiary);
     border-bottom: 1px solid var(--border-color);
 }
@@ -3759,29 +3759,20 @@ body.eula-gate-active {
     object-fit: contain;
 }
 
-.eula-header-copy {
-    min-width: 0;
-}
-
 .eula-header-title {
+    min-width: 0;
     margin: 0;
     font-family: var(--font-heading);
-    font-size: 1.3em;
+    font-size: 1.2em;
     font-weight: 700;
     letter-spacing: -0.01em;
-    line-height: 1.15;
+    line-height: 1.25;
     color: var(--text-primary);
-}
-
-.eula-header-subtitle {
-    margin: 3px 0 0;
-    font-size: 0.85em;
-    line-height: 1.3;
-    color: var(--text-muted);
+    text-wrap: balance;
 }
 
 .eula-body {
-    padding: 20px 20px 18px;
+    padding: 18px 20px 0;
 }
 
 .eula-body-title {
@@ -3843,16 +3834,26 @@ body.eula-gate-active {
     margin: 6px 0 0;
 }
 
+/* Always in view: when the popup is short, the text above scrolls under it. */
+.eula-agreement {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: 14px;
+    padding-bottom: 16px;
+    background-color: var(--bg-primary);
+}
+
 .eula-divider {
     height: 0;
-    margin: 16px 0;
+    margin: 0 0 12px;
     border: none;
     border-top: 1px solid var(--border-color);
 }
 
-/* EULA: custom checkbox (same pattern as .hide-checkboxes; checkmark = agree, 22px to match EULA) */
+/* EULA: custom checkbox (same pattern as .hide-checkboxes; checkmark = agree) */
 .eula-card .eula-checkbox-row.eula-custom-checkbox {
-    --eula-checkbox-size: 22px;
+    --eula-checkbox-size: 30px;
     --eula-checkbox-gap: 12px;
     --eula-checkbox-radius: 8px;
     --eula-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");
@@ -4034,6 +4035,21 @@ body.eula-gate-active {
     transform: none;
     box-shadow: var(--shadow-sm);
 }
+/* iPhone sheet: fill it instead of the desktop min-heights above, and keep
+   Continue clear of the home indicator. */
+@media only screen and (max-device-width: 768px) {
+    html.eula-gate-active,
+    html:has(body.eula-gate-active),
+    body.eula-gate-active,
+    .eula-screen-container {
+        min-height: 0;
+    }
+
+    .eula-agreement {
+        padding-bottom: 24px;
+    }
+}
+
 /* ========================================
    Custom section: feature cards, editor panels, Hide distractions
    ======================================== */
