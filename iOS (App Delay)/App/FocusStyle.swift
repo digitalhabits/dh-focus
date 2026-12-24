@@ -104,6 +104,8 @@ struct StepCard<Content: View>: View {
                         .lineHeight(.multiple(factor: 1.4))
                         .foregroundStyle(Color.focusInk.opacity(0.8))
                 }
+                // Wrap long text instead of cutting it off.
+                .fixedSize(horizontal: false, vertical: true)
             }
             if hasContent { VStack(spacing: 0) { content } }
         }

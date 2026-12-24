@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+<defs>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="110" cy="110" r="110"><stop offset="0" stop-color="#A7DED2" stop-opacity="0.75"/><stop offset="0.45" stop-color="#A7DED2" stop-opacity="0.35"/><stop offset="1" stop-color="#A7DED2" stop-opacity="0"/></radialGradient>
+<radialGradient id="r0" gradientUnits="userSpaceOnUse" cx="110" cy="110" r="40"><stop offset="0.35" stop-color="#A7DED2" stop-opacity="0.100"/><stop offset="1" stop-color="#A7DED2" stop-opacity="0.420"/></radialGradient>
+<radialGradient id="r1" gradientUnits="userSpaceOnUse" cx="110" cy="110" r="57"><stop offset="0.35" stop-color="#A7DED2" stop-opacity="0.075"/><stop offset="1" stop-color="#A7DED2" stop-opacity="0.315"/></radialGradient>
+<radialGradient id="r2" gradientUnits="userSpaceOnUse" cx="110" cy="110" r="75"><stop offset="0.35" stop-color="#A7DED2" stop-opacity="0.050"/><stop offset="1" stop-color="#A7DED2" stop-opacity="0.210"/></radialGradient>
+<radialGradient id="r3" gradientUnits="userSpaceOnUse" cx="110" cy="110" r="94"><stop offset="0.35" stop-color="#A7DED2" stop-opacity="0.025"/><stop offset="1" stop-color="#A7DED2" stop-opacity="0.105"/></radialGradient>
+</defs><circle cx="110" cy="110" r="110" fill="url(#glow)"/>
+<circle cx="110" cy="110" r="94" fill="url(#r3)" stroke="#005D53" stroke-opacity="0.080" stroke-width="1"/>
+<circle cx="110" cy="110" r="75" fill="url(#r2)" stroke="#005D53" stroke-opacity="0.160" stroke-width="1"/>
+<circle cx="110" cy="110" r="57" fill="url(#r1)" stroke="#005D53" stroke-opacity="0.240" stroke-width="1"/>
+<circle cx="110" cy="110" r="40" fill="url(#r0)" stroke="#005D53" stroke-opacity="0.320" stroke-width="1"/>
+</svg>
