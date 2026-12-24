@@ -7,12 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		068E2AE7F099605F4BBDEE4A /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 801B34E36F4B688215A7A7F3 /* ShieldConfigurationExtension.swift */; };
-		230771CF4A61FB60F475EB85 /* AppDelayPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C11918305EB95CA5DC6F93F /* AppDelayPresenter.swift */; };
 		2354D6D68C34719FBE090527 /* FocusCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200CC55222DC9C1DAE72F18B /* FocusCanvas.swift */; };
 		2E97EAD744D26A76E7E67CE9 /* EulaAcceptance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */; };
 		3EE44D5F9732E7905215E077 /* SourceSerif4VF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 9737F3B6FB96954EC9F7BEC9 /* SourceSerif4VF.woff2 */; };
-		524212B4B9BA78CCC169F447 /* AppDelayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842079F476D59132C6453456 /* AppDelayStore.swift */; };
 		576DBF8223104D9588752880 /* review_store_url.js in Resources */ = {isa = PBXBuildFile; fileRef = E06CD03EC82044F38EB9D5E4 /* review_store_url.js */; };
 		5CBC8A3F75095197E29AFC5E /* EulaAcceptance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */; };
 		5CD766482EBBA7210089C56F /* icon-512.png in Resources */ = {isa = PBXBuildFile; fileRef = 5CD766472EBBA7210089C56F /* icon-512.png */; };
@@ -27,11 +24,8 @@
 		5CD766762EBBAC870089C56F /* ios-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 5CD766692EBBAC870089C56F /* ios-2.png */; };
 		5CD766782EBBAD0E0089C56F /* ios-5.png in Resources */ = {isa = PBXBuildFile; fileRef = 5CD766772EBBAD0E0089C56F /* ios-5.png */; };
 		5CD766792EBBAD0E0089C56F /* ios-5.png in Resources */ = {isa = PBXBuildFile; fileRef = 5CD766772EBBAD0E0089C56F /* ios-5.png */; };
-		5E32136CCD6BD558FC59FCAC /* AppDelayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842079F476D59132C6453456 /* AppDelayStore.swift */; };
 		60B053A7C7C3A7E0B903C0E5 /* SchibstedGrotesk-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2E87E890F0BB0D4EE2D8DE54 /* SchibstedGrotesk-OFL.txt */; };
-		6149DC09EA3B67028298D8CA /* BreathingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FCE93E28981C4A9A4F37021 /* BreathingView.swift */; };
 		648CBE95585BADDB29FF2F76 /* SchibstedGroteskVF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 3DD0A92E34B72371D7B175D4 /* SchibstedGroteskVF.woff2 */; };
-		6539E505833211ACE26DE7E3 /* ShieldActionExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = D160BC4A1502A714A9800E6B /* ShieldActionExtension.swift */; };
 		6A895B79F6D38BCAA79A8F6D /* SchibstedGroteskVF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 3DD0A92E34B72371D7B175D4 /* SchibstedGroteskVF.woff2 */; };
 		6F998FA7BB11FCED3F257DBF /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8989E2896EDBB4F179A91BF9 /* WelcomeView.swift */; };
 		70AB8A4059FDDB4F40F40B35 /* EulaAcceptance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */; };
@@ -43,24 +37,14 @@
 		71CCE4D12E4F29B3002FE508 /* PaymentVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71CCE4CD2E4F27FB002FE508 /* PaymentVerifier.swift */; };
 		7A1B2C3D2F0000010000AA02 /* RebrandNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1B2C3D2F0000010000AA01 /* RebrandNotice.swift */; };
 		7A1B2C3D2F0000010000AA03 /* RebrandNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1B2C3D2F0000010000AA01 /* RebrandNotice.swift */; };
-		7CC1E6F3AC37FB7405C129A6 /* BreathingRings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71881FF28F70BFD6377A0F00 /* BreathingRings.swift */; };
 		86A1F26E902CFEAEA9B550C2 /* FocusStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833B884324CC768D40233496 /* FocusStyle.swift */; };
 		9A4DF07EC866B3BA86E18A56 /* SourceSerif4VF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 9737F3B6FB96954EC9F7BEC9 /* SourceSerif4VF.woff2 */; };
-		9EC88F4EE294DEF5D654D6F3 /* AppDelayMonitorExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 556BBCF040C681E2555BFF0F /* AppDelayMonitorExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		A1A231E8719F187EB72A4B1D /* AppDelayShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1902953C7D5B11E457F9C5DE /* AppDelayShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A22EEFC0D12D46A89DBD59FE /* review_store_url.js in Resources */ = {isa = PBXBuildFile; fileRef = E06CD03EC82044F38EB9D5E4 /* review_store_url.js */; };
-		A39B71D01776372F3FA5DDB4 /* AppDelaySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750E2DF29D7052892E3074C9 /* AppDelaySettingsView.swift */; };
-		A6A501391854AE60E4E7F14E /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = AF474F9DD5B7EA26D46E0931 /* catalog.json */; };
 		AF05410C2FA0A49E00007AEA /* blocked.js in Resources */ = {isa = PBXBuildFile; fileRef = AF05410B2FA0A49E00007AEA /* blocked.js */; };
 		AF05410D2FA0A49E00007AEA /* blocked.html in Resources */ = {isa = PBXBuildFile; fileRef = AF05410A2FA0A49E00007AEA /* blocked.html */; };
 		AF05410E2FA0A49E00007AEA /* blocked.js in Resources */ = {isa = PBXBuildFile; fileRef = AF05410B2FA0A49E00007AEA /* blocked.js */; };
 		AF05410F2FA0A49E00007AEA /* blocked.html in Resources */ = {isa = PBXBuildFile; fileRef = AF05410A2FA0A49E00007AEA /* blocked.html */; };
-		BCFF85FD520A15651AA0A710 /* AppDelayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842079F476D59132C6453456 /* AppDelayStore.swift */; };
-		BF85E05BC854C9F3E38CD38E /* AppDelayMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F6E62633AFEBCEDC81F13B /* AppDelayMonitor.swift */; };
-		C389C78DBEA9ED4D58163803 /* AppDelay.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C93D9D7A34765BCD888FFE2E /* AppDelay.xcassets */; };
-		C57BB26B83BE33DE5C5AC1FC /* AppDelay.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C93D9D7A34765BCD888FFE2E /* AppDelay.xcassets */; };
 		CE9D4BC76F2806D94ABDF636 /* welcome-check.svg in Resources */ = {isa = PBXBuildFile; fileRef = F68EE0405217C9B585402F07 /* welcome-check.svg */; };
-		D6418BBB52C5D458ED717CDC /* AppMatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6FF276F54C65B9CE6CB0A3 /* AppMatchView.swift */; };
 		D70A5B0C2E51F986008BD286 /* icon-1024.png in Resources */ = {isa = PBXBuildFile; fileRef = D70A5B0B2E51F986008BD286 /* icon-1024.png */; };
 		D70A5B0D2E51F986008BD286 /* icon-1024.png in Resources */ = {isa = PBXBuildFile; fileRef = D70A5B0B2E51F986008BD286 /* icon-1024.png */; };
 		D714AB822DF7403500854882 /* selectors.js in Resources */ = {isa = PBXBuildFile; fileRef = D714AB812DF7403100854882 /* selectors.js */; };
@@ -109,7 +93,6 @@
 		D769221827564D8F00EB4CEA /* style.css in Resources */ = {isa = PBXBuildFile; fileRef = D769221627564D8F00EB4CEA /* style.css */; };
 		D76E9F05294E487F0067C09D /* iPad_turn_on_two_annotated.jpeg in Resources */ = {isa = PBXBuildFile; fileRef = D76E9F03294E487F0067C09D /* iPad_turn_on_two_annotated.jpeg */; };
 		D76E9F06294E487F0067C09D /* iPad_turn_on_one_annotated.jpeg in Resources */ = {isa = PBXBuildFile; fileRef = D76E9F04294E487F0067C09D /* iPad_turn_on_one_annotated.jpeg */; };
-		DD896057B9C3B52BE550BF91 /* AppDelayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842079F476D59132C6453456 /* AppDelayStore.swift */; };
 		E11A10112FAF200100000011 /* ios-1-menu.png in Resources */ = {isa = PBXBuildFile; fileRef = E11A10112FAF200100000001 /* ios-1-menu.png */; };
 		E11A10112FAF200100000012 /* ios-2-extensions.png in Resources */ = {isa = PBXBuildFile; fileRef = E11A10112FAF200100000002 /* ios-2-extensions.png */; };
 		E11A10112FAF200100000013 /* ios-3-toggle.png in Resources */ = {isa = PBXBuildFile; fileRef = E11A10112FAF200100000003 /* ios-3-toggle.png */; };
@@ -119,32 +102,9 @@
 		E8A72789F19CAB4B589C7A20 /* SourceSerif4-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 095EA1344BFDAF4FCF43CAAB /* SourceSerif4-OFL.txt */; };
 		F307B9F62CBA68F40073345A /* insta_home_screen_small.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = F307B9F52CBA68F40073345A /* insta_home_screen_small.mp4 */; };
 		F4D635AAD58E0A9E31657A7F /* EulaAcceptance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */; };
-		F6F75FD3C8DB97ED3C8CE196 /* FocusPagesController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA9CA5F8F0003004D8BFEFFE /* FocusPagesController.swift */; };
-		FE38A8FEB74F035BC65DC281 /* AppDelayShieldAction.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 551BC175F6C97F8554DC8AB8 /* AppDelayShieldAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		549D976A5A0A2D52AE0AF4A5 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = D76921972756452C00EB4CEA /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 392B9669064B0E2B4EA9D818;
-			remoteInfo = AppDelayShield;
-		};
-		930FBFBB32D21BAE2343C292 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = D76921972756452C00EB4CEA /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = F7381AB06104F45D9FA8C805;
-			remoteInfo = AppDelayShieldAction;
-		};
-		A360E7F18C6A928C7BA8ACA4 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = D76921972756452C00EB4CEA /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = B5526D9E3828320542369F19;
-			remoteInfo = AppDelayMonitorExtension;
-		};
 		D76921D32756452E00EB4CEA /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = D76921972756452C00EB4CEA /* Project object */;
@@ -169,9 +129,6 @@
 			dstSubfolderSpec = 13;
 			files = (
 				D76921D22756452E00EB4CEA /* Digital Habits Focus Extension.appex in Embed Foundation Extensions */,
-				A1A231E8719F187EB72A4B1D /* AppDelayShield.appex in Embed Foundation Extensions */,
-				FE38A8FEB74F035BC65DC281 /* AppDelayShieldAction.appex in Embed Foundation Extensions */,
-				9EC88F4EE294DEF5D654D6F3 /* AppDelayMonitorExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -191,44 +148,26 @@
 
 /* Begin PBXFileReference section */
 		095EA1344BFDAF4FCF43CAAB /* SourceSerif4-OFL.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "SourceSerif4-OFL.txt"; sourceTree = "<group>"; };
-		1902953C7D5B11E457F9C5DE /* AppDelayShield.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AppDelayShield.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		200CC55222DC9C1DAE72F18B /* FocusCanvas.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusCanvas.swift; sourceTree = "<group>"; };
 		202EFDCEFFBF2A07FA919E12 /* FocusExtension.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = FocusExtension.entitlements; sourceTree = "<group>"; };
 		2E87E890F0BB0D4EE2D8DE54 /* SchibstedGrotesk-OFL.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "SchibstedGrotesk-OFL.txt"; sourceTree = "<group>"; };
 		3DD0A92E34B72371D7B175D4 /* SchibstedGroteskVF.woff2 */ = {isa = PBXFileReference; includeInIndex = 1; path = SchibstedGroteskVF.woff2; sourceTree = "<group>"; };
-		44C627D94271BAC058A6198F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		46DCAC0B459B52A39903DA37 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		551BC175F6C97F8554DC8AB8 /* AppDelayShieldAction.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AppDelayShieldAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		556BBCF040C681E2555BFF0F /* AppDelayMonitorExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AppDelayMonitorExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		5C11918305EB95CA5DC6F93F /* AppDelayPresenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppDelayPresenter.swift; sourceTree = "<group>"; };
 		5CD766472EBBA7210089C56F /* icon-512.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-512.png"; sourceTree = "<group>"; };
 		5CD766682EBBAC870089C56F /* ios-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-1.png"; sourceTree = "<group>"; };
 		5CD766692EBBAC870089C56F /* ios-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-2.png"; sourceTree = "<group>"; };
 		5CD7666A2EBBAC870089C56F /* ios-3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-3.png"; sourceTree = "<group>"; };
 		5CD7666B2EBBAC870089C56F /* ios-4.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-4.png"; sourceTree = "<group>"; };
 		5CD766772EBBAD0E0089C56F /* ios-5.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-5.png"; sourceTree = "<group>"; };
-		665371AFFCCA739C976A17F6 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		71881FF28F70BFD6377A0F00 /* BreathingRings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BreathingRings.swift; sourceTree = "<group>"; };
 		71CCE4CA2E4F2585002FE508 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = background.js; sourceTree = "<group>"; };
 		71CCE4CD2E4F27FB002FE508 /* PaymentVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentVerifier.swift; sourceTree = "<group>"; };
-		750E2DF29D7052892E3074C9 /* AppDelaySettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppDelaySettingsView.swift; sourceTree = "<group>"; };
+		7452704B1ACA36215D95FDAF /* Focus.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Focus.entitlements; sourceTree = "<group>"; };
 		7A1B2C3D2F0000010000AA01 /* RebrandNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RebrandNotice.swift; sourceTree = "<group>"; };
-		801B34E36F4B688215A7A7F3 /* ShieldConfigurationExtension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShieldConfigurationExtension.swift; sourceTree = "<group>"; };
 		833B884324CC768D40233496 /* FocusStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusStyle.swift; sourceTree = "<group>"; };
-		842079F476D59132C6453456 /* AppDelayStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppDelayStore.swift; sourceTree = "<group>"; };
 		8989E2896EDBB4F179A91BF9 /* WelcomeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
-		8FCE93E28981C4A9A4F37021 /* BreathingView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BreathingView.swift; sourceTree = "<group>"; };
-		92F6E62633AFEBCEDC81F13B /* AppDelayMonitor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppDelayMonitor.swift; sourceTree = "<group>"; };
 		9737F3B6FB96954EC9F7BEC9 /* SourceSerif4VF.woff2 */ = {isa = PBXFileReference; includeInIndex = 1; path = SourceSerif4VF.woff2; sourceTree = "<group>"; };
 		AF05410A2FA0A49E00007AEA /* blocked.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = blocked.html; sourceTree = "<group>"; };
 		AF05410B2FA0A49E00007AEA /* blocked.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = blocked.js; sourceTree = "<group>"; };
-		AF474F9DD5B7EA26D46E0931 /* catalog.json */ = {isa = PBXFileReference; includeInIndex = 1; path = catalog.json; sourceTree = "<group>"; };
-		C93D9D7A34765BCD888FFE2E /* AppDelay.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = AppDelay.xcassets; sourceTree = "<group>"; };
-		CA9CA5F8F0003004D8BFEFFE /* FocusPagesController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusPagesController.swift; sourceTree = "<group>"; };
 		CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EulaAcceptance.swift; sourceTree = "<group>"; };
-		CF21544ED21BA47C3EE093E2 /* AppDelay.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = AppDelay.entitlements; sourceTree = "<group>"; };
-		CF6FF276F54C65B9CE6CB0A3 /* AppMatchView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppMatchView.swift; sourceTree = "<group>"; };
-		D160BC4A1502A714A9800E6B /* ShieldActionExtension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShieldActionExtension.swift; sourceTree = "<group>"; };
 		D70A5B0B2E51F986008BD286 /* icon-1024.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-1024.png"; sourceTree = "<group>"; };
 		D714AB812DF7403100854882 /* selectors.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = selectors.js; sourceTree = "<group>"; };
 		D72FA3D62DF826AB0021A2E3 /* shared_data.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = shared_data.js; sourceTree = "<group>"; };
@@ -278,27 +217,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		7CC0D7128FE36CD0146C3B1E /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		945C5E80DA4DF0132878A7D2 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A7749065ABAB9D2D3E16AB37 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		D76921B02756452E00EB4CEA /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -330,23 +248,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		3B3502587622C3AF0C9A064D /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		48888A430D63E3D9C973F7FC /* ShieldAction */ = {
-			isa = PBXGroup;
-			children = (
-				D160BC4A1502A714A9800E6B /* ShieldActionExtension.swift */,
-				665371AFFCCA739C976A17F6 /* Info.plist */,
-			);
-			name = ShieldAction;
-			path = ShieldAction;
-			sourceTree = "<group>";
-		};
 		492477CD9E284E5879B7E38F /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
@@ -359,57 +260,6 @@
 			path = Fonts;
 			sourceTree = "<group>";
 		};
-		562300D9F5AE9B8BE396561F /* iOS (App Delay) */ = {
-			isa = PBXGroup;
-			children = (
-				E5FD1956965C6B7BBCED9C45 /* Shared */,
-				D0EB4075571FF34A79874FE4 /* App */,
-				818540FC22F10C7A37624DE0 /* Shield */,
-				48888A430D63E3D9C973F7FC /* ShieldAction */,
-				BA9CE93140ECDB2CC141FE2B /* Monitor */,
-				C93D9D7A34765BCD888FFE2E /* AppDelay.xcassets */,
-				CF21544ED21BA47C3EE093E2 /* AppDelay.entitlements */,
-			);
-			name = "iOS (App Delay)";
-			path = "iOS (App Delay)";
-			sourceTree = "<group>";
-		};
-		818540FC22F10C7A37624DE0 /* Shield */ = {
-			isa = PBXGroup;
-			children = (
-				801B34E36F4B688215A7A7F3 /* ShieldConfigurationExtension.swift */,
-				46DCAC0B459B52A39903DA37 /* Info.plist */,
-			);
-			name = Shield;
-			path = Shield;
-			sourceTree = "<group>";
-		};
-		BA9CE93140ECDB2CC141FE2B /* Monitor */ = {
-			isa = PBXGroup;
-			children = (
-				92F6E62633AFEBCEDC81F13B /* AppDelayMonitor.swift */,
-				44C627D94271BAC058A6198F /* Info.plist */,
-			);
-			name = Monitor;
-			path = Monitor;
-			sourceTree = "<group>";
-		};
-		D0EB4075571FF34A79874FE4 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				5C11918305EB95CA5DC6F93F /* AppDelayPresenter.swift */,
-				750E2DF29D7052892E3074C9 /* AppDelaySettingsView.swift */,
-				8FCE93E28981C4A9A4F37021 /* BreathingView.swift */,
-				CF6FF276F54C65B9CE6CB0A3 /* AppMatchView.swift */,
-				AF474F9DD5B7EA26D46E0931 /* catalog.json */,
-				CA9CA5F8F0003004D8BFEFFE /* FocusPagesController.swift */,
-				833B884324CC768D40233496 /* FocusStyle.swift */,
-				71881FF28F70BFD6377A0F00 /* BreathingRings.swift */,
-			);
-			name = App;
-			path = App;
-			sourceTree = "<group>";
-		};
 		D76921962756452C00EB4CEA = {
 			isa = PBXGroup;
 			children = (
@@ -420,8 +270,6 @@
 				D76921D52756452E00EB4CEA /* iOS (Extension) */,
 				D76921DF2756452E00EB4CEA /* macOS (Extension) */,
 				D76921B42756452E00EB4CEA /* Products */,
-				562300D9F5AE9B8BE396561F /* iOS (App Delay) */,
-				3B3502587622C3AF0C9A064D /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -500,9 +348,6 @@
 				D76921C52756452E00EB4CEA /* Digital Habits Focus.app */,
 				D76921D12756452E00EB4CEA /* Digital Habits Focus Extension.appex */,
 				D76921DB2756452E00EB4CEA /* Digital Habits Focus Extension.appex */,
-				1902953C7D5B11E457F9C5DE /* AppDelayShield.appex */,
-				551BC175F6C97F8554DC8AB8 /* AppDelayShieldAction.appex */,
-				556BBCF040C681E2555BFF0F /* AppDelayMonitorExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -523,6 +368,8 @@
 				200CC55222DC9C1DAE72F18B /* FocusCanvas.swift */,
 				492477CD9E284E5879B7E38F /* Fonts */,
 				8989E2896EDBB4F179A91BF9 /* WelcomeView.swift */,
+				833B884324CC768D40233496 /* FocusStyle.swift */,
+				7452704B1ACA36215D95FDAF /* Focus.entitlements */,
 			);
 			path = "iOS (App)";
 			sourceTree = "<group>";
@@ -555,52 +402,9 @@
 			path = "macOS (Extension)";
 			sourceTree = "<group>";
 		};
-		E5FD1956965C6B7BBCED9C45 /* Shared */ = {
-			isa = PBXGroup;
-			children = (
-				842079F476D59132C6453456 /* AppDelayStore.swift */,
-			);
-			name = Shared;
-			path = Shared;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		392B9669064B0E2B4EA9D818 /* AppDelayShield */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 7EE0ED4CDB8CDCCFE1DF0B61 /* Build configuration list for PBXNativeTarget "AppDelayShield" */;
-			buildPhases = (
-				8823F492F8DA4ED260CB4D04 /* Sources */,
-				945C5E80DA4DF0132878A7D2 /* Frameworks */,
-				20406760BF824DD0E4EC2CBB /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = AppDelayShield;
-			productName = AppDelayShield;
-			productReference = 1902953C7D5B11E457F9C5DE /* AppDelayShield.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
-		B5526D9E3828320542369F19 /* AppDelayMonitorExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = E3936A8F7AFD377EB37299C7 /* Build configuration list for PBXNativeTarget "AppDelayMonitorExtension" */;
-			buildPhases = (
-				C9255A8F171D2AB7EA586555 /* Sources */,
-				7CC0D7128FE36CD0146C3B1E /* Frameworks */,
-				7B57963656666257EECE8CC9 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = AppDelayMonitorExtension;
-			productName = AppDelayMonitorExtension;
-			productReference = 556BBCF040C681E2555BFF0F /* AppDelayMonitorExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 		D76921B22756452E00EB4CEA /* App (iOS) */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D76922062756452E00EB4CEA /* Build configuration list for PBXNativeTarget "App (iOS)" */;
@@ -614,9 +418,6 @@
 			);
 			dependencies = (
 				D76921D42756452E00EB4CEA /* PBXTargetDependency */,
-				D77D55A6C7A51CA3C2D9D1A4 /* PBXTargetDependency */,
-				45F1271058F723553308156E /* PBXTargetDependency */,
-				19A1E28AA43063F5FEE0C46D /* PBXTargetDependency */,
 			);
 			name = "App (iOS)";
 			productName = "Hide distractions on YouTube (iOS)";
@@ -676,23 +477,6 @@
 			productReference = D76921DB2756452E00EB4CEA /* Digital Habits Focus Extension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
-		F7381AB06104F45D9FA8C805 /* AppDelayShieldAction */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 60F6835FB0CA52DB7DDCE09E /* Build configuration list for PBXNativeTarget "AppDelayShieldAction" */;
-			buildPhases = (
-				7AB097D234FAE35959C47E6E /* Sources */,
-				A7749065ABAB9D2D3E16AB37 /* Frameworks */,
-				3EFD7BD53AE08C66884E1018 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = AppDelayShieldAction;
-			productName = AppDelayShieldAction;
-			productReference = 551BC175F6C97F8554DC8AB8 /* AppDelayShieldAction.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -734,36 +518,11 @@
 				D76921C42756452E00EB4CEA /* App (macOS) */,
 				D76921D02756452E00EB4CEA /* Extension (iOS) */,
 				D76921DA2756452E00EB4CEA /* Extension (macOS) */,
-				392B9669064B0E2B4EA9D818 /* AppDelayShield */,
-				F7381AB06104F45D9FA8C805 /* AppDelayShieldAction */,
-				B5526D9E3828320542369F19 /* AppDelayMonitorExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		20406760BF824DD0E4EC2CBB /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				C57BB26B83BE33DE5C5AC1FC /* AppDelay.xcassets in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3EFD7BD53AE08C66884E1018 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7B57963656666257EECE8CC9 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		D76921B12756452E00EB4CEA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -793,8 +552,6 @@
 				E11A10112FAF200100000014 /* ios-4-grant.png in Resources */,
 				E11A10112FAF200100000015 /* ios-5-allow-1.png in Resources */,
 				E11A10112FAF200100000016 /* ios-6-allow-2.png in Resources */,
-				C389C78DBEA9ED4D58163803 /* AppDelay.xcassets in Resources */,
-				A6A501391854AE60E4E7F14E /* catalog.json in Resources */,
 				3EE44D5F9732E7905215E077 /* SourceSerif4VF.woff2 in Resources */,
 				648CBE95585BADDB29FF2F76 /* SchibstedGroteskVF.woff2 in Resources */,
 				E8A72789F19CAB4B589C7A20 /* SourceSerif4-OFL.txt in Resources */,
@@ -870,33 +627,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		7AB097D234FAE35959C47E6E /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				5E32136CCD6BD558FC59FCAC /* AppDelayStore.swift in Sources */,
-				6539E505833211ACE26DE7E3 /* ShieldActionExtension.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		8823F492F8DA4ED260CB4D04 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				BCFF85FD520A15651AA0A710 /* AppDelayStore.swift in Sources */,
-				068E2AE7F099605F4BBDEE4A /* ShieldConfigurationExtension.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		C9255A8F171D2AB7EA586555 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				DD896057B9C3B52BE550BF91 /* AppDelayStore.swift in Sources */,
-				BF85E05BC854C9F3E38CD38E /* AppDelayMonitor.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		D76921AF2756452E00EB4CEA /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -906,15 +636,8 @@
 				71CCE4CF2E4F27FB002FE508 /* PaymentVerifier.swift in Sources */,
 				7A1B2C3D2F0000010000AA02 /* RebrandNotice.swift in Sources */,
 				D76921B92756452E00EB4CEA /* SceneDelegate.swift in Sources */,
-				524212B4B9BA78CCC169F447 /* AppDelayStore.swift in Sources */,
-				230771CF4A61FB60F475EB85 /* AppDelayPresenter.swift in Sources */,
-				A39B71D01776372F3FA5DDB4 /* AppDelaySettingsView.swift in Sources */,
-				6149DC09EA3B67028298D8CA /* BreathingView.swift in Sources */,
-				D6418BBB52C5D458ED717CDC /* AppMatchView.swift in Sources */,
-				F6F75FD3C8DB97ED3C8CE196 /* FocusPagesController.swift in Sources */,
 				86A1F26E902CFEAEA9B550C2 /* FocusStyle.swift in Sources */,
 				2354D6D68C34719FBE090527 /* FocusCanvas.swift in Sources */,
-				7CC1E6F3AC37FB7405C129A6 /* BreathingRings.swift in Sources */,
 				5CBC8A3F75095197E29AFC5E /* EulaAcceptance.swift in Sources */,
 				6F998FA7BB11FCED3F257DBF /* WelcomeView.swift in Sources */,
 			);
@@ -955,18 +678,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		19A1E28AA43063F5FEE0C46D /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = AppDelayMonitorExtension;
-			target = B5526D9E3828320542369F19 /* AppDelayMonitorExtension */;
-			targetProxy = A360E7F18C6A928C7BA8ACA4 /* PBXContainerItemProxy */;
-		};
-		45F1271058F723553308156E /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = AppDelayShieldAction;
-			target = F7381AB06104F45D9FA8C805 /* AppDelayShieldAction */;
-			targetProxy = 930FBFBB32D21BAE2343C292 /* PBXContainerItemProxy */;
-		};
 		D76921D42756452E00EB4CEA /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = D76921D02756452E00EB4CEA /* Extension (iOS) */;
@@ -976,12 +687,6 @@
 			isa = PBXTargetDependency;
 			target = D76921DA2756452E00EB4CEA /* Extension (macOS) */;
 			targetProxy = D76921DD2756452E00EB4CEA /* PBXContainerItemProxy */;
-		};
-		D77D55A6C7A51CA3C2D9D1A4 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = AppDelayShield;
-			target = 392B9669064B0E2B4EA9D818 /* AppDelayShield */;
-			targetProxy = 549D976A5A0A2D52AE0AF4A5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1021,118 +726,6 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
-		305C3AFAFF467D048E26DCE9 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "iOS (App Delay)/AppDelay.entitlements";
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
-				DEVELOPMENT_TEAM = JD647S9RT6;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "iOS (App Delay)/Shield/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "DH Focus";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 6.12.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.ulriklyngs.mind-shield.app-delay-shield";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		6B7DC2FB1A8B3704FF5227EA /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "iOS (App Delay)/AppDelay.entitlements";
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
-				DEVELOPMENT_TEAM = JD647S9RT6;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "iOS (App Delay)/Monitor/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "DH Focus";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 6.12.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.ulriklyngs.mind-shield.app-delay-monitor";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		6DE0B03FA5D65CCAC12B77E2 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "iOS (App Delay)/AppDelay.entitlements";
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
-				DEVELOPMENT_TEAM = JD647S9RT6;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "iOS (App Delay)/ShieldAction/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "DH Focus";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 6.12.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.ulriklyngs.mind-shield.app-delay-shield-action";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		8D8011B8D568F7A5A6756A5C /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "iOS (App Delay)/AppDelay.entitlements";
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
-				DEVELOPMENT_TEAM = JD647S9RT6;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "iOS (App Delay)/ShieldAction/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "DH Focus";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 6.12.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.ulriklyngs.mind-shield.app-delay-shield-action";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
 		D76922002756452E00EB4CEA /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1326,7 +919,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "iOS (App Delay)/AppDelay.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Focus.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 95;
@@ -1367,7 +960,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "iOS (App Delay)/AppDelay.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Focus.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 95;
@@ -1564,83 +1157,9 @@
 			};
 			name = Release;
 		};
-		E8AB593A1C7245D4F45085C3 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "iOS (App Delay)/AppDelay.entitlements";
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
-				DEVELOPMENT_TEAM = JD647S9RT6;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "iOS (App Delay)/Shield/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "DH Focus";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 6.12.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.ulriklyngs.mind-shield.app-delay-shield";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		F11979285BEE27A2902311E6 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "iOS (App Delay)/AppDelay.entitlements";
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
-				DEVELOPMENT_TEAM = JD647S9RT6;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "iOS (App Delay)/Monitor/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "DH Focus";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 6.12.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.ulriklyngs.mind-shield.app-delay-monitor";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		60F6835FB0CA52DB7DDCE09E /* Build configuration list for PBXNativeTarget "AppDelayShieldAction" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				6DE0B03FA5D65CCAC12B77E2 /* Release */,
-				8D8011B8D568F7A5A6756A5C /* Debug */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		7EE0ED4CDB8CDCCFE1DF0B61 /* Build configuration list for PBXNativeTarget "AppDelayShield" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				305C3AFAFF467D048E26DCE9 /* Release */,
-				E8AB593A1C7245D4F45085C3 /* Debug */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		D769219A2756452C00EB4CEA /* Build configuration list for PBXProject "Digital Habits Focus" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1682,15 +1201,6 @@
 			buildConfigurations = (
 				D769220E2756452E00EB4CEA /* Debug */,
 				D769220F2756452E00EB4CEA /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		E3936A8F7AFD377EB37299C7 /* Build configuration list for PBXNativeTarget "AppDelayMonitorExtension" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				F11979285BEE27A2902311E6 /* Release */,
-				6B7DC2FB1A8B3704FF5227EA /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
