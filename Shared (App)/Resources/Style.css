@@ -31,7 +31,7 @@
     /* Mac setup: side inset for .mac-main. Window min width = this*2 + CTA min-width. */
     --mac-side-padding: 28px;
     --mac-cta-min-width: 400px;
-    --ios-side-padding: 16px;
+    --ios-side-padding: 20px;
     --accent: var(--redd-teal);
     --accent-hover: var(--redd-teal-hover);
     --primary-blue: var(--redd-teal);    /* legacy alias — now teal */
@@ -120,26 +120,55 @@ footer.app-entrance-footer a:visited:hover {
     color: var(--text-link-hover);
 }
 
-/* iOS: slim attribution bar — same idea as Redd Blocker `body.ios .footer`.
-   Safe-area is applied once (in padding-bottom); scroll clearance uses
-   --app-entrance-footer-block + the same inset. */
-body.platform-ios {
-    --app-entrance-footer-pad-top: 16px;
-    --app-entrance-footer-pad-bottom: 2px;
-    --app-entrance-footer-block: calc(
-        var(--app-entrance-footer-pad-top)
-        + 1.25em
-        + var(--app-entrance-footer-pad-bottom)
-    );
+/* iOS: the look of the Digital Habits Studio welcome page. The Apps page
+   (FocusStyle.swift) matches these, so change the two together. The cream
+   background and its glow are native, see FocusCanvas.swift. */
+@font-face {
+    font-family: "Source Serif 4";
+    src: url("SourceSerif4VF.woff2") format("woff2");
+    font-weight: 200 900;
 }
 
+@font-face {
+    font-family: "Schibsted Grotesk";
+    src: url("SchibstedGroteskVF.woff2") format("woff2");
+    font-weight: 400 900;
+}
+
+body.platform-ios {
+    --redd-canvas: #f5f1ea;
+    --bg-primary: #f5f1ea;
+    --redd-navy: #1b3d4a;
+    --text-dark: #1b3d4a;
+    --redd-muted: rgba(27, 61, 74, 0.8);
+    --text-light: rgba(27, 61, 74, 0.8);
+    --redd-teal: #005d53;
+    --redd-teal-hover: #004c44;
+    --accent: #005d53;
+    --accent-hover: #004c44;
+    --optional-badge: #005d53;
+    --radius-card: 16px;
+    --shadow-card: 0 4px 24px rgba(27, 61, 74, 0.07);
+    --font-heading: "Source Serif 4", Georgia, serif;
+    --font-body: "Schibsted Grotesk", -apple-system, sans-serif;
+    font-family: var(--font-body);
+    background-color: transparent;
+}
+
+/* The credit scrolls with the page instead */
 body.platform-ios footer.app-entrance-footer {
-    padding:
-        var(--app-entrance-footer-pad-top)
-        16px
-        calc(var(--app-entrance-footer-pad-bottom) + env(safe-area-inset-bottom, 0px));
+    display: none;
+}
+
+.ios-attribution {
+    margin: 8px 0 0;
     font-size: 13px;
-    line-height: 1.25;
+    text-align: center;
+    color: rgba(27, 61, 74, 0.7);
+}
+
+.ios-attribution a {
+    color: var(--redd-teal);
 }
 
 body.platform-mac footer.app-entrance-footer {
@@ -218,12 +247,12 @@ body.platform-mac button.platform-ios {
 
 .scrollable-content.platform-ios {
     padding: 0;
-    padding-bottom: calc(var(--app-entrance-footer-block) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     min-height: 100%;
     box-sizing: border-box;
     overflow-x: hidden;
     overflow-y: auto;
-    background-color: var(--bg-primary);
+    background-color: transparent;
     -webkit-overflow-scrolling: touch;
 }
 
@@ -235,83 +264,62 @@ body.platform-mac button.platform-ios {
     flex-shrink: 0;
     height: env(safe-area-inset-top, 0px);
     min-height: env(safe-area-inset-top, 0px);
-    background-color: var(--bg-primary);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
 }
 
 .ios-main.platform-ios {
     display: flex;
     flex-direction: column;
-    padding: 16px var(--ios-side-padding) 8px;
+    padding: 20px var(--ios-side-padding) 0;
     box-sizing: border-box;
     max-width: 100%;
     min-width: 0;
 }
 
 .ios-intro {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 16px;
-}
-
-.ios-intro-logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    flex-shrink: 0;
-}
-
-.ios-intro-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    flex: 1;
+    margin-bottom: 24px;
 }
 
 .ios-intro-title {
     font-family: var(--font-heading);
-    font-size: 22px;
-    font-weight: 700;
+    font-size: 38px;
+    font-weight: 500;
     color: var(--redd-navy);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.024em;
     margin: 0;
-    padding: 0;
-    line-height: 1.2;
-    text-align: left;
+    line-height: 1.08;
+    text-wrap: balance;
 }
 
 .ios-intro-subtitle {
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--redd-muted);
-    margin: 0;
-    padding: 0;
-    line-height: 1.35;
+    font-size: 17px;
+    color: var(--redd-navy);
+    margin: 10px 0 0;
+    line-height: 1.4;
 }
 
 .steps-container.platform-ios {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
     padding: 0;
     background-color: transparent;
 }
 
 .steps-container.platform-ios .step-card {
     background: var(--redd-card);
-    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-card);
-    padding: 16px;
+    box-shadow: var(--shadow-card);
+    padding: 18px;
     box-sizing: border-box;
 }
 
 .steps-container.platform-ios .step-card-heading {
     display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 12px;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
 }
 
 .steps-container.platform-ios .step-card-copy {
@@ -323,43 +331,28 @@ body.platform-mac button.platform-ios {
 }
 
 .steps-container.platform-ios .step-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background-color: var(--redd-teal);
-    color: var(--white);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 700;
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--redd-teal);
     flex-shrink: 0;
-    margin-top: 1px;
-    transform: translateY(-2px);
 }
 
 .steps-container.platform-ios .step-title {
     font-family: var(--font-heading);
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 22px;
+    font-weight: 500;
     color: var(--redd-navy);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.014em;
     margin: 0;
-    padding: 0;
     line-height: 1.25;
 }
 
 .steps-container.platform-ios .step-instruction {
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 400;
+    font-size: 15px;
     color: var(--redd-muted);
     margin: 0;
-    padding: 0;
-    line-height: 1.45;
-    text-align: left;
-    width: 100%;
+    line-height: 1.4;
 }
 
 .steps-container.platform-ios .step-visuals {
@@ -403,63 +396,36 @@ body.platform-mac button.platform-ios {
 
 /* Screen Time callout — full card width, outside step cards */
 .ios-screentime-callout {
-    width: 100%;
-    box-sizing: border-box;
-    background-color: var(--callout-bg);
-    border: 1px solid #f0c4c4;
-    border-radius: var(--radius-card);
-    padding: 12px 14px;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-.ios-screentime-callout .callout-icon {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background-color: var(--callout-text);
-    color: var(--white);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 700;
-    font-style: normal;
-    flex-shrink: 0;
-    margin-top: 1px;
+    padding: 2px 18px;
 }
 
 .ios-screentime-callout p {
-    font-size: 12px;
-    color: var(--callout-text);
+    font-size: 15px;
+    color: var(--redd-muted);
     margin: 0;
-    padding: 0;
-    line-height: 1.45;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
+    line-height: 1.4;
 }
 
 .ios-screentime-callout strong {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 button.platform-ios.open-safari-btn {
     width: 100%;
-    margin: 20px 0 16px;
-    padding: 14px 20px;
+    margin: 14px 0;
+    min-height: 52px;
+    padding: 12px 20px;
     background-color: var(--accent);
     color: var(--white);
     border: none;
-    border-radius: 10px;
+    border-radius: 8px;
     font-family: var(--font-body);
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
     cursor: pointer;
     display: block;
     box-sizing: border-box;
-    transition: background-color 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: background-color 0.2s ease;
 }
 
 button.platform-ios.open-safari-btn:hover {
@@ -478,14 +444,14 @@ button.platform-ios.open-safari-btn:focus {
 
 .optional-section.platform-ios {
     margin: 0 0 8px;
-    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
     background-color: var(--redd-card);
 }
 
 .optional-header {
-    padding: 14px 16px;
+    padding: 16px 18px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -494,25 +460,20 @@ button.platform-ios.open-safari-btn:focus {
 }
 
 .optional-badge {
-    background-color: var(--optional-badge);
-    color: var(--white);
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    flex-shrink: 0;
+    font-family: var(--font-body);
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--redd-muted);
+    white-space: nowrap;
 }
 
 .optional-title {
     font-family: var(--font-heading);
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 19px;
+    font-weight: 500;
     color: var(--redd-navy);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.014em;
     margin: 0;
-    padding: 0;
     flex: 1;
     min-width: 0;
 }
@@ -540,15 +501,15 @@ button.platform-ios.open-safari-btn:focus {
 }
 
 .optional-description {
-    padding: 0 16px 12px;
-    font-size: 13px;
+    padding: 0 18px 12px;
+    font-size: 15px;
     color: var(--redd-muted);
     margin: 0;
     line-height: 1.4;
 }
 
 .optional-content-inner {
-    padding: 0 16px 16px;
+    padding: 0 18px 18px;
     display: flex;
     flex-direction: row;
     gap: 14px;
@@ -558,7 +519,7 @@ button.platform-ios.open-safari-btn:focus {
 .shortcuts-list {
     margin: 0;
     padding-left: 0;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--redd-navy);
     line-height: 1.5;
     list-style: none;
@@ -884,17 +845,11 @@ button.platform-mac.open-safari-btn:focus {
     }
 
     .ios-intro-title {
-        font-size: 28px;
+        font-size: 52px;
     }
 
     .ios-intro-subtitle {
-        font-size: 15px;
-    }
-
-    .ios-intro-logo {
-        width: 52px;
-        height: 52px;
-        border-radius: 12px;
+        font-size: 19px;
     }
 
     /* Step 1 | Step 2 side-by-side; Screen Time callout full-width under both */
@@ -926,24 +881,6 @@ button.platform-mac.open-safari-btn:focus {
         box-sizing: border-box;
     }
 
-    .steps-container.platform-ios .step-badge {
-        width: 28px;
-        height: 28px;
-        font-size: 15px;
-    }
-
-    .steps-container.platform-ios .step-title {
-        font-size: 18px;
-    }
-
-    .steps-container.platform-ios .step-instruction {
-        font-size: 15px;
-    }
-
-    .ios-screentime-callout p {
-        font-size: 14px;
-    }
-
     /* CTA centered under the two columns (not full-bleed) */
     button.platform-ios.open-safari-btn {
         width: auto;
@@ -956,7 +893,7 @@ button.platform-mac.open-safari-btn:focus {
     }
 
     .optional-title {
-        font-size: 18px;
+        font-size: 22px;
     }
 
     .optional-description,
