@@ -1,8 +1,8 @@
 //
 //  WelcomeView.swift
 //  Shown once, before the rest of the app: what Focus does, what we count, who
-//  makes it, and the End User License Agreement. It says the same as the welcome screen in the
-//  extension (eula-overlay in popup.html), so change the two together.
+//  makes it, and the End User License Agreement. The extension has a shorter
+//  version (eula-overlay in popup.html), so change the two together.
 //
 
 import SwiftUI
