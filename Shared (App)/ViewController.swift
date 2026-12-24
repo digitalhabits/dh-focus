@@ -58,7 +58,7 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
     /// `--mac-cta-min-width`). No min height — short windows scroll.
     private enum MacSetupWindowMetrics {
         static let defaultSize = NSSize(width: 820, height: 820)
-        static let sidePadding: CGFloat = 28
+        static let sidePadding: CGFloat = 40
         static let ctaMinWidth: CGFloat = 400
         static let minWidth = sidePadding + ctaMinWidth + sidePadding
     }

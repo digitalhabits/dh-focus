@@ -32,6 +32,7 @@
 		6149DC09EA3B67028298D8CA /* BreathingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FCE93E28981C4A9A4F37021 /* BreathingView.swift */; };
 		648CBE95585BADDB29FF2F76 /* SchibstedGroteskVF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 3DD0A92E34B72371D7B175D4 /* SchibstedGroteskVF.woff2 */; };
 		6539E505833211ACE26DE7E3 /* ShieldActionExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = D160BC4A1502A714A9800E6B /* ShieldActionExtension.swift */; };
+		6A895B79F6D38BCAA79A8F6D /* SchibstedGroteskVF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 3DD0A92E34B72371D7B175D4 /* SchibstedGroteskVF.woff2 */; };
 		6F998FA7BB11FCED3F257DBF /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8989E2896EDBB4F179A91BF9 /* WelcomeView.swift */; };
 		70AB8A4059FDDB4F40F40B35 /* EulaAcceptance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */; };
 		71CCE4CB2E4F258A002FE508 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 71CCE4CA2E4F2585002FE508 /* background.js */; };
@@ -44,6 +45,7 @@
 		7A1B2C3D2F0000010000AA03 /* RebrandNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1B2C3D2F0000010000AA01 /* RebrandNotice.swift */; };
 		7CC1E6F3AC37FB7405C129A6 /* BreathingRings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71881FF28F70BFD6377A0F00 /* BreathingRings.swift */; };
 		86A1F26E902CFEAEA9B550C2 /* FocusStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833B884324CC768D40233496 /* FocusStyle.swift */; };
+		9A4DF07EC866B3BA86E18A56 /* SourceSerif4VF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 9737F3B6FB96954EC9F7BEC9 /* SourceSerif4VF.woff2 */; };
 		9EC88F4EE294DEF5D654D6F3 /* AppDelayMonitorExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 556BBCF040C681E2555BFF0F /* AppDelayMonitorExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A1A231E8719F187EB72A4B1D /* AppDelayShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1902953C7D5B11E457F9C5DE /* AppDelayShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A22EEFC0D12D46A89DBD59FE /* review_store_url.js in Resources */ = {isa = PBXBuildFile; fileRef = E06CD03EC82044F38EB9D5E4 /* review_store_url.js */; };
@@ -57,6 +59,7 @@
 		BF85E05BC854C9F3E38CD38E /* AppDelayMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F6E62633AFEBCEDC81F13B /* AppDelayMonitor.swift */; };
 		C389C78DBEA9ED4D58163803 /* AppDelay.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C93D9D7A34765BCD888FFE2E /* AppDelay.xcassets */; };
 		C57BB26B83BE33DE5C5AC1FC /* AppDelay.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C93D9D7A34765BCD888FFE2E /* AppDelay.xcassets */; };
+		CE9D4BC76F2806D94ABDF636 /* welcome-check.svg in Resources */ = {isa = PBXBuildFile; fileRef = F68EE0405217C9B585402F07 /* welcome-check.svg */; };
 		D6418BBB52C5D458ED717CDC /* AppMatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6FF276F54C65B9CE6CB0A3 /* AppMatchView.swift */; };
 		D70A5B0C2E51F986008BD286 /* icon-1024.png in Resources */ = {isa = PBXBuildFile; fileRef = D70A5B0B2E51F986008BD286 /* icon-1024.png */; };
 		D70A5B0D2E51F986008BD286 /* icon-1024.png in Resources */ = {isa = PBXBuildFile; fileRef = D70A5B0B2E51F986008BD286 /* icon-1024.png */; };
@@ -64,8 +67,6 @@
 		D714AB832DF7403500854882 /* selectors.js in Resources */ = {isa = PBXBuildFile; fileRef = D714AB812DF7403100854882 /* selectors.js */; };
 		D72FA3D72DF826AF0021A2E3 /* shared_data.js in Resources */ = {isa = PBXBuildFile; fileRef = D72FA3D62DF826AB0021A2E3 /* shared_data.js */; };
 		D72FA3D82DF826AF0021A2E3 /* shared_data.js in Resources */ = {isa = PBXBuildFile; fileRef = D72FA3D62DF826AB0021A2E3 /* shared_data.js */; };
-		D732955B2EC25183001F6550 /* mac-4-allow.png in Resources */ = {isa = PBXBuildFile; fileRef = D732955A2EC25183001F6550 /* mac-4-allow.png */; };
-		D732955F2EC25183001F6550 /* mac-4-allow.png in Resources */ = {isa = PBXBuildFile; fileRef = D732955A2EC25183001F6550 /* mac-4-allow.png */; };
 		D73295642EC2547F001F6550 /* ios-1-ipad-extension.png in Resources */ = {isa = PBXBuildFile; fileRef = D73295632EC2547F001F6550 /* ios-1-ipad-extension.png */; };
 		D73295652EC2547F001F6550 /* ios-1-ipad-extension.png in Resources */ = {isa = PBXBuildFile; fileRef = D73295632EC2547F001F6550 /* ios-1-ipad-extension.png */; };
 		D7607A1D276792B100FB0E82 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = D76921C92756452E00EB4CEA /* Main.storyboard */; };
@@ -108,9 +109,6 @@
 		D769221827564D8F00EB4CEA /* style.css in Resources */ = {isa = PBXBuildFile; fileRef = D769221627564D8F00EB4CEA /* style.css */; };
 		D76E9F05294E487F0067C09D /* iPad_turn_on_two_annotated.jpeg in Resources */ = {isa = PBXBuildFile; fileRef = D76E9F03294E487F0067C09D /* iPad_turn_on_two_annotated.jpeg */; };
 		D76E9F06294E487F0067C09D /* iPad_turn_on_one_annotated.jpeg in Resources */ = {isa = PBXBuildFile; fileRef = D76E9F04294E487F0067C09D /* iPad_turn_on_one_annotated.jpeg */; };
-		D780DEBC2F9FE111000F5CA5 /* mac-1-settings.png in Resources */ = {isa = PBXBuildFile; fileRef = D780DEBB2F9FE111000F5CA5 /* mac-1-settings.png */; };
-		D780DEBE2F9FE14D000F5CA5 /* mac-2-check.png in Resources */ = {isa = PBXBuildFile; fileRef = D780DEBD2F9FE14D000F5CA5 /* mac-2-check.png */; };
-		D780DEC02F9FE195000F5CA5 /* mac-3-warning.png in Resources */ = {isa = PBXBuildFile; fileRef = D780DEBF2F9FE195000F5CA5 /* mac-3-warning.png */; };
 		DD896057B9C3B52BE550BF91 /* AppDelayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842079F476D59132C6453456 /* AppDelayStore.swift */; };
 		E11A10112FAF200100000011 /* ios-1-menu.png in Resources */ = {isa = PBXBuildFile; fileRef = E11A10112FAF200100000001 /* ios-1-menu.png */; };
 		E11A10112FAF200100000012 /* ios-2-extensions.png in Resources */ = {isa = PBXBuildFile; fileRef = E11A10112FAF200100000002 /* ios-2-extensions.png */; };
@@ -234,7 +232,6 @@
 		D70A5B0B2E51F986008BD286 /* icon-1024.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-1024.png"; sourceTree = "<group>"; };
 		D714AB812DF7403100854882 /* selectors.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = selectors.js; sourceTree = "<group>"; };
 		D72FA3D62DF826AB0021A2E3 /* shared_data.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = shared_data.js; sourceTree = "<group>"; };
-		D732955A2EC25183001F6550 /* mac-4-allow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "mac-4-allow.png"; sourceTree = "<group>"; };
 		D73295632EC2547F001F6550 /* ios-1-ipad-extension.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-1-ipad-extension.png"; sourceTree = "<group>"; };
 		D76674DE294E282900F4863B /* iPhone_turn_on_two_anon.jpeg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = iPhone_turn_on_two_anon.jpeg; sourceTree = "<group>"; };
 		D76674DF294E282900F4863B /* iPhone_turn_on_one_annotated.jpeg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = iPhone_turn_on_one_annotated.jpeg; sourceTree = "<group>"; };
@@ -267,9 +264,6 @@
 		D769221627564D8F00EB4CEA /* style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = style.css; sourceTree = "<group>"; };
 		D76E9F03294E487F0067C09D /* iPad_turn_on_two_annotated.jpeg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = iPad_turn_on_two_annotated.jpeg; sourceTree = "<group>"; };
 		D76E9F04294E487F0067C09D /* iPad_turn_on_one_annotated.jpeg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = iPad_turn_on_one_annotated.jpeg; sourceTree = "<group>"; };
-		D780DEBB2F9FE111000F5CA5 /* mac-1-settings.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "mac-1-settings.png"; sourceTree = "<group>"; };
-		D780DEBD2F9FE14D000F5CA5 /* mac-2-check.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "mac-2-check.png"; sourceTree = "<group>"; };
-		D780DEBF2F9FE195000F5CA5 /* mac-3-warning.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "mac-3-warning.png"; sourceTree = "<group>"; };
 		D78C7777294DC1A2003A6A0A /* MindShield.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = MindShield.entitlements; sourceTree = "<group>"; };
 		D78C7778294DC1B6003A6A0A /* MindShield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MindShield.entitlements; sourceTree = "<group>"; };
 		E06CD03EC82044F38EB9D5E4 /* review_store_url.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = review_store_url.js; sourceTree = "<group>"; };
@@ -280,6 +274,7 @@
 		E11A10112FAF200100000005 /* ios-5-allow-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-5-allow-1.png"; sourceTree = "<group>"; };
 		E11A10112FAF200100000006 /* ios-6-allow-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-6-allow-2.png"; sourceTree = "<group>"; };
 		F307B9F52CBA68F40073345A /* insta_home_screen_small.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = insta_home_screen_small.mp4; sourceTree = "<group>"; };
+		F68EE0405217C9B585402F07 /* welcome-check.svg */ = {isa = PBXFileReference; includeInIndex = 1; path = "welcome-check.svg"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -448,10 +443,6 @@
 			children = (
 				5CD766472EBBA7210089C56F /* icon-512.png */,
 				D70A5B0B2E51F986008BD286 /* icon-1024.png */,
-				D780DEBB2F9FE111000F5CA5 /* mac-1-settings.png */,
-				D780DEBD2F9FE14D000F5CA5 /* mac-2-check.png */,
-				D780DEBF2F9FE195000F5CA5 /* mac-3-warning.png */,
-				D732955A2EC25183001F6550 /* mac-4-allow.png */,
 				5CD766682EBBAC870089C56F /* ios-1.png */,
 				E11A10112FAF200100000001 /* ios-1-menu.png */,
 				D73295632EC2547F001F6550 /* ios-1-ipad-extension.png */,
@@ -467,6 +458,7 @@
 				D769219D2756452C00EB4CEA /* Main.html */,
 				D76921A02756452C00EB4CEA /* Style.css */,
 				D76921A12756452C00EB4CEA /* Script.js */,
+				F68EE0405217C9B585402F07 /* welcome-check.svg */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -776,7 +768,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D732955F2EC25183001F6550 /* mac-4-allow.png in Resources */,
 				D73295642EC2547F001F6550 /* ios-1-ipad-extension.png in Resources */,
 				D76E9F06294E487F0067C09D /* iPad_turn_on_one_annotated.jpeg in Resources */,
 				5CD766732EBBAC870089C56F /* ios-3.png in Resources */,
@@ -815,23 +806,22 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D732955B2EC25183001F6550 /* mac-4-allow.png in Resources */,
 				D73295652EC2547F001F6550 /* ios-1-ipad-extension.png in Resources */,
 				D76921E72756452E00EB4CEA /* Style.css in Resources */,
 				D76921E92756452E00EB4CEA /* Script.js in Resources */,
 				D7607A1D276792B100FB0E82 /* Main.storyboard in Resources */,
-				D780DEBC2F9FE111000F5CA5 /* mac-1-settings.png in Resources */,
 				5CD7666E2EBBAC870089C56F /* ios-3.png in Resources */,
 				5CD7666F2EBBAC870089C56F /* ios-4.png in Resources */,
 				5CD766792EBBAD0E0089C56F /* ios-5.png in Resources */,
-				D780DEBE2F9FE14D000F5CA5 /* mac-2-check.png in Resources */,
 				5CD766702EBBAC870089C56F /* ios-1.png in Resources */,
-				D780DEC02F9FE195000F5CA5 /* mac-3-warning.png in Resources */,
 				5CD766712EBBAC870089C56F /* ios-2.png in Resources */,
 				D70A5B0D2E51F986008BD286 /* icon-1024.png in Resources */,
 				D76921ED2756452E00EB4CEA /* Assets.xcassets in Resources */,
 				5CD766482EBBA7210089C56F /* icon-512.png in Resources */,
 				D76921E32756452E00EB4CEA /* Main.html in Resources */,
+				CE9D4BC76F2806D94ABDF636 /* welcome-check.svg in Resources */,
+				9A4DF07EC866B3BA86E18A56 /* SourceSerif4VF.woff2 in Resources */,
+				6A895B79F6D38BCAA79A8F6D /* SchibstedGroteskVF.woff2 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
