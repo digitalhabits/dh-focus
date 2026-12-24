@@ -25,7 +25,7 @@ struct WelcomeView: View {
                         .tracking(-0.9)
                         .font(FocusFont.heading(width == .regular ? 52 : 38, relativeTo: .largeTitle))
                         .accessibilityAddTraits(.isHeader)
-                    Text(whatItDoes)
+                    Text("Focus hides distractions on websites, so you can get on with what you came for.")
                         .font(FocusFont.text(19))
                         .lineSpacing(5)
                 }
@@ -43,14 +43,6 @@ struct WelcomeView: View {
         .foregroundColor(.focusInk)
         .tint(.focusGreen)
         .background(CanvasBackground().ignoresSafeArea())
-    }
-
-    private var whatItDoes: String {
-        // The pause before apps needs iOS 26.5, like the Apps page.
-        if #available(iOS 26.5, *) {
-            return "Focus hides distractions on websites, and gives you a moment to breathe before you open distracting apps."
-        }
-        return "Focus hides distractions on websites, so you can get on with what you came for."
     }
 
     private var maker: some View {
