@@ -1,8 +1,8 @@
 //
 //  FocusCanvas.swift
 //  The background of the app: cream with a mint glow, as on the Digital Habits
-//  Studio welcome page. The setup page (HTML) is see-through and sits
-//  on top of it.
+//  Studio welcome page. The Websites page (HTML) and the Apps page are both
+//  see-through and sit on top of it.
 //
 
 import UIKit
