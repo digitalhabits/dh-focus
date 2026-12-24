@@ -10,6 +10,7 @@
 		068E2AE7F099605F4BBDEE4A /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 801B34E36F4B688215A7A7F3 /* ShieldConfigurationExtension.swift */; };
 		230771CF4A61FB60F475EB85 /* AppDelayPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C11918305EB95CA5DC6F93F /* AppDelayPresenter.swift */; };
 		2354D6D68C34719FBE090527 /* FocusCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200CC55222DC9C1DAE72F18B /* FocusCanvas.swift */; };
+		2E97EAD744D26A76E7E67CE9 /* EulaAcceptance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */; };
 		3EE44D5F9732E7905215E077 /* SourceSerif4VF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 9737F3B6FB96954EC9F7BEC9 /* SourceSerif4VF.woff2 */; };
 		524212B4B9BA78CCC169F447 /* AppDelayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842079F476D59132C6453456 /* AppDelayStore.swift */; };
 		576DBF8223104D9588752880 /* review_store_url.js in Resources */ = {isa = PBXBuildFile; fileRef = E06CD03EC82044F38EB9D5E4 /* review_store_url.js */; };
@@ -119,6 +120,7 @@
 		E11A10112FAF200100000016 /* ios-6-allow-2.png in Resources */ = {isa = PBXBuildFile; fileRef = E11A10112FAF200100000006 /* ios-6-allow-2.png */; };
 		E8A72789F19CAB4B589C7A20 /* SourceSerif4-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 095EA1344BFDAF4FCF43CAAB /* SourceSerif4-OFL.txt */; };
 		F307B9F62CBA68F40073345A /* insta_home_screen_small.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = F307B9F52CBA68F40073345A /* insta_home_screen_small.mp4 */; };
+		F4D635AAD58E0A9E31657A7F /* EulaAcceptance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */; };
 		F6F75FD3C8DB97ED3C8CE196 /* FocusPagesController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA9CA5F8F0003004D8BFEFFE /* FocusPagesController.swift */; };
 		FE38A8FEB74F035BC65DC281 /* AppDelayShieldAction.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 551BC175F6C97F8554DC8AB8 /* AppDelayShieldAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -436,6 +438,7 @@
 				D76921A22756452C00EB4CEA /* ViewController.swift */,
 				D76921A32756452E00EB4CEA /* Assets.xcassets */,
 				D769219C2756452C00EB4CEA /* Resources */,
+				CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */,
 			);
 			path = "Shared (App)";
 			sourceTree = "<group>";
@@ -527,7 +530,6 @@
 				F307B9F52CBA68F40073345A /* insta_home_screen_small.mp4 */,
 				200CC55222DC9C1DAE72F18B /* FocusCanvas.swift */,
 				492477CD9E284E5879B7E38F /* Fonts */,
-				CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */,
 				8989E2896EDBB4F179A91BF9 /* WelcomeView.swift */,
 			);
 			path = "iOS (App)";
@@ -936,6 +938,7 @@
 				7A1B2C3D2F0000010000AA03 /* RebrandNotice.swift in Sources */,
 				D76921EB2756452E00EB4CEA /* ViewController.swift in Sources */,
 				D76921C82756452E00EB4CEA /* AppDelegate.swift in Sources */,
+				2E97EAD744D26A76E7E67CE9 /* EulaAcceptance.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -955,6 +958,7 @@
 			files = (
 				71CCE4D12E4F29B3002FE508 /* PaymentVerifier.swift in Sources */,
 				D76921EF2756452E00EB4CEA /* SafariWebExtensionHandler.swift in Sources */,
+				F4D635AAD58E0A9E31657A7F /* EulaAcceptance.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

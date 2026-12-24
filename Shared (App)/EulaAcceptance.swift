@@ -1,7 +1,7 @@
 //
 //  EulaAcceptance.swift
 //  Whether someone has agreed to the End User License Agreement, shared by the
-//  iOS app and its Safari extension so that people are only asked once.
+//  app and its Safari extension so that people are only asked once.
 //
 
 import Foundation

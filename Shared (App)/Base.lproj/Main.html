@@ -29,6 +29,37 @@
     </div>
   </div>
 
+  <!-- Mac welcome screen, shown once by showWelcome(). The iOS app has its own
+       (WelcomeView.swift), so change the two together. -->
+  <div class="welcome" id="welcome">
+    <div class="welcome-content">
+      <div class="mac-intro">
+        <img class="mac-intro-logo" src="../icon-512.png" alt="">
+        <div class="mac-intro-text">
+          <h1 class="mac-intro-title">Welcome to Focus</h1>
+          <p class="mac-intro-subtitle">Focus hides distractions on websites, so you can get on with what you came for.</p>
+        </div>
+      </div>
+      <div class="welcome-card">
+        <h2>Private by design</h2>
+        <p>We collect no personal data. We only count how many people use Focus.</p>
+        <details>
+          <summary>How we count</summary>
+          <p>At most once a day, on a day Focus has a rule on a site you visit, the Safari extension sends one anonymous count with an ID that changes every month. You can turn it off in the extension’s settings. <a href="https://digitalhabits.org/privacy-policy#usage-count">Privacy Policy</a></p>
+        </details>
+      </div>
+      <div class="welcome-maker">
+        <h2>Who makes Focus</h2>
+        <p>The <a href="https://digitalhabits.org">Centre for Digital Habits</a> is a not-for-profit creating digital focus tools in collaboration with researchers at the universities of Oxford, Copenhagen and Maastricht. <a href="https://github.com/digitalhabits/dh-focus">View the source code on GitHub</a>.</p>
+      </div>
+      <div class="welcome-agreement">
+        <input type="checkbox" id="welcome-agree">
+        <label for="welcome-agree">I agree to the <a href="https://digitalhabits.org/eula">End User License Agreement</a></label>
+      </div>
+      <button class="rebrand-notice-continue-btn" id="welcome-continue-btn" type="button" disabled>Continue</button>
+    </div>
+  </div>
+
   <div class="scrollable-content platform-ios">
 
     <!-- Sticky safe-area strip (status bar clearance); no title text -->

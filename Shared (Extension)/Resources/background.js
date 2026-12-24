@@ -452,9 +452,8 @@ function randomKey() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-// On iOS, agreeing in the app also counts here, and the other way round, so
+// In Safari, agreeing in the app also counts here, and the other way round, so
 // people are only asked once. Resolves to whether the agreement is accepted.
-// The Mac app does not ask, so there the reply says nothing about it.
 async function syncEulaWithApp() {
   const stored = (await chrome.storage.local.get(EULA_KEY))[EULA_KEY];
   const accepted = stored && stored.acceptedRevision === EULA_REVISION ? stored : null;

@@ -1,8 +1,9 @@
 //
 //  WelcomeView.swift
 //  Shown once, before the rest of the app: what Focus does, what we count, who
-//  makes it, and the End User License Agreement. The extension has a shorter
-//  version (eula-overlay in popup.html), so change the two together.
+//  makes it, and the End User License Agreement. The Mac app has the
+//  same (welcome in Main.html) and the extension a shorter version (eula-overlay
+//  in popup.html), so change them together.
 //
 
 import SwiftUI

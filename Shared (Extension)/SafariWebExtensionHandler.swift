@@ -72,11 +72,9 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         #endif
 
         var payload = buildPayload()
-        #if os(iOS)
         if let message = incoming as? [String: Any], message["type"] as? String == "eula" {
             payload = EulaAcceptance.sync(accepted: message["accepted"] as? [String: Any])
         }
-        #endif
 
         let response = NSExtensionItem()
         response.userInfo = [SFExtensionMessageKey: payload]

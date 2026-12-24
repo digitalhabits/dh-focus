@@ -1027,3 +1027,112 @@ body.show-rebrand-notice footer.app-entrance-footer {
 body.platform-ios .rebrand-notice-continue-btn {
     min-width: 0;
 }
+
+/* Mac welcome screen, in place of the setup steps until it is accepted. */
+.welcome {
+    display: none;
+}
+
+body.show-welcome .welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    overflow-y: auto;
+    padding: calc(var(--title-bar-height) + 12px) var(--mac-side-padding) 28px;
+    box-sizing: border-box;
+    background-color: var(--bg-primary);
+}
+
+body.show-welcome .scrollable-content,
+body.show-welcome footer.app-entrance-footer {
+    display: none;
+}
+
+.welcome-content {
+    width: 100%;
+    max-width: 560px;
+    margin: auto;
+}
+
+.welcome h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.welcome-card p,
+.welcome-maker p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-dark);
+}
+
+.welcome-card {
+    margin: 24px 0;
+    padding: 18px 20px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--redd-card);
+}
+
+.welcome details {
+    margin-top: 8px;
+}
+
+.welcome summary {
+    color: var(--accent-hover);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.welcome details p {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+.welcome-maker {
+    padding: 0 21px;
+}
+
+.welcome-maker p {
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+.welcome a {
+    color: var(--accent-hover);
+    cursor: pointer;
+}
+
+.welcome-agreement {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 16px;
+    font-size: 17px;
+    color: var(--text-dark);
+}
+
+.welcome-agreement input {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.welcome-agreement label {
+    cursor: pointer;
+}
+
+.welcome .rebrand-notice-continue-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}

@@ -256,7 +256,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const EULA_STORAGE_KEY = 'reddfocus_eula';
         const CURRENT_EULA_REVISION = 1; // background.js checks it too (EULA_REVISION)
 
-        // On iOS the app asks too. Compares notes with it (syncEulaWithApp in
+        // Safari's extension comes with an app, which asks too. Compares notes with it (syncEulaWithApp in
         // background.js) and says whether someone has already agreed.
         function acceptedInApp(callback) {
             if (!chrome.runtime.getURL('').startsWith('safari-web-extension://')) {
