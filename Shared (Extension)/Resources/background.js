@@ -426,7 +426,7 @@ const PING_STATE_KEY = "usagePing";
 const PING_ENABLED_KEY = "usagePingEnabled";
 const PING_RETRY_MS = 60 * 60_000;
 const EULA_KEY = "reddfocus_eula";
-const EULA_REVISION = 1; // CURRENT_EULA_REVISION in popup.js
+const EULA_REVISION = 1; // CURRENT_EULA_REVISION in popup.js, revision in EulaAcceptance.swift
 const IS_FIREFOX = BLOCKED_PAGE_PREFIX.startsWith("moz-extension://");
 let pingSentDay = null;
 let pingInFlight = false;
@@ -452,10 +452,31 @@ function randomKey() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
+// On iOS, agreeing in the app also counts here, and the other way round, so
+// people are only asked once. Resolves to whether the agreement is accepted.
+// The Mac app does not ask, so there the reply says nothing about it.
+async function syncEulaWithApp() {
+  const stored = (await chrome.storage.local.get(EULA_KEY))[EULA_KEY];
+  const accepted = stored && stored.acceptedRevision === EULA_REVISION ? stored : null;
+  if (!IS_SAFARI || typeof chrome.runtime.sendNativeMessage !== "function") return !!accepted;
+  const reply = await new Promise(resolve => {
+    try {
+      chrome.runtime.sendNativeMessage(NATIVE_HOST, { type: "eula", accepted }, response => {
+        resolve(chrome.runtime.lastError ? null : response);
+      });
+    } catch {
+      resolve(null);
+    }
+  });
+  if (accepted) return true;
+  if (!reply || !reply.eula || reply.eula.acceptedRevision !== EULA_REVISION) return false;
+  await chrome.storage.local.set({ [EULA_KEY]: reply.eula });
+  return true;
+}
+
 async function pingAllowed() {
   if (IS_FIREFOX) return false;
-  const eula = (await chrome.storage.local.get(EULA_KEY))[EULA_KEY];
-  if (!eula || eula.acceptedRevision !== EULA_REVISION) return false;
+  if (!(await syncEulaWithApp())) return false;
   // Unpacked developer copies are not counted. getSelf needs no permission.
   if (chrome.management && chrome.management.getSelf) {
     const self = await chrome.management.getSelf();
@@ -529,6 +550,7 @@ if (chrome.tabs && chrome.tabs.onRemoved) {
 
 connectNative();
 refreshSafariBlocklist();
+if (IS_SAFARI) syncEulaWithApp().catch(() => {});
 // Safari's native handler is request/response only, so keep polling
 // for Digital Habits: Blocker payload changes even when the user sits on a single
 // tab. Compliance is verified by Digital Habits: Blocker from Safari's plist, not
@@ -540,6 +562,10 @@ if (IS_SAFARI && USE_REDD_BLOCK_NATIVE) {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message && message.type === "getBlocklist") {
     sendResponse({ blocklist, blocks: activeBlocks });
+    return true;
+  }
+  if (message && message.type === "syncEula") {
+    syncEulaWithApp().then(sendResponse, () => sendResponse(false));
     return true;
   }
   // A page with one of the user's Focus rules on; Blocker's own blocks don't count.

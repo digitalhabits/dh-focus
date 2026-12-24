@@ -256,6 +256,26 @@ document.addEventListener('DOMContentLoaded', function () {
         const EULA_STORAGE_KEY = 'reddfocus_eula';
         const CURRENT_EULA_REVISION = 1; // background.js checks it too (EULA_REVISION)
 
+        // On iOS the app asks too. Compares notes with it (syncEulaWithApp in
+        // background.js) and says whether someone has already agreed.
+        function acceptedInApp(callback) {
+            if (!chrome.runtime.getURL('').startsWith('safari-web-extension://')) {
+                callback(false);
+                return;
+            }
+            let answered = false;
+            function answer(accepted) {
+                if (answered) return;
+                answered = true;
+                callback(accepted);
+            }
+            // Never leave the popup empty because the app is slow to reply.
+            setTimeout(answer, 1500, false);
+            chrome.runtime.sendMessage({ type: 'syncEula' }, function (accepted) {
+                answer(!chrome.runtime.lastError && accepted === true);
+            });
+        }
+
         function showEulaOverlayThen(onAccept) {
             const eulaOverlay = document.getElementById('eula-overlay');
             if (!eulaOverlay) {
@@ -316,6 +336,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     acceptedAt: Date.now()
                 };
                 chrome.storage.local.set(toSet, function () {
+                    acceptedInApp(function () {}); // tells the app
                     eulaOverlay.style.display = 'none';
                     document.body.classList.remove('eula-gate-active');
                     document.documentElement.classList.remove('eula-gate-active');
@@ -3409,7 +3430,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (data && data.acceptedRevision === CURRENT_EULA_REVISION) {
                 runMain();
             } else {
-                showEulaOverlayThen(runMain);
+                acceptedInApp(function (accepted) {
+                    if (accepted) runMain();
+                    else showEulaOverlayThen(runMain);
+                });
             }
         });
     }
