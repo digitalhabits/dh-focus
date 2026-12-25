@@ -382,6 +382,20 @@ document.addEventListener('DOMContentLoaded', function () {
         const DEFAULT_UNLOCK_WAIT_TEXT = "What's your intention?";
         let unlockWaitText = DEFAULT_UNLOCK_WAIT_TEXT;
 
+        // Blocker's word list.
+        const RANDOM_WORDS = 'about above abuse actor acute admit adopt adult after again agent agree ahead alarm album alert alike alive allow alone along alter among anger angle angry apart apple apply arena argue arise array aside asset audio audit avoid award aware badly baker bases basic basis beach began begin begun being below bench birth black blame blind block blood board boost booth bound brain brand bread break breed brief bring broad brown brush build built buyer cable carry catch cause chain chair chart chase cheap check chest chief child china chose civil claim class clean clear click clock close coach coast could count court cover craft crash cream crime cross crowd crown curve cycle daily dance dated dealt death debut delay depth doing doubt dozen draft drama drawn dream dress drill drink drive drove dying eager early earth eight elite empty enemy enjoy enter entry equal error event every exact exist extra faith false fault fiber field fifth fifty fight final first fixed flash fleet floor fluid focus force forth forty forum found frame frank fraud fresh front fruit fully funny giant given glass globe going grace grade grand grant grass great green gross group grown guard guess guest guide happy heart heavy hence horse hotel house human ideal image index inner input issue japan joint judge known label large laser later laugh layer learn lease least leave legal level light limit links lives local logic loose lower lucky lunch lying magic major maker march match maybe mayor'.split(' ');
+        const PAUSE_CHOICES = [[15, '15 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '1 hour'], [0, 'Until I lock it again']];
+        // As in Blocker on iOS.
+        const ONE_WORD_AT_A_TIME = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        let unlockWithWords = false;
+        let unlockWordCount = 15;
+        let lastPauseMinutes = 15;
+        let relockAt = 0; // when the pause ends; 0 = none
+        let pausedSettings = false; // what comes back then
+        let pausedPicks = false;
+        let relockTimer = null;
+
         function resolveUnlockWaitText(raw) {
             const trimmed = typeof raw === 'string' ? raw.trim() : '';
             return trimmed || DEFAULT_UNLOCK_WAIT_TEXT;
@@ -497,8 +511,60 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
+        /** For the lock messages: ["wait", "10 seconds"] or ["type", "15 random words"]. */
+        function unlockTask() {
+            return unlockWithWords
+                ? ['type', unlockWordCount === 1 ? '1 random word' : `${unlockWordCount} random words`]
+                : ['wait', `${clampSecondsField(unlockWaitTime)} seconds`];
+        }
+
+        function updateUnlockRows() {
+            document.getElementById('unlock-wait-row').hidden = unlockWithWords;
+            document.getElementById('unlock-words-row').hidden = !unlockWithWords;
+            const minutes = Math.ceil(ONE_WORD_AT_A_TIME ? unlockWordCount * 5 / 100 : (unlockWordCount * 6 - 1) / 175);
+            document.getElementById('unlock-words-estimate').textContent = `${unlockWordCount} · ~${minutes} min`;
+            document.getElementById('unlockWordCount').style.setProperty('--slider-pct', (unlockWordCount - 1) / 99 * 100 + '%');
+        }
+
+        function setupUnlockTypeSettings(siteIdentifier) {
+            const typeSelect = document.getElementById('unlockType');
+            const countSlider = document.getElementById('unlockWordCount');
+            const typeKey = `${siteIdentifier}UnlockType`;
+            const countKey = `${siteIdentifier}UnlockWordCount`;
+            let savedCount = 15;
+
+            chrome.storage.sync.get([typeKey, countKey, 'lastPauseMinutes'], function (result) {
+                chrome.storage.local.get('unlockWithWordsByDefault', function (local) {
+                    unlockWithWords = (result[typeKey] || (local.unlockWithWordsByDefault ? 'words' : 'countdown')) === 'words';
+                    countSlider.value = savedCount = result[countKey] || 15;
+                    unlockWordCount = Number(countSlider.value);
+                    lastPauseMinutes = result.lastPauseMinutes || 15;
+                    typeSelect.value = unlockWithWords ? 'words' : 'countdown';
+                    updateUnlockRows();
+                });
+            });
+            typeSelect.addEventListener('change', function () {
+                if (isSettingsLocked) return;
+                unlockWithWords = typeSelect.value === 'words';
+                chrome.storage.sync.set({ [typeKey]: typeSelect.value });
+                updateUnlockRows();
+                setupSettingsPanelTabOrder({ focusId: 'unlockType' });
+            });
+            // As in Blocker, the count can go up but not down while locked.
+            countSlider.addEventListener('input', function () {
+                if (isSettingsLocked) countSlider.value = Math.max(countSlider.value, savedCount);
+                unlockWordCount = Number(countSlider.value);
+                updateUnlockRows();
+            });
+            // Saved on release: sync storage limits writes.
+            countSlider.addEventListener('change', function () {
+                chrome.storage.sync.set({ [countKey]: savedCount = unlockWordCount });
+            });
+        }
+
         function setupUnlockSettings(siteIdentifier) {
             if (!siteIdentifier) return;
+            setupUnlockTypeSettings(siteIdentifier);
 
             const waitTextKey = `${siteIdentifier}WaitText`;
             const waitTimeKey = `${siteIdentifier}WaitTime`;
@@ -628,6 +694,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const frictionCustomisation = document.querySelector('.friction-customisation');
             if (waitTimeInput) waitTimeInput.disabled = isSettingsLocked;
             if (waitTextInput) waitTextInput.disabled = isSettingsLocked;
+            document.getElementById('unlockType').disabled = isSettingsLocked;
             if (frictionCustomisation) {
                 frictionCustomisation.classList.toggle('lock-protected-settings', isSettingsLocked);
             }
@@ -644,6 +711,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const removeButton = row.querySelector('.remove-symbol');
                 const locked = isPickLocked(!!(checkbox && checkbox.checked));
                 row.classList.toggle('lock-protected', locked);
+                const selector = row.querySelector('label').title;
+                markBack(row, pausedPicks && !checkbox.checked && pausedPicks.some(p => selectorOf(p) === selector));
                 if (removeButton) {
                     removeButton.disabled = locked;
                     removeButton.title = locked ? 'Locked while settings are locked' : 'Remove';
@@ -651,8 +720,31 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
+        function pauseEndTime() {
+            return new Date(relockAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        /** Shows or clears "Back at 14:32" (drawn in popup.css). */
+        function markBack(el, comesBack) {
+            if (!el) return;
+            if (relockAt && comesBack) el.dataset.backAt = `Back at ${pauseEndTime()}`;
+            else delete el.dataset.backAt;
+        }
+
+        function updateBackLabels() {
+            elementsThatCanBeHidden.filter(e => currentPlatform && e.startsWith(currentPlatform)).forEach(function (item) {
+                const toggleEl = document.getElementById(item + 'Toggle');
+                markBack(toggleEl && toggleEl.closest('.a-toggle'), pausedSettings[item + 'Status'] && !isElementHidden(item, toggleEl));
+            });
+            [['grayscale', 'Grayscale'], ['delay', 'AccessDelay'], ['redirect', 'Redirect']].forEach(function ([feature, key]) {
+                const card = document.querySelector(`.feature-card[data-feature="${feature}"]`);
+                markBack(card, pausedSettings[`${currentSiteIdentifier}${key}Status`] && !card.classList.contains('is-on'));
+            });
+        }
+
         function updateLockProtectedUI() {
             updatePickLockUI();
+            updateBackLabels();
             if (currentPlatform) {
                 elementsThatCanBeHidden.filter(e => e.startsWith(currentPlatform)).forEach(function (item) {
                     const toggleEl = document.getElementById(item + 'Toggle');
@@ -709,8 +801,74 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function persistLockState(siteIdentifier) {
-            const lockKey = `${siteIdentifier}SettingsLocked`;
-            chrome.storage.sync.set({ [lockKey]: isSettingsLocked });
+            chrome.storage.sync.set({
+                [`${siteIdentifier}SettingsLocked`]: isSettingsLocked,
+                [`${siteIdentifier}RelockAt`]: relockAt,
+                [`${siteIdentifier}PauseSettings`]: pausedSettings,
+                [`${siteIdentifier}PausePicks`]: pausedPicks
+            });
+        }
+
+        function lockSettings(siteIdentifier) {
+            captureProtectedHiddenSnapshot();
+            isSettingsLocked = true;
+            applyLockChange(siteIdentifier);
+        }
+
+        function unlockSettings(siteIdentifier) {
+            protectedHiddenAtLock.clear();
+            isSettingsLocked = false;
+            applyLockChange(siteIdentifier);
+        }
+
+        /** Unlocks for a set time, noting what relockSite should bring back. */
+        function startPause(siteIdentifier, minutes) {
+            const items = collectLockableItems();
+            const keys = Array.from(items).flatMap(function (item) {
+                // An address saved with Redirect off was not locked.
+                if (item.endsWith('RedirectUrl')) return items.has(`${siteIdentifier}Redirect`) ? [item, `${siteIdentifier}RedirectAllPages`] : [];
+                return item.endsWith('AccessDelay') ? [item + 'Status', item + 'Seconds'] : [item + 'Status'];
+            });
+            const picksKey = `${siteIdentifier}CustomHiddenElements`;
+            chrome.storage.sync.get(keys.concat(picksKey), function (stored) {
+                pausedSettings = {};
+                keys.forEach(function (key) {
+                    if (key.endsWith('Seconds')) pausedSettings[key] = clampSecondsField(stored[key] || 10);
+                    // Not saved = this visit only; the page remembers those.
+                    else if (stored[key] && stored[key] !== 'On') pausedSettings[key] = stored[key];
+                });
+                // Safari rejects saving an empty list (see savePicks); an empty object may be the same.
+                if (!Object.keys(pausedSettings).length) pausedSettings = false;
+                const picks = (stored[picksKey] || []).filter(isPickEnabled);
+                pausedPicks = picks.length ? picks : false;
+                relockAt = Date.now() + minutes * 60000;
+                unlockSettings(siteIdentifier);
+            });
+        }
+
+        /** Ends a timed pause, on time or early, and redraws the popup. */
+        function endPause(siteIdentifier) {
+            relockSite(siteIdentifier, true, function (stillPaused) {
+                document.getElementById('cancel-edit')?.click(); // an open edit dialog could still change a locked pick
+                initializePopupUI();
+                if (!stillPaused) showToast('Locked again. Anything you hid meanwhile is locked too.');
+            });
+        }
+
+        function applyLockChange(siteIdentifier) {
+            persistLockState(siteIdentifier);
+            updateLockIcon();
+            updateLockProtectedUI();
+            updateUnlockPause(siteIdentifier);
+        }
+
+        /** The "Unlocked until 14:32" bar, and the timer that ends the pause. */
+        function updateUnlockPause(siteIdentifier) {
+            clearTimeout(relockTimer);
+            document.getElementById('unlock-pause').hidden = !relockAt;
+            if (!relockAt) return;
+            document.getElementById('unlock-pause-text').textContent = `Unlocked until ${pauseEndTime()}`;
+            relockTimer = setTimeout(function () { endPause(siteIdentifier); }, relockAt - Date.now());
         }
 
         function openSettingsPanel(options) {
@@ -887,9 +1045,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 6000);
         }
 
-        function showLockStartDialog(waitSecs, onConfirm) {
-            const secs = clampSecondsField(waitSecs);
-            const waitLabel = secs === 1 ? '1 second' : `${secs} seconds`;
+        function showLockStartDialog(onConfirm) {
+            const [verb, amount] = unlockTask();
 
             const overlay = document.createElement('div');
             overlay.className = 'edit-dialog-overlay lock-start-overlay';
@@ -908,10 +1065,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     </svg>
                 </div>
                 <h3 id="lock-start-title">Commit to staying focused?</h3>
-                <p class="lock-start-message">Your hidden elements stay hidden until you unlock — and to unlock you will have to wait <strong>${waitLabel}</strong>.</p>
+                <p class="lock-start-message">Your hidden elements stay hidden until you unlock — and to unlock you will have to ${verb} <strong>${amount}</strong>.</p>
                 <button type="button" id="accept-lock-start" class="lock-start-primary-btn">Lock in</button>
                 <button type="button" id="cancel-lock-start" class="lock-start-secondary-btn">Not now</button>
-                <p class="lock-start-footer">Change the wait time in <button type="button" id="lock-start-settings-link" class="lock-start-settings-link">Settings</button>.</p>`;
+                <p class="lock-start-footer">Change ${unlockWithWords ? 'how many words' : 'the wait time'} in <button type="button" id="lock-start-settings-link" class="lock-start-settings-link">Settings</button>.</p>`;
 
             overlay.appendChild(dialog);
             document.body.appendChild(overlay);
@@ -981,7 +1138,6 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('accept-lock-start').addEventListener('click', function () {
                 closeDialog();
                 onConfirm();
-                showToast(`Locked in. To change locked settings, click the lock icon again and wait ${waitLabel}.`);
             });
             cancelBtn.addEventListener('click', closeDialog);
             settingsBtn.addEventListener('click', function (e) {
@@ -989,7 +1145,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 closeDialog({ keepModalOpen: true });
                 // Defer so the originating click cannot immediately dismiss Settings.
                 setTimeout(function () {
-                    openSettingsPanel({ scrollToId: 'accountability-section', focusId: 'waitTime' });
+                    openSettingsPanel({ scrollToId: 'accountability-section', focusId: unlockWithWords ? 'unlockWordCount' : 'waitTime' });
                 }, 0);
             });
             overlay.addEventListener('click', function (e) {
@@ -1042,6 +1198,144 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 1000);
         }
 
+        /** Blocker's typing challenge. */
+        function showUnlockWordsDialog(onUnlock) {
+            const words = Array.from({ length: unlockWordCount }, () => RANDOM_WORDS[Math.floor(Math.random() * RANDOM_WORDS.length)]);
+            const goals = ONE_WORD_AT_A_TIME ? words : [words.join(' ')];
+            let step = 0;
+
+            const typingAttributes = 'id="unlock-words-input" class="unlock-words-input" aria-labelledby="unlock-words-instruction unlock-words-text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"';
+            const overlay = document.createElement('div');
+            overlay.className = 'edit-panel-overlay';
+            overlay.innerHTML = `
+                <div class="edit-dialog-card unlock-words${ONE_WORD_AT_A_TIME ? ' one-word' : ''}" role="dialog" aria-modal="true" aria-labelledby="unlock-words-title">
+                    <h3 id="unlock-words-title">Unlock settings</h3>
+                    <div class="unlock-words-pause">
+                        <label for="pauseMinutes" class="settings-row-label">Stay unlocked</label>
+                        <select id="pauseMinutes" class="shadcn-input">${PAUSE_CHOICES.map(([minutes, label]) =>
+                            `<option value="${minutes}"${minutes === lastPauseMinutes ? ' selected' : ''}>${label}</option>`).join('')}</select>
+                    </div>
+                    <p id="unlock-words-hint" class="unlock-words-hint"></p>
+                    <p id="unlock-words-instruction" class="unlock-words-instruction">To unlock, type the following:</p>
+                    <div id="unlock-words-text" class="unlock-words-text"><span class="is-typed"></span><span class="is-wrong"></span><span></span></div>
+                    ${ONE_WORD_AT_A_TIME
+                        ? `<input type="text" ${typingAttributes} placeholder="Type current word...">`
+                        : `<textarea ${typingAttributes} placeholder="Type here..."></textarea><div class="unlock-words-progress"><div></div></div>`}
+                    <div class="unlock-words-buttons">
+                        <button type="button" id="cancel-unlock-words" class="secondary-btn">Cancel</button>
+                        <button type="button" id="confirm-unlock-words" class="primary-btn"></button>
+                    </div>
+                </div>`;
+
+            const card = overlay.firstElementChild;
+            const input = overlay.querySelector('#unlock-words-input');
+            const textBox = overlay.querySelector('#unlock-words-text');
+            const [typedPart, wrongPart, restPart] = textBox.children;
+            const progressBar = overlay.querySelector('.unlock-words-progress > div');
+            const pauseSelect = overlay.querySelector('#pauseMinutes');
+            const confirmBtn = overlay.querySelector('#confirm-unlock-words');
+            const background = [document.getElementById('popup-content'), document.querySelector('footer')];
+
+            function refresh(markMissing) {
+                const goal = goals[step];
+                const typed = input.value.trimEnd() === goal ? goal : input.value;
+                let correct = 0;
+                while (correct < typed.length && typed[correct] === goal[correct]) correct++;
+                const hasMistake = typed.length > correct || (markMissing && correct < goal.length);
+                const at = hasMistake ? Math.min(correct, goal.length - 1) : correct;
+                typedPart.textContent = goal.slice(0, at);
+                wrongPart.textContent = hasMistake ? goal[at] : '';
+                restPart.textContent = goal.slice(hasMistake ? at + 1 : at);
+
+                if (progressBar) progressBar.style.width = correct / goal.length * 100 + '%';
+                if (ONE_WORD_AT_A_TIME) {
+                    overlay.querySelector('#unlock-words-instruction').textContent = `Word ${step + 1} of ${goals.length}`;
+                    confirmBtn.disabled = !input.value;
+                } else {
+                    // Keeps the line being typed in view.
+                    textBox.scrollTop = wrongPart.offsetTop - textBox.clientHeight * 0.35;
+                }
+                const [minutes, label] = PAUSE_CHOICES[pauseSelect.selectedIndex];
+                overlay.querySelector('#unlock-words-hint').textContent = minutes
+                    ? `Everything locked now comes back after ${label}.`
+                    : 'Nothing comes back by itself. Use this to change your setup.';
+                confirmBtn.textContent = step < goals.length - 1 ? 'Next word' : minutes ? `Unlock for ${label}` : 'Unlock';
+            }
+
+            // iOS lays the keyboard over the popup: end the dialog above it.
+            function fitAboveKeyboard() {
+                overlay.style.top = window.visualViewport.offsetTop + 'px';
+                overlay.style.height = window.visualViewport.height + 'px';
+                card.scrollTop = card.scrollHeight;
+            }
+
+            function closeDialog() {
+                document.removeEventListener('keydown', onKeydown);
+                window.visualViewport.removeEventListener('resize', fitAboveKeyboard);
+                overlay.remove();
+                document.body.classList.remove('modal-open', 'unlock-words-open');
+                background.forEach(function (el) { el.inert = false; });
+                setupPopupTabOrder();
+                clearPopupAutofocus();
+            }
+
+            function submit() {
+                if (input.value.trimEnd() !== goals[step]) {
+                    refresh(true);
+                    card.classList.remove('wiggle');
+                    void card.offsetWidth; // restarts the animation
+                    card.classList.add('wiggle');
+                    input.focus();
+                } else if (step < goals.length - 1) {
+                    step++;
+                    input.value = '';
+                    refresh();
+                    input.focus();
+                } else {
+                    closeDialog();
+                    onUnlock(Number(pauseSelect.value));
+                }
+            }
+
+            function onKeydown(e) {
+                if (e.key !== 'Escape') return;
+                e.preventDefault();
+                closeDialog();
+            }
+
+            input.addEventListener('input', function () {
+                // The iOS suggestion bar adds a space after a word.
+                const clean = input.value.replace(/\s+/g, ONE_WORD_AT_A_TIME ? '' : ' ').replace(/^ /, '');
+                if (clean !== input.value) {
+                    const caret = Math.max(0, input.selectionStart - (input.value.length - clean.length));
+                    input.value = clean;
+                    input.setSelectionRange(caret, caret);
+                }
+                refresh();
+            });
+            input.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                if (!confirmBtn.disabled) submit();
+            });
+            ['paste', 'drop'].forEach(function (type) {
+                input.addEventListener(type, function (e) { e.preventDefault(); });
+            });
+            pauseSelect.addEventListener('change', function () { refresh(); });
+            // Keeps focus in the field, or iOS drops the keyboard between words.
+            confirmBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+            confirmBtn.addEventListener('click', submit);
+            overlay.querySelector('#cancel-unlock-words').addEventListener('click', closeDialog);
+            document.addEventListener('keydown', onKeydown);
+
+            background.forEach(function (el) { el.inert = true; });
+            document.body.classList.add('modal-open', 'unlock-words-open');
+            document.body.appendChild(overlay);
+            refresh();
+            if (ONE_WORD_AT_A_TIME) window.visualViewport.addEventListener('resize', fitAboveKeyboard);
+            input.focus({ preventScroll: true });
+        }
+
         function applyToggleStateFromValue(item, value) {
             const toggleEl = document.getElementById(item + 'Toggle');
             if (!toggleEl) return;
@@ -1060,7 +1354,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const footer = document.querySelector('footer');
             const siteInfo = document.getElementById('currentSiteInfo');
             const scroll = document.querySelector('.popup-main-scroll');
-            const headerButtons = document.querySelectorAll('#help-container button');
+            const headerButtons = document.querySelectorAll('#help-container button, #lock-now-btn');
             const settingsRoot = document.getElementById('faq-dropdown');
 
             function excludeFromTabOrder(root) {
@@ -1124,10 +1418,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function revealPopupContent() {
-            if (isSettingsLocked) {
-                captureProtectedHiddenSnapshot();
-                updateLockProtectedUI();
-            }
+            if (isSettingsLocked) captureProtectedHiddenSnapshot();
+            updateLockProtectedUI();
 
             const popupContainer = document.getElementById('popup-content');
             const messageContainer = document.getElementById('delay-content');
@@ -1155,7 +1447,11 @@ document.addEventListener('DOMContentLoaded', function () {
             const accessDelaySecondsKey = `${currentSiteIdentifier}AccessDelaySeconds`;
             const redirectKey = `${currentSiteIdentifier}RedirectStatus`;
             const redirectUrlKey = `${currentSiteIdentifier}RedirectUrl`;
-            const storageKeys = [lockKey, rememberKey, grayscaleKey, accessDelayKey, accessDelaySecondsKey, redirectKey, redirectUrlKey, 'themePreference'];
+            const relockKey = `${currentSiteIdentifier}RelockAt`;
+            const pauseSettingsKey = `${currentSiteIdentifier}PauseSettings`;
+            const pausePicksKey = `${currentSiteIdentifier}PausePicks`;
+            const redirectAllPagesKey = `${currentSiteIdentifier}RedirectAllPages`;
+            const storageKeys = [lockKey, relockKey, pauseSettingsKey, pausePicksKey, redirectAllPagesKey, rememberKey, grayscaleKey, accessDelayKey, accessDelaySecondsKey, redirectKey, redirectUrlKey, 'themePreference'];
 
             if (currentPlatform) {
                 elementsThatCanBeHidden.filter(e => e.startsWith(currentPlatform)).forEach(function (item) {
@@ -1164,7 +1460,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             chrome.storage.sync.get(storageKeys, function (result) {
-                isSettingsLocked = result[lockKey] === true;
+                isSettingsLocked = isSiteLocked(result, currentSiteIdentifier);
+                relockAt = isSettingsLocked ? 0 : result[relockKey] || 0;
+                pausedSettings = !!relockAt && result[pauseSettingsKey];
+                pausedPicks = !!relockAt && result[pausePicksKey];
                 rememberSettingsEnabled = result[rememberKey] !== false;
 
                 const themePref = result.themePreference || 'system';
@@ -1206,6 +1505,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (redirectUrlInput) {
                     redirectUrlInput.value = typeof result[redirectUrlKey] === 'string' ? result[redirectUrlKey] : '';
                 }
+                const redirectAllPages = document.getElementById('redirectAllPages');
+                if (redirectAllPages) redirectAllPages.checked = result[redirectAllPagesKey] === true;
 
                 const rememberToggle = document.getElementById('rememberSettingsToggle');
                 if (rememberToggle) {
@@ -1213,6 +1514,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 updateLockIcon();
+                updateUnlockPause(currentSiteIdentifier);
                 updateSaveFooterVisibility();
 
                 if (!rememberSettingsEnabled) {
@@ -1245,29 +1547,26 @@ document.addEventListener('DOMContentLoaded', function () {
             lockBtn.style.display = '';
 
             lockBtn.addEventListener('click', function () {
-                if (!isSettingsLocked) {
+                if (relockAt) {
+                    endPause(siteIdentifier);
+                } else if (!isSettingsLocked) {
                     if (!hasSomethingToLock()) {
                         showToast('Nothing to lock yet. Hide something, or turn on Greyscale, Delay or Redirect, then lock.');
                         return;
                     }
-                    const waitSecs = clampSecondsField(unlockWaitTime);
-                    showLockStartDialog(waitSecs, function () {
-                        captureProtectedHiddenSnapshot();
-                        isSettingsLocked = true;
-                        persistLockState(siteIdentifier);
-                        updateLockIcon();
-                        updateLockProtectedUI();
+                    showLockStartDialog(function () { lockSettings(siteIdentifier); });
+                } else if (unlockWithWords) {
+                    showUnlockWordsDialog(function (pauseMinutes) {
+                        if (!pauseMinutes) return unlockSettings(siteIdentifier);
+                        lastPauseMinutes = pauseMinutes;
+                        chrome.storage.sync.set({ lastPauseMinutes });
+                        startPause(siteIdentifier, pauseMinutes);
                     });
                 } else {
-                    runUnlockCountdown(function () {
-                        isSettingsLocked = false;
-                        protectedHiddenAtLock.clear();
-                        persistLockState(siteIdentifier);
-                        updateLockIcon();
-                        updateLockProtectedUI();
-                    });
+                    runUnlockCountdown(function () { unlockSettings(siteIdentifier); });
                 }
             });
+            document.getElementById('lock-now-btn').addEventListener('click', function () { endPause(siteIdentifier); });
         }
 
         function setupFrictionDelay(siteIdentifier) {
@@ -3111,7 +3410,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 setupGrayscaleToggle(currentSiteIdentifier);
                 setupCustomSectionCollapse(currentSiteIdentifier);
                 setupSettingsLock(currentSiteIdentifier);
-                initializePopupUI();
+                relockSite(currentSiteIdentifier, false, initializePopupUI);
             }
 
             // Setup Remember settings UI now that we know the site identifier
