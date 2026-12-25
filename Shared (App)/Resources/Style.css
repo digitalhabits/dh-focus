@@ -637,7 +637,7 @@ body.platform-mac .scrollable-content {
 body.platform-mac .setup {
     max-width: 860px;
     margin: 0 auto;
-    padding: 12px var(--mac-side-padding) 20px;
+    padding: 4px var(--mac-side-padding) 20px;
     box-sizing: border-box;
 }
 
@@ -654,7 +654,7 @@ body.platform-mac .setup-features {
 .steps-container.platform-mac .step-card {
     display: flex;
     flex-direction: column;
-    padding: 24px;
+    padding: 20px 24px;
     border-radius: var(--radius-card);
     background: var(--redd-card);
     box-shadow: var(--shadow-card);
@@ -664,7 +664,7 @@ body.platform-mac .setup-features {
     display: flex;
     align-items: baseline;
     gap: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
 }
 
 .steps-container.platform-mac :is(.step-badge, .step-title) {
