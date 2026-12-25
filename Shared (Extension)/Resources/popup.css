@@ -1180,13 +1180,13 @@ footer .support-link {
     width: 13px;
     height: 13px;
     fill: none;
-    stroke: #d9776a;
+    stroke: var(--redd-teal);
     stroke-width: 2.4;
     stroke-linejoin: round;
 }
 
 .support-link:hover svg {
-    fill: #d9776a;
+    fill: var(--redd-teal);
 }
 
 .footer-settings {

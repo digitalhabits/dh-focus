@@ -130,8 +130,6 @@ body.platform-mac .mac-glow {
     width: fit-content;
     margin: 8px auto 0;
     padding: 7px 14px;
-    border: 1px solid rgba(27, 61, 74, 0.18);
-    border-radius: 99px;
     font-size: 13px;
     font-weight: 500;
     color: var(--text-dark);
@@ -139,7 +137,7 @@ body.platform-mac .mac-glow {
 }
 
 .support-link:hover {
-    background: #fff;
+    text-decoration: underline;
 }
 
 .support-link svg {
@@ -147,13 +145,13 @@ body.platform-mac .mac-glow {
     width: 15px;
     height: 15px;
     fill: none;
-    stroke: #d9776a;
+    stroke: var(--accent);
     stroke-width: 2.2;
     stroke-linejoin: round;
 }
 
 .support-link:hover svg {
-    fill: #d9776a;
+    fill: var(--accent);
 }
 
 body {
