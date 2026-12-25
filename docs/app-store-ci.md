@@ -69,6 +69,28 @@ Packages: `digital-habits-focus-vX.Y.Z.zip` (Chrome/Firefox), `digital-habits-fo
 Build Mac/iOS: `scripts/build-appstore.sh ios|macos`.  
 Submit Mac/iOS: `fastlane/Fastfile` lanes `submit_mac_app_store` / `submit_ios_app_store`.
 
+## Apple signing
+
+No certificate is stored in GitHub, and nobody has to renew one.
+
+1. **Archive:** `build-appstore.sh` archives without a certificate or API key,
+   then adds the entitlements with an ad hoc signature (App Group
+   `group.com.reddblock.shared`, plus the sandbox entitlements on Mac).
+2. **Export:** `xcodebuild -exportArchive` signs for the App Store with Apple's
+   cloud-managed Distribution certificate, using the API key.
+3. **Check:** the script opens the finished `.ipa` / `.pkg` and fails if the app
+   or its extension lost an entitlement or lacks a Distribution signature.
+
+Do not archive with `CODE_SIGN_STYLE=Automatic`, `-allowProvisioningUpdates` and
+the API key. On a fresh runner that makes Apple create a new "Created via API"
+Development certificate for each job. They pile up until builds fail with "Your
+account has reached the maximum number of certificates" (25 December 2026).
+
+If you rename an app or extension, or add another one (such as a widget), update
+the bundle paths and entitlements files in `build-appstore.sh`.
+
+## Submit safety
+
 **Fail-fast before upload:** each Apple lane refuses to run if that platform
 already has a version waiting for review / in review / with unresolved review
 issues. It does **not** auto-withdraw — fix App Store Connect manually, then
