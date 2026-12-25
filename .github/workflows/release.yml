@@ -25,7 +25,7 @@
 # changelog-to-store-whats-new.js (filtered plain text).
 # Docs: docs/app-store-ci.md
 #
-# ── App Store Connect (build signing + submit) ──
+# ── App Store Connect (signing at export + submit) ──
 #   APP_STORE_CONNECT_API_KEY_ID
 #   APP_STORE_CONNECT_API_ISSUER_ID
 #   APP_STORE_CONNECT_API_KEY_P8          base64 of AuthKey_*.p8
