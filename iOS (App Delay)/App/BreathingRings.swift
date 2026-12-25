@@ -51,7 +51,7 @@ struct BreathingRings: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let count = 4
+    private static let count = 3
     private static let mint = Color(uiColor: FocusColor.mint)
 
     var body: some View {
