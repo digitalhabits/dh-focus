@@ -20,8 +20,8 @@ This update comes with some design improvements and under-the-hood improvements.
 
 - The design of the welcome screen has been improved, and it now says what
   Focus does.
-- [macos] The app has a new design, and its setup page shows what Focus can do.
-- [ios] The app has a new design, and its setup page shows what Focus can do.
+- [macos] The setup instructions have been restyled for clarity.
+- [ios] The setup instructions have been restyled for clarity.
 - [macos] You now agree to the End User License Agreement once, in the app or
   in Safari, instead of in both.
 - [ios] You now agree to the End User License Agreement once, in the app or in
