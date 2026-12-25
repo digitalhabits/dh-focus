@@ -273,6 +273,36 @@ body.platform-mac button.platform-ios {
     line-height: 1.4;
 }
 
+/* Small pictures of what Focus can do. Not buttons, so kept plain. */
+.ios-features {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 520px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+}
+
+.ios-features svg {
+    display: block;
+    width: 100%;
+}
+
+.ios-features text {
+    font-family: var(--font-heading);
+}
+
+.ios-features span {
+    display: block;
+    margin-top: 6px;
+    font-size: clamp(11.5px, 3.2vw, 13px);
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-dark);
+}
+
 .steps-container.platform-ios {
     display: flex;
     flex-direction: column;
