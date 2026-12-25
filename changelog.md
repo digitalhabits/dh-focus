@@ -15,8 +15,6 @@ This update comes with some design improvements and under-the-hood improvements.
 ### Branding
 
 - Digital Habits: Focus has a new, calmer icon. It is still a boat.
-- The menu now links to ways to support the Centre for Digital Habits, the
-  not-for-profit behind Focus.
 
 ### Fixes & Polish
 
