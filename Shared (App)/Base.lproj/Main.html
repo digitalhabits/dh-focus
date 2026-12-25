@@ -59,19 +59,22 @@
     </div>
   </div>
 
-  <div class="scrollable-content platform-ios">
+  <!-- Setup page. The top and the last line are shared; the steps differ. -->
+  <div class="scrollable-content">
 
     <!-- Sticky safe-area strip (status bar clearance); no title text -->
     <div class="ios-safe-header platform-ios" aria-hidden="true"></div>
+    <!-- Keeps scrolled content clear of the window buttons (44px drag overlay) -->
+    <div class="mac-title-bar platform-mac" aria-hidden="true"></div>
 
-    <div class="ios-main platform-ios">
-      <div class="ios-intro">
-        <div class="ios-intro-heading">
-          <img class="ios-intro-logo" src="../icon-512.png" alt="">
-          <h1 class="ios-intro-title"><span>Digital Habits</span> Focus</h1>
+    <div class="setup">
+      <div class="setup-intro">
+        <div class="setup-intro-heading">
+          <img class="setup-intro-logo" src="../icon-512.png" alt="">
+          <h1 class="setup-intro-title"><span>Digital Habits</span> Focus</h1>
         </div>
-        <p class="ios-intro-subtitle">Make websites yours — hide feeds and distractions, keep what you came for.</p>
-        <ul class="ios-features" aria-label="What Focus can do">
+        <p class="setup-intro-subtitle">Make websites yours — hide feeds and distractions, keep what you came for.</p>
+        <ul class="setup-features" aria-label="What Focus can do">
           <li>
             <svg viewBox="0 0 120 76" aria-hidden="true"><rect x="1" y="1" width="118" height="74" rx="9" fill="#fff" stroke="#d9d3c8" stroke-width="1.5"/><rect x="12" y="13" width="58" height="36" rx="4" fill="#bfe6da"/><path d="M37 24l10 7-10 7z" fill="#005d53"/><rect x="12" y="55" width="46" height="4" rx="2" fill="#1b3d4a"/><rect x="12" y="63" width="30" height="4" rx="2" fill="#e6e1d8"/><rect x="79" y="13" width="29" height="14" rx="3" fill="none" stroke="#b9b3a7" stroke-width="1.3" stroke-dasharray="3.5 3"/><rect x="79" y="33" width="29" height="14" rx="3" fill="none" stroke="#b9b3a7" stroke-width="1.3" stroke-dasharray="3.5 3"/><rect x="79" y="53" width="29" height="14" rx="3" fill="none" stroke="#b9b3a7" stroke-width="1.3" stroke-dasharray="3.5 3"/></svg>
             <span>Hide feeds</span>
@@ -161,23 +164,6 @@
             -->
           </div>
         </div>
-      </div>
-
-      <p class="attribution">Made with ❤️ by <a href="https://digitalhabits.org" target="_blank" rel="noopener noreferrer">digitalhabits.org</a></p>
-    </div>
-
-  </div>
-
-  <!-- macOS version -->
-  <div class="scrollable-content platform-mac">
-
-    <!-- Keeps scrolled content clear of the window buttons (44px drag overlay) -->
-    <div class="mac-title-bar platform-mac" aria-hidden="true"></div>
-
-    <div class="mac-main platform-mac">
-      <div class="mac-intro">
-        <h1 class="mac-intro-title">Set up Focus</h1>
-        <p class="mac-intro-subtitle">Two steps in Safari, and you’re ready.</p>
       </div>
 
       <div class="steps-container platform-mac">
