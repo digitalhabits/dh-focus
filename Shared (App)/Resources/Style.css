@@ -236,15 +236,40 @@ body.platform-mac button.platform-ios {
     margin-bottom: 24px;
 }
 
+/* The boat and the name scale together from this font size. Both lines of the
+   name are equally wide, and together as tall as the boat. */
+.ios-intro-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.2em;
+    font-size: 46px;
+}
+
+.ios-intro-logo {
+    flex-shrink: 0;
+    width: 1.44em;
+    height: 1.44em;
+    /* The picture has some space around the boat */
+    margin-left: -0.15em;
+}
+
 .ios-intro-title {
     font-family: var(--font-heading);
-    font-size: 38px;
+    font-size: 1em;
     font-weight: 500;
     color: var(--redd-navy);
     letter-spacing: -0.024em;
     margin: 0;
-    line-height: 1.08;
-    text-wrap: balance;
+    line-height: 0.8;
+}
+
+.ios-intro-title span {
+    display: block;
+    /* The D starts a little further left than the F */
+    margin: 0 0 0.42em 0.04em;
+    font-size: 0.375em;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
 }
 
 .ios-intro-subtitle {
@@ -252,6 +277,36 @@ body.platform-mac button.platform-ios {
     color: var(--redd-navy);
     margin: 10px 0 0;
     line-height: 1.4;
+}
+
+/* Small pictures of what Focus can do. Not buttons, so kept plain. */
+.ios-features {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 520px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+}
+
+.ios-features svg {
+    display: block;
+    width: 100%;
+}
+
+.ios-features text {
+    font-family: var(--font-heading);
+}
+
+.ios-features span {
+    display: block;
+    margin-top: 6px;
+    font-size: clamp(11.5px, 3.2vw, 13px);
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-dark);
 }
 
 .steps-container.platform-ios {
@@ -768,8 +823,8 @@ button.platform-mac.open-safari-btn:focus-visible {
         --ios-side-padding: 32px;
         }
 
-    .ios-intro-title {
-        font-size: 52px;
+    .ios-intro-heading {
+        font-size: 56px;
     }
 
     .ios-intro-subtitle {
