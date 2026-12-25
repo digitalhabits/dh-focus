@@ -106,18 +106,20 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
     }
 #endif
 
-#if os(macOS)
-    /// Web links open in the browser, not in this window.
+    /// Web links open in the browser, not in the app.
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard navigationAction.navigationType == .linkActivated,
               let url = navigationAction.request.url, url.scheme == "https" else {
             decisionHandler(.allow)
             return
         }
+#if os(macOS)
         NSWorkspace.shared.open(url)
+#else
+        UIApplication.shared.open(url)
+#endif
         decisionHandler(.cancel)
     }
-#endif
 
     private func showNoticeIfNeeded() {
         // Ahead of the setup steps. While the notice is pending this launch's

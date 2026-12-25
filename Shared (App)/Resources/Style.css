@@ -123,16 +123,38 @@ body.platform-mac .mac-glow {
     background: radial-gradient(circle at 45% 45%, #a7ded2, rgba(167, 222, 210, 0) 72%);
 }
 
-.attribution {
-    margin: 8px 0 0;
+.support-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    margin: 8px auto 0;
+    padding: 7px 14px;
     font-size: 13px;
-    text-align: center;
-    color: rgba(27, 61, 74, 0.7);
+    font-weight: 500;
+    color: var(--text-dark);
+    text-decoration: none;
 }
 
-.attribution a {
-    color: var(--redd-teal);
-}body {
+.support-link:hover {
+    text-decoration: underline;
+}
+
+.support-link svg {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+}
+
+.support-link:hover svg {
+    fill: var(--accent);
+}
+
+body {
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -613,7 +635,7 @@ body.platform-mac .scrollable-content {
 body.platform-mac .setup {
     max-width: 860px;
     margin: 0 auto;
-    padding: 12px var(--mac-side-padding) 20px;
+    padding: 4px var(--mac-side-padding) 20px;
     box-sizing: border-box;
 }
 
@@ -630,7 +652,7 @@ body.platform-mac .setup-features {
 .steps-container.platform-mac .step-card {
     display: flex;
     flex-direction: column;
-    padding: 24px;
+    padding: 20px 24px;
     border-radius: var(--radius-card);
     background: var(--redd-card);
     box-shadow: var(--shadow-card);
@@ -640,7 +662,7 @@ body.platform-mac .setup-features {
     display: flex;
     align-items: baseline;
     gap: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
 }
 
 .steps-container.platform-mac :is(.step-badge, .step-title) {
