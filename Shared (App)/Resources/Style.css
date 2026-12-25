@@ -236,9 +236,24 @@ body.platform-mac button.platform-ios {
     margin-bottom: 24px;
 }
 
+.ios-intro-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.ios-intro-logo {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    /* The picture has some space around the boat */
+    margin-left: -6px;
+}
+
 .ios-intro-title {
     font-family: var(--font-heading);
-    font-size: 38px;
+    /* Two lines next to the logo, also on the smallest iPhones */
+    font-size: clamp(27px, 11vw - 8px, 38px);
     font-weight: 500;
     color: var(--redd-navy);
     letter-spacing: -0.024em;
@@ -767,6 +782,10 @@ button.platform-mac.open-safari-btn:focus-visible {
     :root {
         --ios-side-padding: 32px;
         }
+
+    .ios-intro-heading {
+        gap: 18px;
+    }
 
     .ios-intro-title {
         font-size: 52px;
