@@ -26,7 +26,7 @@
 
     --bg-primary: var(--redd-canvas);
     --title-bar-height: 44px;
-    /* Mac setup: side inset for .mac-main. Window min width = this*2 + CTA min-width. */
+    /* Mac setup: side inset for .setup. Window min width = this*2 + CTA min-width. */
     --mac-side-padding: 40px;
     --mac-cta-min-width: 400px;
     --ios-side-padding: 20px;
@@ -114,10 +114,11 @@ body.platform-mac {
 body.platform-mac .mac-glow {
     display: block;
     position: fixed;
-    top: -110px;
-    right: -90px;
-    width: 380px;
-    height: 380px;
+    /* As on iPad, see FocusCanvas.swift */
+    top: -44px;
+    right: -51px;
+    width: 183px;
+    height: 183px;
     border-radius: 50%;
     background: radial-gradient(circle at 45% 45%, #a7ded2, rgba(167, 222, 210, 0) 72%);
 }
@@ -146,7 +147,7 @@ body.platform-mac .mac-glow {
     color: var(--text-dark);
 }
 
-body:not(.platform-mac, .platform-ios) :is(.platform-mac, .platform-ios) {
+body:not(.platform-mac, .platform-ios) :is(.platform-mac, .platform-ios, .scrollable-content) {
     display: none;
 }
 
@@ -200,7 +201,7 @@ body.platform-mac button.platform-ios {
    iOS Styles — setup redesign (mirrors Mac cards)
    ============================================ */
 
-.scrollable-content.platform-ios {
+body.platform-ios .scrollable-content {
     padding: 0;
     padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     min-height: 100%;
@@ -223,7 +224,7 @@ body.platform-mac button.platform-ios {
     backdrop-filter: blur(12px);
 }
 
-.ios-main.platform-ios {
+body.platform-ios .setup {
     display: flex;
     flex-direction: column;
     padding: 20px var(--ios-side-padding) 0;
@@ -232,20 +233,20 @@ body.platform-mac button.platform-ios {
     min-width: 0;
 }
 
-.ios-intro {
+.setup-intro {
     margin-bottom: 24px;
 }
 
 /* The boat and the name scale together from this font size. Both lines of the
    name are equally wide, and together as tall as the boat. */
-.ios-intro-heading {
+.setup-intro-heading {
     display: flex;
     align-items: center;
     gap: 0.2em;
     font-size: 46px;
 }
 
-.ios-intro-logo {
+.setup-intro-logo {
     flex-shrink: 0;
     width: 1.44em;
     height: 1.44em;
@@ -253,7 +254,7 @@ body.platform-mac button.platform-ios {
     margin-left: -0.15em;
 }
 
-.ios-intro-title {
+.setup-intro-title {
     font-family: var(--font-heading);
     font-size: 1em;
     font-weight: 500;
@@ -263,16 +264,17 @@ body.platform-mac button.platform-ios {
     line-height: 0.8;
 }
 
-.ios-intro-title span {
+.setup-intro-title span {
     display: block;
-    /* The D starts a little further left than the F */
-    margin: 0 0 0.42em 0.04em;
-    font-size: 0.375em;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
+    /* The left margin lines the D up with the F */
+    margin: 0 0 1.08em 0.1em;
+    font-size: 0.26em;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
 }
 
-.ios-intro-subtitle {
+.setup-intro-subtitle {
     font-size: 17px;
     color: var(--redd-navy);
     margin: 10px 0 0;
@@ -280,7 +282,7 @@ body.platform-mac button.platform-ios {
 }
 
 /* Small pictures of what Focus can do. Not buttons, so kept plain. */
-.ios-features {
+.setup-features {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
@@ -291,16 +293,16 @@ body.platform-mac button.platform-ios {
     text-align: center;
 }
 
-.ios-features svg {
+.setup-features svg {
     display: block;
     width: 100%;
 }
 
-.ios-features text {
+.setup-features text {
     font-family: var(--font-heading);
 }
 
-.ios-features span {
+.setup-features span {
     display: block;
     margin-top: 6px;
     font-size: clamp(11.5px, 3.2vw, 13px);
@@ -590,7 +592,7 @@ button.platform-ios.open-safari-btn:focus {
    macOS Styles
    ============================================ */
 
-.scrollable-content.platform-mac {
+body.platform-mac .scrollable-content {
     position: relative;
     height: 100vh;
     background-color: transparent;
@@ -604,32 +606,15 @@ button.platform-ios.open-safari-btn:focus {
     z-index: 10;
 }
 
-.mac-main.platform-mac {
+body.platform-mac .setup {
     max-width: 860px;
     margin: 0 auto;
-    padding: 28px var(--mac-side-padding) 24px;
+    padding: 12px var(--mac-side-padding) 20px;
     box-sizing: border-box;
 }
 
-.mac-intro {
-    margin-bottom: 36px;
-}
-
-.mac-intro-title {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-size: 56px;
-    font-weight: 400;
-    line-height: 1.08;
-    letter-spacing: -0.025em;
-    color: var(--text-dark);
-}
-
-.mac-intro-subtitle {
-    margin: 10px 0 0;
-    font-size: 19px;
-    line-height: 1.4;
-    color: var(--text-dark);
+body.platform-mac .setup-features {
+    max-width: 440px;
 }
 
 .steps-container.platform-mac {
@@ -785,7 +770,7 @@ button.platform-ios.open-safari-btn:focus {
 button.platform-mac.open-safari-btn {
     display: block;
     min-width: 320px;
-    margin: 32px auto 20px;
+    margin: 24px auto 14px;
     padding: 15px 28px;
     border: none;
     border-radius: 9px;
@@ -804,16 +789,6 @@ button.platform-mac.open-safari-btn:focus-visible {
     outline-offset: 3px;
 }
 
-@media (max-width: 640px) {
-    .mac-intro-title {
-        font-size: 42px;
-    }
-
-    .mac-intro-subtitle {
-        font-size: 17px;
-    }
-}
-
 /* ============================================
    iPad / larger iOS — dual-column steps
    ============================================ */
@@ -823,11 +798,11 @@ button.platform-mac.open-safari-btn:focus-visible {
         --ios-side-padding: 32px;
         }
 
-    .ios-intro-heading {
+    .setup-intro-heading {
         font-size: 56px;
     }
 
-    .ios-intro-subtitle {
+    .setup-intro-subtitle {
         font-size: 19px;
     }
 
