@@ -8,6 +8,28 @@ platform tags, and Internal). Store “What’s New” / AMO notes are generated
 `scripts/changelog-to-store-whats-new.js` (excludes Internal; keeps untagged
 plus platform-relevant tags; strips markdown).
 
+## v6.13.0
+
+This update comes with some design improvements and under-the-hood improvements.
+
+### Branding
+
+- Digital Habits: Focus has a new, calmer icon. It is still a boat.
+
+### Fixes & Polish
+
+- The welcome screen has been restyled for clarity.
+- [macos] You now agree to the End User License Agreement once, in the app or
+  in Safari, instead of in both.
+- [ios] You now agree to the End User License Agreement once, in the app or in
+  Safari, instead of in both.
+
+### Internal
+
+- The code is now licensed under GPL-3.0-only, and there is a contributor
+  agreement.
+- Rewrote the Reddit rows and the lookup of elements inside shadow roots.
+
 ## v6.12.1
 
 This update comes with some under-the-hood improvements.

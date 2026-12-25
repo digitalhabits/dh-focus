@@ -851,7 +851,7 @@
 				CODE_SIGN_ENTITLEMENTS = "iOS (Extension)/FocusExtension.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
+				CURRENT_PROJECT_VERSION = 96;
 				DEVELOPMENT_TEAM = JD647S9RT6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
@@ -863,7 +863,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 6.12.1;
+				MARKETING_VERSION = 6.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -885,7 +885,7 @@
 				CODE_SIGN_ENTITLEMENTS = "iOS (Extension)/FocusExtension.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
+				CURRENT_PROJECT_VERSION = 96;
 				DEVELOPMENT_TEAM = JD647S9RT6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
@@ -897,7 +897,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 6.12.1;
+				MARKETING_VERSION = 6.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -922,7 +922,7 @@
 				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Focus.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
+				CURRENT_PROJECT_VERSION = 96;
 				DEVELOPMENT_TEAM = JD647S9RT6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (App)/Info.plist";
@@ -938,7 +938,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 6.12.1;
+				MARKETING_VERSION = 6.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -963,7 +963,7 @@
 				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Focus.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
+				CURRENT_PROJECT_VERSION = 96;
 				DEVELOPMENT_TEAM = JD647S9RT6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (App)/Info.plist";
@@ -979,7 +979,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 6.12.1;
+				MARKETING_VERSION = 6.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -1003,7 +1003,7 @@
 				CODE_SIGN_ENTITLEMENTS = "macOS (Extension)/MindShield.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
+				CURRENT_PROJECT_VERSION = 96;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = JD647S9RT6;
 				ENABLE_APP_SANDBOX = YES;
@@ -1019,7 +1019,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MARKETING_VERSION = 6.12.1;
+				MARKETING_VERSION = 6.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -1041,7 +1041,7 @@
 				CODE_SIGN_ENTITLEMENTS = "macOS (Extension)/MindShield.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
+				CURRENT_PROJECT_VERSION = 96;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = JD647S9RT6;
 				ENABLE_APP_SANDBOX = YES;
@@ -1057,7 +1057,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MARKETING_VERSION = 6.12.1;
+				MARKETING_VERSION = 6.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -1081,7 +1081,7 @@
 				CODE_SIGN_ENTITLEMENTS = "macOS (App)/MindShield.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
+				CURRENT_PROJECT_VERSION = 96;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = JD647S9RT6;
 				ENABLE_APP_SANDBOX = YES;
@@ -1098,7 +1098,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MARKETING_VERSION = 6.12.1;
+				MARKETING_VERSION = 6.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -1123,7 +1123,7 @@
 				CODE_SIGN_ENTITLEMENTS = "macOS (App)/MindShield.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 95;
+				CURRENT_PROJECT_VERSION = 96;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = JD647S9RT6;
 				ENABLE_APP_SANDBOX = YES;
@@ -1140,7 +1140,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MARKETING_VERSION = 6.12.1;
+				MARKETING_VERSION = 6.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
