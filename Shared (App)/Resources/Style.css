@@ -252,14 +252,18 @@ body.platform-mac button.platform-ios {
 
 .ios-intro-title {
     font-family: var(--font-heading);
-    /* Two lines next to the logo, also on the smallest iPhones */
-    font-size: clamp(27px, 11vw - 8px, 38px);
+    /* Fits next to the logo on the smallest iPhones */
+    font-size: clamp(34px, 10.5vw, 38px);
     font-weight: 500;
     color: var(--redd-navy);
     letter-spacing: -0.024em;
     margin: 0;
     line-height: 1.08;
     text-wrap: balance;
+}
+
+.ios-intro-title span {
+    display: block;
 }
 
 .ios-intro-subtitle {
@@ -789,6 +793,10 @@ button.platform-mac.open-safari-btn:focus-visible {
 
     .ios-intro-title {
         font-size: 52px;
+    }
+
+    .ios-intro-title span {
+        display: inline;
     }
 
     .ios-intro-subtitle {
