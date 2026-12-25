@@ -544,8 +544,10 @@ async function slideHabits(browser, target) {
         ${phone({ x: 40, y: 380, width: 360, site: source("youtube-mobile-home-delay.png") })}`,
     });
   }
-  const popup = await delayPopup(330);
-  const popCard = (x, y, size = 330) => `<div style="position:absolute; left:${x}px; top:${y}px; width:${size}px; height:${size}px; border-radius:12px; overflow:hidden; ${SHADOW}"><img src="${pngUri(popup.picture)}" style="width:100%; display:block"></div>`;
+  // Short enough to end before the first list heading.
+  const popup = await delayPopup(315);
+  const ratio = popup.size.height / popup.size.width;
+  const popCard = (x, y, size = 330) => `<div style="position:absolute; left:${x}px; top:${y}px; width:${size}px; height:${size * ratio}px; border-radius:12px; overflow:hidden; ${SHADOW}"><img src="${pngUri(popup.picture)}" style="width:100%; display:block"></div>`;
   if (target.portrait) {
     // No device: the Delay screen, and the popup that set it, as on the desktop slide.
     return page(target, {
@@ -564,12 +566,12 @@ async function slideHabits(browser, target) {
   }
   const { html } = browserWindow({ x: 560, y: 250, width: 820, host: "youtube.com", site: source("youtube-home-delay.png") });
   // Centred between the left edge and the window, its foot level with the window's.
-  const card = popCard((560 - 330) / 2, 250 + 42 + 820 / 1.6 - 330);
+  const card = popCard((560 - 330) / 2, 250 + 42 + 820 / 1.6 - 330 * ratio);
   return page(target, {
     background: PAPER,
     colour: INK,
     css: `h1 { font-size: 64px; padding-top: 60px; } h2 { font-weight: 400; font-size: 34px; margin-top: 8px; }
-      ul { position: absolute; left: 80px; top: 250px; width: 440px; list-style: none; } li { display: flex; gap: 16px; font-size: 29px; line-height: 1.3; margin-bottom: 30px; }
+      ul { position: absolute; left: 80px; top: 250px; width: 440px; list-style: none; } li { display: flex; gap: 16px; font-size: 29px; line-height: 1.3; margin-bottom: 18px; }
       li svg { width: 34px; height: 34px; flex-shrink: 0; margin-top: 2px; color: ${GREEN}; }`,
     body: `<h1>Build better online habits</h1><h2>with tools to hold you accountable to your better self</h2>
       <ul>${points.map((t) => `<li>${check}<span>${t}</span></li>`).join("")}</ul>
