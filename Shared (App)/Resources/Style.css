@@ -268,12 +268,12 @@ body.platform-ios .setup {
 
 .setup-intro-title span {
     display: block;
-    /* The left margin lines the D up with the F */
-    margin: 0 0 0.32em 0.08em;
+    /* The D starts just inside the F's thin serif, which looks aligned */
+    margin: 0 0 0.32em 0.2em;
     font-family: var(--font-body);
     font-size: 0.245em;
     font-weight: 600;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.061em;
     line-height: 1;
     text-transform: uppercase;
 }
