@@ -1168,6 +1168,27 @@ footer a:visited:hover {
     color: var(--text-link-hover);
 }
 
+footer .support-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+}
+
+.support-link svg {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: #d9776a;
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+}
+
+.support-link:hover svg {
+    fill: #d9776a;
+}
+
 .footer-settings {
     display: flex;
     justify-content: space-between;

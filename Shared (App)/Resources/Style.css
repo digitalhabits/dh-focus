@@ -123,16 +123,40 @@ body.platform-mac .mac-glow {
     background: radial-gradient(circle at 45% 45%, #a7ded2, rgba(167, 222, 210, 0) 72%);
 }
 
-.attribution {
-    margin: 8px 0 0;
+.support-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    margin: 8px auto 0;
+    padding: 7px 14px;
+    border: 1px solid rgba(27, 61, 74, 0.18);
+    border-radius: 99px;
     font-size: 13px;
-    text-align: center;
-    color: rgba(27, 61, 74, 0.7);
+    font-weight: 500;
+    color: var(--text-dark);
+    text-decoration: none;
 }
 
-.attribution a {
-    color: var(--redd-teal);
-}body {
+.support-link:hover {
+    background: #fff;
+}
+
+.support-link svg {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: #d9776a;
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+}
+
+.support-link:hover svg {
+    fill: #d9776a;
+}
+
+body {
     display: flex;
     align-items: flex-start;
     justify-content: center;
