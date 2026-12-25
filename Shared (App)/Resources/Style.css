@@ -243,15 +243,15 @@ body.platform-ios .setup {
     display: flex;
     align-items: center;
     gap: 0.2em;
-    font-size: 46px;
+    font-size: 54px;
 }
 
 .setup-intro-logo {
     flex-shrink: 0;
-    width: 1.44em;
-    height: 1.44em;
+    width: 1.18em;
+    height: 1.18em;
     /* The picture has some space around the boat */
-    margin-left: -0.15em;
+    margin-left: -0.12em;
 }
 
 .setup-intro-title {
@@ -262,14 +262,18 @@ body.platform-ios .setup {
     letter-spacing: -0.024em;
     margin: 0;
     line-height: 0.8;
+    /* One drawing of the letters at every size, so the widths keep matching */
+    font-variation-settings: "opsz" 60;
 }
 
 .setup-intro-title span {
     display: block;
     /* The left margin lines the D up with the F */
-    margin: 0 0 1.08em 0.1em;
-    font-size: 0.26em;
-    letter-spacing: 0.06em;
+    margin: 0 0 0.32em 0.08em;
+    font-family: var(--font-body);
+    font-size: 0.245em;
+    font-weight: 600;
+    letter-spacing: 0.07em;
     line-height: 1;
     text-transform: uppercase;
 }
@@ -799,7 +803,7 @@ button.platform-mac.open-safari-btn:focus-visible {
         }
 
     .setup-intro-heading {
-        font-size: 56px;
+        font-size: 64px;
     }
 
     .setup-intro-subtitle {
