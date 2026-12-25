@@ -18,13 +18,7 @@ This update comes with some design improvements and under-the-hood improvements.
 
 ### Fixes & Polish
 
-- [macos] The welcome screen and setup instructions have been restyled for
-  clarity.
-- [ios] The welcome screen and setup instructions have been restyled for
-  clarity.
-- [firefox] The welcome screen has been restyled for clarity.
-- [chrome] The welcome screen has been restyled for clarity.
-- [edge] The welcome screen has been restyled for clarity.
+- The welcome screen has been restyled for clarity.
 - [macos] You now agree to the End User License Agreement once, in the app or
   in Safari, instead of in both.
 - [ios] You now agree to the End User License Agreement once, in the app or in
