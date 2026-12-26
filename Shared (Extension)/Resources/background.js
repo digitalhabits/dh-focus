@@ -365,6 +365,7 @@ async function refreshSafariBlocklist() {
     type: "reddBlockRefresh",
     version: chrome.runtime.getManifest && chrome.runtime.getManifest().version,
     state: { privateBrowsing },
+    hiding: classAnswer, // for Classroom, see applySafariClass
   };
   try {
     chrome.runtime.sendNativeMessage(
@@ -376,6 +377,7 @@ async function refreshSafariBlocklist() {
           return;
         }
         applyNativePayload(response);
+        applySafariClass(response && response.classroom);
       }
     );
   } catch (e) {
@@ -509,8 +511,27 @@ if (chrome.permissions && chrome.permissions.onAdded) {
   chrome.permissions.onRemoved.addListener(answerClassroom);
 }
 
+// Safari only lets an extension talk to the app it came with, and never calls
+// us. So Focus's app passes Classroom's message on from a folder the two share,
+// with every reply to refreshSafariBlocklist, and takes our answer back with the
+// next request. During a class that hides something we ask often enough for
+// Classroom to see that we are still here.
+const CLASS_ASK_MS = 2_000;
+let classAsked = "null"; // the message we last acted on
+let classTimer = null;
+
+async function applySafariClass(msg) {
+  const asked = JSON.stringify(msg || null);
+  if (asked === classAsked) return answerClassroom();
+  classAsked = asked;
+  if (!await applyClassMessage(msg)) classAsked = ""; // Try again on the next reply.
+  clearInterval(classTimer);
+  classTimer = classParts.length ? setInterval(refreshSafariBlocklist, CLASS_ASK_MS) : null;
+  if (classParts.length) refreshSafariBlocklist();
+}
+
 function connectClassroom() {
-  // Safari does not let us talk to another app's host.
+  // Safari has its own way, see applySafariClass.
   if (IS_SAFARI || IS_IOS || classPort) return;
   if (!chrome.runtime || typeof chrome.runtime.connectNative !== "function") return;
   classTriedAt = Date.now();

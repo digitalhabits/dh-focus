@@ -52,6 +52,27 @@ let SFExtensionMessageKey = "message"
 private let kAppGroupID = "group.com.reddblock.shared"
 #endif
 
+#if os(macOS)
+/// Digital Habits: Classroom can hide parts of a website for the length of a
+/// class. It writes what to hide into the App Group folder, and only opens the
+/// website once `classroom-focus-safari.json` there is a few seconds old at most
+/// and names every part. background.js decides what it can hide; this only
+/// carries the two messages. Nothing about pages or the student is written.
+enum ClassroomLink {
+    /// Write down what the extension hides and return what Classroom asks for,
+    /// or nil when no class hides anything.
+    static func exchange(in folder: URL, hiding: [String]) -> [String: Any]? {
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent("classroom-hiding.json")),
+              let asked = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+        if !hiding.isEmpty, let answer = try? JSONSerialization.data(withJSONObject: ["hiding": hiding]) {
+            try? answer.write(to: folder.appendingPathComponent("classroom-focus-safari.json"), options: .atomic)
+        }
+        return asked
+    }
+}
+#endif
+
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
     func beginRequest(with context: NSExtensionContext) {
@@ -75,6 +96,13 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         if let message = incoming as? [String: Any], message["type"] as? String == "eula" {
             payload = EulaAcceptance.sync(accepted: message["accepted"] as? [String: Any])
         }
+        #if os(macOS)
+        if let message = incoming as? [String: Any], message["type"] as? String == "reddBlockRefresh",
+           let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: kAppGroupID),
+           let asked = ClassroomLink.exchange(in: group, hiding: message["hiding"] as? [String] ?? []) {
+            payload["classroom"] = asked
+        }
+        #endif
 
         let response = NSExtensionItem()
         response.userInfo = [SFExtensionMessageKey: payload]
