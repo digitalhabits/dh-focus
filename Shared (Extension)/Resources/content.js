@@ -122,6 +122,28 @@
         }
     }
 
+    /*
+     * A class's pick is used on other people's computers, where the page has
+     * other things at the top level (a cookie notice, another extension), so a
+     * count from <body> would point elsewhere. Count from the nearest thing
+     * that is the same for everyone instead: an id, or the page's only <main>.
+     */
+    function classSelector(el) {
+        const steps = [];
+        for (let at = el; at && at !== document.body && at !== document.documentElement; at = at.parentElement) {
+            const tag = at.localName;
+            const names = [];
+            // Ids with long numbers or colons are usually made up on each visit.
+            if (at.id && !/\d{3}|:/.test(at.id)) names.push(`#${CSS.escape(at.id)}`);
+            if (/^(main|aside|header|footer|nav)$|-/.test(tag)) names.push(CSS.escape(tag));
+            const anchor = names.find(name => document.querySelectorAll(name).length === 1);
+            if (anchor) return [anchor, ...steps].join(' > ');
+            const alike = at.parentElement ? Array.from(at.parentElement.children).filter(other => other.localName === tag) : [];
+            steps.unshift(alike.length > 1 ? `${CSS.escape(tag)}:nth-of-type(${alike.indexOf(at) + 1})` : CSS.escape(tag));
+        }
+        return generateCSSSelector(el);
+    }
+
     let isSelecting = false;
     let selectionCaptureLayer = null;
     // Hovering: a dashed outline, with a small tag on it saying what to do.
@@ -1099,7 +1121,7 @@
             box.remove();
             return;
         }
-        naming = { selector, element: el, box, card, input, code, undo };
+        naming = { selector, defaultName: name, element: el, box, card, input, code, undo };
         paintNamingCard();
         placeNaming();
         try {
@@ -1171,9 +1193,10 @@
     /** Keep the name as typed (Save, Enter, Esc, or moving on) and let the area collapse. */
     function finishNaming() {
         if (!naming) return;
-        const selector = naming.selector;
+        const { selector, defaultName } = naming;
         const name = naming.input.value.trim();
         closeNamingUi();
+        if (classPick) return endClassPick({ selector, name: name || defaultName });
         if (name) renamePick(selector, name);
     }
 
@@ -1181,7 +1204,7 @@
         if (!naming) return;
         const selector = naming.selector;
         closeNamingUi();
-        removePick(selector);
+        if (!classPick) removePick(selector);
     }
 
     function renamePick(selector, name) {
@@ -1230,6 +1253,28 @@
                 chrome.runtime.sendMessage({ type: 'sessionSelectorsChanged', siteIdentifier: currentSiteIdentifier, selectors: merged }, function () { void chrome.runtime.lastError; });
             }
         });
+    }
+
+    // --- Picking for a class (class_setup.js) ---
+
+    /*
+     * A teacher picks one area for a class: { selector, name }, or null if they
+     * leave the picker. Nothing goes into their own settings, and class_setup.js
+     * does the hiding, so this only borrows the picker and the naming card.
+     */
+    let classPick = null;
+    globalThis.dhPickForClass = function (done) {
+        stopSelecting(true);
+        classPick = done;
+        startSelecting();
+        if (!isSelecting) endClassPick(null);
+    };
+
+    function endClassPick(pick) {
+        const done = classPick;
+        classPick = null;
+        stopSelecting(true);
+        if (done) done(pick);
     }
 
     // --- The note when the picker closes ---
@@ -1415,6 +1460,7 @@
         if (hiddenThisRound > 0 && !cancelled) showPickerNote();
         hiddenThisRound = 0;
         notifySelectionState();
+        if (classPick) endClassPick(null);
     }
 
     function handleKeydown(event) {
@@ -1535,7 +1581,7 @@
     function processSelectedElement(el) {
         if (!el || el === document.body || el === document.documentElement) return;
         if (!pickerStillWorks()) return;
-        const selector = generateCSSSelector(el);
+        const selector = classPick ? classSelector(el) : generateCSSSelector(el);
         if (!selector || !currentSiteIdentifier) {
             console.warn("Could not generate a reliable selector for the element or site identifier is missing.");
             return;
@@ -1543,6 +1589,7 @@
         // Read these before the rule hides it.
         const display = getComputedStyle(el).display;
         const name = defaultPickName(el);
+        if (classPick) return startNaming(el, selector, name, display);
         const pick = { name, selector };
         const storageKey = `${currentSiteIdentifier}CustomHiddenElements`;
         const rememberKey = `${currentSiteIdentifier}RememberSettings`;
@@ -1987,6 +2034,23 @@
     // Kept apart from the user's own settings: those stay exactly as they were,
     // and hiding more on top of the class still works.
     let classHiding = null;
+    // A teacher trying out what a class hides, in the tab opened for that (see
+    // class_setup.js). Their own settings step aside, so they see what a
+    // student sees and not what they hide for themselves.
+    let classPreview = null;
+    globalThis.dhPreviewClass = function (parts) {
+        classPreview = parts;
+        applyClassHiding();
+    };
+
+    function showAllForPreview() {
+        if (currentPlatform) elementsThatCanBeHidden.filter(item => item.startsWith(currentPlatform)).forEach(item => {
+            createStyleElement(item + 'Style', cssSelectors[item + 'CssOn'] || '');
+        });
+        applyCustomElementStyles(currentSiteIdentifier, []);
+        applyGrayscaleStyle(false);
+    }
+
     // YouTube starts another video by itself when one ends. No class wants that,
     // whatever else it hides, so the countdown and the autoplay switch go too.
     const CLASS_BASE_CSS = {
@@ -2034,8 +2098,10 @@
 
     function applyClassHiding() {
         const on = classHiding && classHiding.endsAt > Date.now() && Array.isArray(classHiding.parts);
-        const chosen = on ? classHiding.parts : [];
+        // Added together: setting up a class is no way out of the one you are in.
+        const chosen = [...(on ? classHiding.parts : []), ...(classPreview || [])];
         const parts = chosen.filter(part => part.site === classSite && (!part.item || currentPlatform));
+        if (classPreview) showAllForPreview();
         const css = parts.length ? [important(CLASS_BASE_CSS[currentPlatform] || ''), ...parts.map(classCss)].join('\n') : '';
         const existing = document.getElementById('dhClassHidingStyle');
         if (!css) {
@@ -2067,6 +2133,7 @@
             return;
 
         endAccessDelayIfTurnedOff();
+        if (classPreview) return;
 
         if (currentPlatform) {
             const platformStatusKey = `${currentPlatform}Status`;

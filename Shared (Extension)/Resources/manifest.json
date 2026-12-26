@@ -27,7 +27,8 @@
       "js": [
         "shared_data.js",
         "selectors.js",
-        "content.js"
+        "content.js",
+        "class_setup.js"
       ],
       "matches": [
         "<all_urls>"

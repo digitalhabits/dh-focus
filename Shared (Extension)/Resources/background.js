@@ -534,6 +534,72 @@ function connectClassroom() {
   }
 }
 
+// A teacher choosing what a class hides, on the website itself (class_setup.js).
+// Kept per tab until it is saved or closed; the class holds the result.
+const SETUP_KEY = "classSetups"; // { [tabId]: { id, name, lang, site, siteName, options, parts, from } }
+const SETUP_FLAG = "classSetupOpen"; // storage.local: tells pages to ask whether they are the one
+const setupStore = chrome.storage.session || chrome.storage.local;
+
+async function changeSetups(change) {
+  const all = (await setupStore.get(SETUP_KEY))[SETUP_KEY] || {};
+  const result = change(all);
+  await setupStore.set({ [SETUP_KEY]: all });
+  if (Object.keys(all).length) await chrome.storage.local.set({ [SETUP_FLAG]: true });
+  else await chrome.storage.local.remove(SETUP_FLAG);
+  return result;
+}
+
+async function endSetup(tabId) {
+  const setup = await changeSetups(all => {
+    const found = all[tabId];
+    delete all[tabId];
+    return found;
+  });
+  if (setup) await chrome.tabs.update(setup.from, { active: true }).catch(() => {});
+  await chrome.tabs.remove(tabId).catch(() => {});
+}
+
+async function handleSetup(message, tab) {
+  if (message.type === "classSetupHello") return true;
+  if (!tab) return null;
+  if (message.type === "classSetupOpen") {
+    const site = String(message.site);
+    if (!/^([a-z0-9-]+\.)+[a-z0-9-]+$/.test(site)) return null;
+    // Our ready-made parts for this website, named by the Classroom page.
+    const options = classPartsIn(message.options).filter(part => part.item);
+    const opened = await chrome.tabs.create({ url: "about:blank", index: tab.index + 1, openerTabId: tab.id });
+    await changeSetups(all => {
+      all[opened.id] = {
+        id: String(message.id).slice(0, 64), name: String(message.name || "").slice(0, 60),
+        lang: message.lang === "da" ? "da" : "en", site, siteName: String(message.siteName || site).slice(0, 60),
+        options, parts: classPartsIn(message.parts), from: tab.id,
+      };
+    });
+    // Only now, so the page finds its setup waiting.
+    await chrome.tabs.update(opened.id, { url: `https://${options.length ? options[0].site : site}/` });
+    return true;
+  }
+  const setup = ((await setupStore.get(SETUP_KEY))[SETUP_KEY] || {})[tab.id];
+  if (!setup) return null;
+  switch (message.type) {
+    case "classSetupGet":
+      return setup;
+    case "classSetupKeep":
+      return changeSetups(all => { if (all[tab.id]) all[tab.id].parts = classPartsIn(message.parts); return true; });
+    case "classSetupClose":
+      await endSetup(tab.id);
+      return true;
+    case "classSetupSave": {
+      const answer = { type: "classSetupSaved", id: setup.id, parts: classPartsIn(message.parts) };
+      // The class's page must say it has the choice before this tab goes away.
+      if (!await chrome.tabs.sendMessage(setup.from, answer).catch(() => false)) return false;
+      await endSetup(tab.id);
+      return true;
+    }
+  }
+  return null;
+}
+
 // A student looking at Classroom's "Add Focus" page is waiting for us.
 function connectClassroomFrom(url) {
   if (classPort || Date.now() - classTriedAt < 2_000) return;
@@ -670,6 +736,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 
 if (chrome.tabs && chrome.tabs.onRemoved) {
   chrome.tabs.onRemoved.addListener(tabId => {
+    changeSetups(all => { delete all[tabId]; }).catch(() => {});
     recentRedirects.delete(tabId);
   });
 }
@@ -693,6 +760,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message && message.type === "syncEula") {
     syncEulaWithApp().then(sendResponse, () => sendResponse(false));
+    return true;
+  }
+  if (message && typeof message.type === "string" && message.type.startsWith("classSetup")) {
+    handleSetup(message, sender.tab).then(sendResponse, e => {
+      console.info("[classroom] setup failed:", e && e.message);
+      sendResponse(null);
+    });
     return true;
   }
   // A page with one of the user's Focus rules on; Blocker's own blocks don't count.
