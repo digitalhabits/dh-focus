@@ -16,6 +16,9 @@
 // `blocks` is optional — older native-host builds that omit it still work,
 // the blocked page just falls back to a generic card without metadata.
 
+// The names of what we can hide. Firefox and Safari load it from the manifest.
+if (typeof elementsThatCanBeHidden === "undefined") importScripts("shared_data.js");
+
 const NATIVE_HOST = "com.ulriklyngs.mindshield";
 let blocklist = [];
 let activeBlocks = [];
@@ -414,6 +417,129 @@ function connectNative() {
   }
 }
 
+// Digital Habits: Classroom, the app students use in class. A teacher can hide
+// parts of a site for the length of a class ("youtubeRelated"), and Classroom
+// passes that on here. It has a connection of its own: NATIVE_HOST answers to
+// one program only, and that is the student's own Blocker if they have one.
+//
+// Classroom sends { parts: [...], name, endsAt }, with an empty list when
+// nothing is hidden. A part is on one site and has a name a person can read:
+//   { site: "youtube.com", item: "youtubeShorts", name: "Shorts" }  ours
+//   { site: "dr.dk", selector: "aside > div", name: "Most read" }   picked
+// We answer { hiding: [...] } with the parts this version can hide, each as
+// "site item" or "site selector". Classroom keeps a site closed in browsers that
+// do not answer with all of its parts, so leaving one out is safe and claiming
+// one we cannot hide is not. Nothing about pages or the student is ever sent.
+const CLASSROOM_HOST = "org.digitalhabits.classroom";
+const CLASS_KEY = "classHiding"; // storage.local, read by content.js and popup.js
+const CLASS_PARTS_MAX = 40;
+// One stylesheet has to do it on every page of the site. These also need work
+// content.js only does for the user's own settings, or hide nothing.
+const NOT_FOR_CLASSES = [
+  "xForYou", "xReplies", "instagramSuggestedPosts", "redditPopular", "redditChat",
+  "linkedinNotifications", "googleBackground",
+];
+let classPort = null;
+let classBackoffMs = 5_000;
+let classTriedAt = 0;
+
+function canHideItem(site, item) {
+  if (!elementsThatCanBeHidden.includes(item) || NOT_FOR_CLASSES.includes(item)) return false;
+  return Object.keys(platformHostnames).some(platform => item.startsWith(platform)
+    && platformHostnames[platform].some(host => host.replace(/^(www|m)\./, "") === site));
+}
+
+// The parts we can hide, copied field by field. A selector comes from a room,
+// so it must stay a selector: no braces or comments that would end our rule.
+function classPartsIn(parts) {
+  if (!Array.isArray(parts)) return [];
+  return parts.slice(0, CLASS_PARTS_MAX).flatMap(part => {
+    const { site, item, selector } = part || {};
+    const name = String((part && part.name) || "").slice(0, 60);
+    if (typeof site !== "string" || !/^[a-z0-9.-]{1,253}$/.test(site)) return [];
+    if (typeof item === "string") return canHideItem(site, item) ? [{ site, item, name }] : [];
+    const usable = typeof selector === "string" && selector.trim() && selector.length <= 1000 && !/[{}]|\/\*/.test(selector);
+    return usable ? [{ site, selector, name }] : [];
+  });
+}
+
+function classHidingFrom(msg) {
+  const parts = classPartsIn(msg && msg.parts);
+  if (!parts.length || !Number.isFinite(msg.endsAt) || msg.endsAt <= Date.now()) return null;
+  return { parts, name: String(msg.name || "").slice(0, 60), endsAt: msg.endsAt };
+}
+
+let classParts = []; // what we hide for the class right now
+
+async function applyClassMessage(msg) {
+  const hiding = classHidingFrom(msg);
+  try {
+    if (hiding) await chrome.storage.local.set({ [CLASS_KEY]: hiding });
+    else await chrome.storage.local.remove(CLASS_KEY);
+  } catch (e) {
+    // Not saved, so not hidden: say nothing and Classroom keeps the site closed.
+    console.info("[classroom] could not apply:", e && e.message);
+    return false;
+  }
+  classParts = hiding ? hiding.parts : [];
+  await answerClassroom();
+  return true;
+}
+
+// Safari, Firefox and Chrome all let a person switch us on without letting us
+// into a website. We hide nothing there, so we must not say that we do.
+function mayUse(site) {
+  if (!chrome.permissions || !chrome.permissions.contains) return Promise.resolve(true);
+  return new Promise(resolve => {
+    chrome.permissions.contains({ origins: [`*://*.${site}/*`] }, allowed => {
+      resolve(!chrome.runtime.lastError && !!allowed);
+    });
+  });
+}
+
+let classAnswer = [];
+async function answerClassroom() {
+  const allowed = await Promise.all(classParts.map(part => mayUse(part.site)));
+  classAnswer = classParts.filter((_, i) => allowed[i]).map(part => `${part.site} ${part.item || part.selector}`);
+  if (classPort) classPort.postMessage({ hiding: classAnswer });
+}
+
+if (chrome.permissions && chrome.permissions.onAdded) {
+  chrome.permissions.onAdded.addListener(answerClassroom);
+  chrome.permissions.onRemoved.addListener(answerClassroom);
+}
+
+function connectClassroom() {
+  // Safari does not let us talk to another app's host.
+  if (IS_SAFARI || IS_IOS || classPort) return;
+  if (!chrome.runtime || typeof chrome.runtime.connectNative !== "function") return;
+  classTriedAt = Date.now();
+  try {
+    const connection = chrome.runtime.connectNative(CLASSROOM_HOST);
+    classPort = connection;
+    connection.onMessage.addListener(msg => {
+      classBackoffMs = 5_000;
+      applyClassMessage(msg);
+    });
+    connection.onDisconnect.addListener(() => {
+      void chrome.runtime.lastError; // Not installed is the common case.
+      classPort = null;
+      // Nobody left to say when the class ends, so stop hiding.
+      chrome.storage.local.remove(CLASS_KEY);
+      setTimeout(connectClassroom, classBackoffMs);
+      classBackoffMs = Math.min(classBackoffMs * 2, BACKOFF_MAX);
+    });
+  } catch (e) {
+    console.info("[classroom] connect failed:", e && e.message);
+  }
+}
+
+// A student looking at Classroom's "Add Focus" page is waiting for us.
+function connectClassroomFrom(url) {
+  if (classPort || Date.now() - classTriedAt < 2_000) return;
+  if (/^file:.*\/classroom-blocked\/blocked\.html/.test(url || "")) connectClassroom();
+}
+
 // Anonymous usage ping, so we know roughly how many people use Focus.
 // At most once per UTC day, when the user is on a site where one of their own
 // Focus rules is on (content.js or the popup tells us), we send
@@ -520,6 +646,7 @@ async function maybeSendUsagePing() {
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   refreshSafariBlocklist();
+  connectClassroomFrom(changeInfo.url || (tab && tab.url));
   // Cheap early-out when standalone (no active website rules).
   if (!webEnforcementActive()) {
     recentRedirects.delete(tabId);
@@ -548,6 +675,7 @@ if (chrome.tabs && chrome.tabs.onRemoved) {
 }
 
 connectNative();
+connectClassroom();
 refreshSafariBlocklist();
 if (IS_SAFARI) syncEulaWithApp().catch(() => {});
 // Safari's native handler is request/response only, so keep polling

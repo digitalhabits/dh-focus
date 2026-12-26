@@ -4485,3 +4485,18 @@ body.manual-css-enabled .custom-section .hide-distractions-title {
         align-items: center;
     }
 }
+
+/* What a class hides on this site (Digital Habits: Classroom) */
+.class-hiding-note {
+    margin: 10px 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--redd-teal-soft);
+    color: #1b3d4a;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.class-hiding-note[hidden] {
+    display: none;
+}

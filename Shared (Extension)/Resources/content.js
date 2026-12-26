@@ -1983,6 +1983,81 @@
         });
     }
 
+    // --- What a class hides (Digital Habits: Classroom, see background.js) ---
+    // Kept apart from the user's own settings: those stay exactly as they were,
+    // and hiding more on top of the class still works.
+    let classHiding = null;
+    // YouTube starts another video by itself when one ends. No class wants that,
+    // whatever else it hides, so the countdown and the autoplay switch go too.
+    const CLASS_BASE_CSS = {
+        youtube: `.ytp-autonav-endscreen-countdown-overlay,
+            .ytp-button[data-tooltip-target-id="ytp-autonav-toggle-button"] { display: none }`,
+    };
+
+    // YouTube also suggests more inside the player. A class that hides related
+    // videos means those too. The user's own switch leaves them alone, so this
+    // is only for classes.
+    const CLASS_EXTRA_CSS = {
+        youtubeRelated: `.html5-endscreen, .ytp-fullscreen-grid,
+            .ytp-ce-element, ytd-watch-flexy:not([playlist]) .ytp-next-button { display: none }`,
+    };
+
+    // Hiding the countdown does not stop it, so press its Cancel. YouTube's
+    // autoplay setting is the user's own and stays as it is.
+    function cancelUpNext() {
+        const countdown = document.querySelector('.ytp-autonav-endscreen-countdown-overlay');
+        if (!countdown || countdown.style.display === 'none') return;
+        const cancel = countdown.querySelector('.ytp-autonav-endscreen-upnext-cancel-button');
+        if (cancel) cancel.click();
+    }
+
+    // A part names its site without "www." or "m.", as Classroom does too.
+    const classSite = currentHostname.replace(/^(www|m)\./, '');
+
+    function classCss({ item, selector }) {
+        if (selector) {
+            // One that does not parse would take the rules after it along.
+            try { document.querySelector(selector); } catch (e) { return ''; }
+            return `${selector} { display: none !important }`;
+        }
+        if (!cssSelectors[item + 'CssOff']) return '';
+        return important(cssSelectors[item + 'CssOff'] + ' ' + (CLASS_EXTRA_CSS[item] || ''));
+    }
+
+    // A cascade layer puts these rules ahead of the user's own "show" rules,
+    // but only when they are !important, so every declaration is made so.
+    function important(css) {
+        return css.replace(/\{([^{}]*)\}/g, (_, body) => '{ ' + body.split(';')
+            .map(line => line.trim()).filter(Boolean)
+            .map(line => /!\s*important$/i.test(line) ? line : line + ' !important').join('; ') + ' }');
+    }
+
+    function applyClassHiding() {
+        const on = classHiding && classHiding.endsAt > Date.now() && Array.isArray(classHiding.parts);
+        const chosen = on ? classHiding.parts : [];
+        const parts = chosen.filter(part => part.site === classSite && (!part.item || currentPlatform));
+        const css = parts.length ? [important(CLASS_BASE_CSS[currentPlatform] || ''), ...parts.map(classCss)].join('\n') : '';
+        const existing = document.getElementById('dhClassHidingStyle');
+        if (!css) {
+            if (existing) existing.remove();
+        } else {
+            createStyleElement('dhClassHidingStyle', `@layer dh-class { ${css} }`);
+        }
+        if (parts.length && currentPlatform === 'youtube') cancelUpNext();
+    }
+
+    chrome.storage.local.get('classHiding', function (result) {
+        classHiding = (result && result.classHiding) || null;
+        applyClassHiding();
+    });
+    chrome.storage.onChanged.addListener(function (changes, namespace) {
+        if (namespace !== 'local' || !changes.classHiding) return;
+        classHiding = changes.classHiding.newValue || null;
+        applyClassHiding();
+    });
+    // The class can end while the page is open, and a page can drop our style.
+    setInterval(applyClassHiding, 1000);
+
     // --- Listen for storage changes to apply settings immediately ---
     let lastAppliedSettings = {};
     let lastAppliedCustomElements = {};

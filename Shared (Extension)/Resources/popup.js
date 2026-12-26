@@ -1398,6 +1398,23 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
+        // What a class hides (see background.js). The switches keep showing the
+        // user's own choices, which apply again when the class ends.
+        function showClassHiding(hiding) {
+            const note = document.getElementById('classHidingNote');
+            const on = hiding && hiding.endsAt > Date.now() && Array.isArray(hiding.parts);
+            const site = (currentPageHostname || '').replace(/^(www|m)\./, '');
+            const names = !on ? [] : hiding.parts.filter(part => part.site === site).map(part => part.name).filter(Boolean);
+            note.hidden = names.length === 0;
+            if (!names.length) return;
+            const until = new Date(hiding.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            note.textContent = `${hiding.name || 'Your class'} hides this until ${until}: ${names.join(', ')}. Your own settings stay as they are.`;
+        }
+
+        chrome.storage.onChanged.addListener(function (changes, namespace) {
+            if (namespace === 'local' && changes.classHiding) showClassHiding(changes.classHiding.newValue);
+        });
+
         function setSwitch() { /* platform-level switch removed */ }
 
         function setupPlatformSwitchListener() { /* removed */ }
@@ -3067,6 +3084,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (currentPlatform) {
                 currentSiteIdentifier = currentPlatform;
             }
+            chrome.storage.local.get('classHiding', result => showClassHiding(result.classHiding));
 
             if (currentPlatform) {
                 document.querySelector('.dropdown.' + currentPlatform).classList.add('shown');
