@@ -5,6 +5,7 @@
  *   CAPTURE=ipad node scripts/focus-store-assets.mjs --capture   # only the pictures whose name has "ipad"
  *   node scripts/focus-store-assets.mjs             # writes store-listing/screenshots/
  *   node scripts/focus-store-assets.mjs 01          # one slide only
+ *   node scripts/focus-store-assets.mjs tile        # only the promo tiles of the Chrome Web Store
  *
  * Each slide is a small HTML page: a heading, some words, and pictures of the
  * extension. The popup is drawn here, from the real popup.html, with a stand-in
@@ -18,6 +19,7 @@
  * Sizes:
  *   chrome  1280 x 800   Chrome Web Store, Edge Add-ons and Firefox Add-ons
  *   mac     2880 x 1800  Mac App Store
+ *   tiles   440 x 280 and 1400 x 560, promo tiles for the Chrome Web Store
  *   ipad    2064 x 2752  App Store, iPad 13" (portrait)
  *   iphone  1320 x 2868  App Store, iPhone 6.9"
  * Chrome and Mac are one 1440 x 900 drawing, scaled. The iPad (portrait) and iPhone have their own.
@@ -25,7 +27,7 @@
  * Playwright and lucide come from DH Planner (../digital-habits-planner), as
  * this repository has no node_modules. Set DH_PLANNER to use another copy.
  *
- * Fonts: Georgia and Futura, which a Mac has. Run this on a Mac.
+ * Fonts: Georgia, which a Mac has, and the extension's own Schibsted Grotesk. Run this on a Mac.
  */
 
 import { execFile } from "node:child_process";
@@ -655,6 +657,31 @@ async function slideResearch(browser, target) {
   });
 }
 
+/** The promo tiles of the Chrome Web Store: the boat, the name, and on the wide one the popup too. */
+async function promoTile(browser, target) {
+  const wide = target.width > 1000;
+  const z = wide ? { boat: 150, name: 116, maker: 24, line: 34, gap: 34 } : { boat: 84, name: 66, maker: 14.5, line: 20, gap: 18 };
+  const popup = wide && (await popupPicture(browser, { url: "https://www.youtube.com/", store: YOUTUBE_HIDDEN, height: 560 }));
+  return page(target, {
+    background: PAPER,
+    colour: INK,
+    stage: { width: target.width, height: target.height },
+    css: `.brand { position: absolute; left: ${wide ? 110 : 0}px; ${wide ? "width: 690px" : "right: 0"}; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .name { display: flex; align-items: center; gap: ${z.gap}px; } .name img { height: ${z.boat}px; }
+      .maker { font-size: ${z.maker}px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: ${MUTED}; margin-left: 0.25em; }
+      h1 { font-size: ${z.name}px; line-height: 1; text-align: left; }
+      p { font-size: ${z.line}px; line-height: 1.4; margin-top: ${z.line * 1.1}px; text-align: center; }`,
+    body: `<div class="brand"><div class="name"><img src="${ICON}"><div><div class="maker">Digital Habits</div><h1>Focus</h1></div></div>
+      <p>Hide distractions on any website</p></div>
+      ${wide ? `<div style="position:absolute; left:900px; top:56px; width:360px; border-radius:14px; overflow:hidden; ${SHADOW}"><img src="${pngUri(popup.picture)}" style="width:100%; display:block"></div>` : ""}`,
+  });
+}
+
+const TILES = [
+  { id: "tile-small-440x280", target: { width: 440, height: 280, scale: 1 } },
+  { id: "tile-marquee-1400x560", target: { width: 1400, height: 560, scale: 1 } },
+];
+
 // The order of the store listing. The first ones show before a person scrolls.
 const SLIDES = [
   { id: "01-hide-distractions", make: slideHide },
@@ -675,11 +702,13 @@ const browser = await chromium.launch({ executablePath: shellPath() });
 const shrink = (...args) => new Promise((ok, fail) => execFile("sips", args, (e) => (e ? fail(e) : ok())));
 await Promise.all(
   stores.map(async (store) => {
-    const target = TARGETS[store];
     const dir = path.join(OUT, store, "en");
     fs.mkdirSync(dir, { recursive: true });
-    for (const slide of SLIDES) {
+    const slides = SLIDES.map((slide) => ({ ...slide, target: TARGETS[store] }));
+    if (store === "chrome") slides.push(...TILES.map((tile) => ({ ...tile, make: promoTile })));
+    for (const slide of slides) {
       if (only && !slide.id.startsWith(only)) continue;
+      const { target } = slide;
       const html = await slide.make(browser, target);
       // Drawn at twice the size, then shrunk: cleaner text than drawing small.
       const context = await browser.newContext({ viewport: { width: target.width, height: target.height }, deviceScaleFactor: target.scale * 2 });
