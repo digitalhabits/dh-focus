@@ -5,7 +5,9 @@ const PAGE = 'home';
 const input = document.getElementById('dhCheck');
 if (input) { sessionStorage.dhCheck = await input.files[0].text(); input.remove(); }
 const spec = JSON.parse(sessionStorage.dhCheck), page = spec.pages[PAGE];
+// Switch off Focus's own styles, and the Calm LinkedIn extension, on this page only.
 document.querySelectorAll('style[id$="Style"]').forEach(s => { s.media = 'not all'; });
+document.documentElement.removeAttribute('data-lt');
 const add = css => { const s = document.createElement('style'); s.textContent = css; document.head.append(s); return s; };
 const base = add(spec.unhide || '');
 const boxed = e => e.getClientRects().length > 0; // in the layout, even inside a folded sidebar group

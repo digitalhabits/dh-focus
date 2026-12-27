@@ -31,6 +31,6 @@ for (const [site, spec] of Object.entries(checks)) {
     }
     const file = path.join(out, `${site}.json`);
     fs.writeFileSync(file, JSON.stringify(spec));
-    const missing = context.all.filter(o => o.startsWith(site) && !covered.has(o));
+    const missing = context.all.filter(o => o.startsWith(spec.site || site) && !covered.has(o));
     console.log(`${file}\n  pages: ${Object.keys(spec.pages).join(', ')}\n  no check for: ${missing.join(', ') || '(none)'}`);
 }

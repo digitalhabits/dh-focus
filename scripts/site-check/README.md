@@ -5,8 +5,9 @@ each option it applies the hide rule from `selectors.js` on its own, then
 confirms that the target went away **and** that things that should stay (such
 as YouTube's Home link) are still there.
 
-Desktop only, on YouTube, Google, Facebook, Instagram and LinkedIn. X, Reddit,
-WhatsApp and the mobile sites are not covered yet.
+Covers YouTube, Google, Facebook, Instagram and LinkedIn on desktop, and YouTube
+at iPad and phone size. X, Reddit, WhatsApp and the other mobile sites are not
+covered yet.
 
 ## Files
 
@@ -38,12 +39,34 @@ don't edit code. Report counts, never names or post text.
    file stays available in that tab.
 7. Close the tabs you opened.
 
+The runner also switches off the Calm LinkedIn extension on the page while it
+measures. That only works if nothing waits between that line and the checks.
+
+## iPad and phone size (Claude's built-in browser)
+
+Don't resize the Chrome window: it is the user's, and YouTube picks its mobile
+site from the browser's identity, not its width. Use the built-in browser, which
+emulates both. It is signed out of YouTube, so the home feed, You, History and
+notifications can't be checked there. Decline optional cookies if asked.
+
+- **iPad**: set the viewport to 820 x 1180 and run the `search`, `watch` and
+  `channel` pages of `youtube`. Safari on iPad gets the desktop site. For the
+  sidebar options on `home`, open the menu (top left) first.
+- **Phone**: use the `mobile` preset and run `youtube-mobile`, which has its own
+  file. Always set the preset before opening the page.
+- Pages load slowly here. Wait for text on the page, such as "views", then scroll
+  down a few screens so that thumbnails load.
+- Reset the viewport to `desktop` when done.
+
+This is Chrome posing as a phone, not Safari. It checks that the rules match the
+pages, not how the extension behaves on iOS.
+
 ## Reading the result
 
 - **works**: the target was there, and the rule hid it and nothing else we check.
 - **BROKEN**: something is still showing, or the rule hid something it shouldn't.
   Look at the page before reporting it, since the check itself can be out of date.
-- **COULDN'T CHECK**: the target wasn't on the page. Often harmless (no
+- **COULDN'T CHECK (not on page)**: the target wasn't on the page. Often harmless (no
   unread badge today), but if an option gets this several runs in a row, the
   site has probably changed.
 - **not found**: something that should always be there wasn't seen before the

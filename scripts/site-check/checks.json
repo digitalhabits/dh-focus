@@ -130,7 +130,6 @@
     }
   },
   "linkedin": {
-    "unhide": "aside:not(#a#b#c):has(a[href*=\"/news/story/\"]) { display: block !important; }",
     "pages": {
       "home": {
         "url": "https://www.linkedin.com/feed/",
@@ -139,6 +138,63 @@
           "linkedinFeed": { "target": "[data-testid=\"mainFeed\"] button[aria-label^=\"Open control menu for post\"]" },
           "linkedinNews": { "target": "a[href*=\"/news/story/\"]" },
           "linkedinNotifications": { "target": "a[href*=\"/notifications\"] span[data-color-scheme], a[href*=\"/messaging\"] span[data-color-scheme], a[href*=\"/mynetwork\"] span[data-color-scheme]" }
+        }
+      }
+    }
+  },
+  "youtube-mobile": {
+    "site": "youtube",
+    "device": "phone",
+    "pages": {
+      "home": {
+        "url": "https://m.youtube.com/",
+        "keep": { "logo": "ytm-home-logo", "Home tab": "ytm-pivot-bar-item-renderer:has(.pivot-w2w)" },
+        "options": {
+          "youtubeSearch": { "target": "[aria-label=\"Search YouTube\"]" },
+          "youtubeRecVids": { "target": "ytm-browse ytm-video-with-context-renderer, ytm-browse ytm-rich-item-renderer" },
+          "youtubeShorts": { "target": "ytm-pivot-bar-item-renderer:has(.pivot-shorts), ytm-browse ytm-shorts-lockup-view-model" },
+          "youtubeSubscriptions": { "target": "ytm-pivot-bar-item-renderer:has(.pivot-subs)" }
+        }
+      },
+      "explore": {
+        "url": "https://m.youtube.com/",
+        "setup": "Click the compass button to the left of the large search box and wait 2 seconds.",
+        "keep": {},
+        "options": {
+          "youtubeExplore": { "target": "navigation-item-view-model a[href^=\"/podcasts\"], navigation-item-view-model a[href^=\"/gaming\"]", "keepAll": { "YouTube Music": "navigation-item-view-model a[href*=\"music.youtube.com\"]" } },
+          "youtubeMore": { "target": "navigation-item-view-model a[href*=\"music.youtube.com\"]", "keepAll": { "Gaming": "navigation-item-view-model a[href^=\"/gaming\"]" } }
+        }
+      },
+      "search": {
+        "url": "https://m.youtube.com/results?search_query=cs50+lecture",
+        "keep": { "video titles": "ytm-video-with-context-renderer h3", "Home tab": "ytm-pivot-bar-item-renderer:has(.pivot-w2w)" },
+        "options": {
+          "youtubeThumbnails": { "target": "ytm-video-with-context-renderer img[src*=\"i.ytimg.com\"]" },
+          "youtubeProfileImg": { "target": "ytm-video-with-context-renderer img[src*=\"yt3.\"]" },
+          "youtubeShorts": { "target": "ytm-search ytm-shorts-lockup-view-model" },
+          "youtubeViews": { "target": "ytm-video-with-context-renderer [aria-label$=\" views\"]", "keepAll": { "video titles": "ytm-video-with-context-renderer h3" } }
+        }
+      },
+      "watch": {
+        "url": "https://m.youtube.com/watch?v=8mAITcNt710",
+        "setup": "Pause the video, then scroll down 500 pixels and wait 3 seconds.",
+        "keep": { "title": "ytm-slim-video-metadata-section-renderer .ytAttributedStringHost", "like button": "ytm-slim-video-metadata-section-renderer like-button-view-model button" },
+        "options": {
+          "youtubeRelated": { "target": "ytm-single-column-watch-next-results-renderer ytm-video-with-context-renderer" },
+          "youtubeComments": { "target": "ytm-watch comments-entry-point-teaser-view-model, ytm-watch yt-comment-teaser-carousel-item-view-model" },
+          "youtubeViews": { "target": "ytm-watch [aria-label$=\" views\"]" },
+          "youtubeLikes": { "target": "ytm-slim-video-metadata-section-renderer [aria-label$=\" likes\"]" },
+          "youtubeProfileImg": { "target": "ytm-watch img[src*=\"yt3.\"]" },
+          "youtubeThumbnails": { "target": "ytm-watch ytm-video-with-context-renderer img[src*=\"i.ytimg.com\"]" }
+        }
+      },
+      "channel": {
+        "url": "https://m.youtube.com/@CS50",
+        "keep": { "channel name": "h1.dynamicTextViewModelH1" },
+        "options": {
+          "youtubeSubscribers": { "target": "ytm-browse [aria-label$=\" subscribers\"]" },
+          "youtubeProfileImg": { "target": "ytm-browse img.ytSpecAvatarShapeImage" },
+          "youtubeViews": { "target": "ytm-browse [aria-label$=\" views\"]" }
         }
       }
     }
