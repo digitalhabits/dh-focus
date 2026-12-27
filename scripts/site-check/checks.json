@@ -1,0 +1,146 @@
+{
+  "youtube": {
+    "unhide": "ytd-browse[page-subtype=\"home\"] { visibility: visible !important; }",
+    "pages": {
+      "home": {
+        "url": "https://www.youtube.com/",
+        "keep": { "Home link": "#sections a[title=\"Home\"]", "logo": "ytd-masthead #logo", "account button": "#avatar-btn" },
+        "options": {
+          "youtubeSearch": { "target": "ytd-masthead input[name=\"search_query\"], #voice-search-button" },
+          "youtubeRecVids": { "target": "ytd-rich-item-renderer" },
+          "youtubePlayables": { "target": "ytd-rich-section-renderer a[href^=\"/playables/\"]" },
+          "youtubeExploreTopics": { "target": "ytd-rich-section-renderer ytd-chips-shelf-with-video-shelf-renderer" },
+          "youtubeThumbnails": { "target": "ytd-rich-item-renderer img[src*=\"i.ytimg.com/vi/\"]", "keepAll": { "video titles": "ytd-rich-item-renderer h3" } },
+          "youtubeNotifications": { "target": "ytd-masthead [aria-label*=\"otifications\"]" },
+          "youtubeProfileImg": { "target": "ytd-rich-item-renderer yt-lockup-view-model img[src*=\"yt3.\"], #sections a[href^=\"/@\"] img[src*=\"yt3.\"]", "keepAll": { "video titles": "ytd-rich-item-renderer h3" } },
+          "youtubeShorts": { "target": "#sections a[title=\"Shorts\"], ytd-rich-section-renderer a[href^=\"/shorts/\"]" },
+          "youtubeSubscriptions": { "target": "#sections a[title=\"Subscriptions\"], #sections a[href^=\"/@\"]", "keepAll": { "You": "#sections a[title=\"You\"]" } },
+          "youtubeYou": { "target": "#sections a[title=\"You\"], #sections a[href=\"/feed/playlists\"]", "keepAll": { "Subscriptions": "#sections a[title=\"Subscriptions\"]" } },
+          "youtubeHistory": { "target": "#sections a[href=\"/feed/history\"]", "keepAll": { "Subscriptions": "#sections a[title=\"Subscriptions\"]" } },
+          "youtubeExplore": { "collapsed": true, "target": "#sections a[href^=\"/feed/storefront\"], #sections a[href^=\"/gaming\"], #sections a[href^=\"/podcasts\"]", "keepAll": { "Subscriptions": "#sections a[title=\"Subscriptions\"]", "More": "#sections a[title=\"More\"]" } },
+          "youtubeMore": { "collapsed": true, "target": "#sections a[href^=\"https://music.youtube.com\"], #sections a[href^=\"https://www.youtubekids.com\"]", "keepAll": { "Subscriptions": "#sections a[title=\"Subscriptions\"]" } },
+          "youtubeViews": { "target": "ytd-rich-item-renderer .ytContentMetadataViewModelLeadingIcon", "keepAll": { "channel links": "ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow a[href^=\"/@\"]" } }
+        }
+      },
+      "suggest": {
+        "url": "https://www.youtube.com/",
+        "setup": "Click the search box and type: guitar (do not press Return). Wait 2 seconds.",
+        "keep": { "search box": "ytd-masthead input[name=\"search_query\"]" },
+        "options": { "youtubeSearchPredict": { "target": "ytd-masthead [role=\"listbox\"] [role=\"option\"], .ytSearchboxComponentSuggestionsContainer [role=\"option\"]" } }
+      },
+      "search": {
+        "url": "https://www.youtube.com/results?search_query=cs50+lecture",
+        "keep": { "video titles": "ytd-video-renderer #video-title", "logo": "ytd-masthead #logo" },
+        "options": {
+          "youtubeThumbnails": { "target": "ytd-video-renderer img[src*=\"i.ytimg.com/vi/\"]" },
+          "youtubeProfileImg": { "target": "ytd-video-renderer img[src*=\"yt3.\"]" },
+          "youtubeShorts": { "target": "ytd-search a[href^=\"/shorts/\"]" },
+          "youtubeViews": { "target": "ytd-video-renderer #metadata-line > span", "text": "^[\\d.,]+\\s?\\w*( views)?$" }
+        }
+      },
+      "watch": {
+        "url": "https://www.youtube.com/watch?v=8mAITcNt710",
+        "setup": "Pause the video, then scroll down 600 pixels and wait 4 seconds for the comments.",
+        "keep": { "player": "#movie_player", "title": "ytd-watch-metadata h1", "like button": "ytd-watch-metadata like-button-view-model button" },
+        "options": {
+          "youtubeRelated": { "target": "#related a[href^=\"/watch\"]" },
+          "youtubeComments": { "target": "ytd-comment-thread-renderer" },
+          "youtubeViews": { "target": "ytd-watch-info-text span", "text": "views" },
+          "youtubeViews:related": { "target": "#related .ytContentMetadataViewModelLeadingIcon" },
+          "youtubeLikes": { "target": "ytd-watch-metadata like-button-view-model button *", "text": "^[\\d.,]+\\s?\\w*$" },
+          "youtubeSubscribers": { "target": "ytd-watch-metadata #owner *", "text": "^[\\d.,]+\\s?\\w* subscribers?$" },
+          "youtubeThumbnails": { "target": "#related img[src*=\"i.ytimg.com/vi/\"]" },
+          "youtubeProfileImg": { "target": "ytd-watch-metadata #owner img[src*=\"yt3.\"], ytd-comment-thread-renderer #author-thumbnail img" }
+        }
+      },
+      "channel": {
+        "url": "https://www.youtube.com/@CS50",
+        "keep": { "channel name": "yt-page-header-view-model h1", "@handle": "yt-page-header-view-model .ytContentMetadataViewModelMetadataText" },
+        "options": {
+          "youtubeSubscribers": { "target": "yt-page-header-view-model [aria-label*=\"subscriber\"]" },
+          "youtubeViews": { "target": "ytd-browse[page-subtype=\"channels\"] yt-lockup-view-model .ytContentMetadataViewModelLeadingIcon", "keepAll": { "header details": "yt-page-header-view-model .ytContentMetadataViewModelMetadataText" } },
+          "youtubeProfileImg": { "target": "yt-page-header-view-model .ytPageHeaderViewModelHeadline img[src*=\"yt3.\"]" }
+        }
+      }
+    }
+  },
+  "google": {
+    "pages": {
+      "ads": {
+        "url": "https://www.google.com/search?q=buy+running+shoes+online",
+        "keep": { "results": "#search h3" },
+        "options": { "googleBackground": { "mode": "background", "target": "#rso [data-text-ad], [data-st-tgt=\"atvcap\"] > div" } }
+      },
+      "overview": {
+        "url": "https://www.google.com/search?q=why+is+the+sky+blue",
+        "keep": { "results": "#search h3" },
+        "options": { "googleAIOverview": { "target": "h1, h2, strong, div[role=\"heading\"]", "text": "^AI Overview$" } }
+      }
+    }
+  },
+  "facebook": {
+    "unhide": "#ssrb_feed_start + div, div.x1hc1fzr.x1unhpq9.x6o7n8i { visibility: visible !important; }",
+    "pages": {
+      "home": {
+        "url": "https://www.facebook.com/",
+        "keep": { "top bar": "[role=\"banner\"] a[href=\"/\"], a[aria-label=\"Facebook\"]", "search": "input[type=\"search\"]" },
+        "options": {
+          "facebookStories": { "target": "[role=\"main\"] div[role=\"region\"] a[href^=\"/stories/\"]" },
+          "facebookReels": { "target": "[role=\"main\"] a[href^=\"/reel/\"]" },
+          "facebookSuggestedFollows": { "target": "[role=\"main\"] a[href^=\"/friends/suggestions/\"]" },
+          "facebookSuggestedGroups": { "target": "[role=\"main\"] a[href=\"/groups/discover/\"]" },
+          "facebookFeed": { "target": "[role=\"main\"] [aria-label^=\"Actions for this post\"]" },
+          "facebookContacts": { "target": "[role=\"complementary\"] h3, [role=\"complementary\"] span", "text": "^Contacts$" },
+          "facebookGroupChats": { "target": "[role=\"complementary\"] h3, [role=\"complementary\"] span", "text": "^Group chats$" },
+          "facebookNotifications": { "target": "[aria-label^=\"Notifications\"]" },
+          "facebookNotificationBadges": { "target": "[aria-label^=\"Messenger,\"] span, [aria-label^=\"Notifications,\"] span", "text": "^\\d+\\+?$" }
+        }
+      }
+    }
+  },
+  "instagram": {
+    "pages": {
+      "home": {
+        "url": "https://www.instagram.com/",
+        "keep": { "Home link": "a[href=\"/\"]" },
+        "options": {
+          "instagramFeed": { "target": "main article" },
+          "instagramStories": { "target": "[data-pagelet=\"story_tray\"] [role=\"button\"], main [aria-label^=\"Story by\"]" },
+          "instagramExplore": { "target": "a[href=\"/explore/\"]" },
+          "instagramReels": { "target": "a[href=\"/reels/\"]" },
+          "instagramSuggestedFollows": { "target": "a[href=\"/explore/people/\"]" },
+          "instagramSuggestedPosts": { "target": "main article span", "text": "^Suggested for you$" },
+          "instagramComments": { "target": "main article svg[aria-label=\"Comment\"]" },
+          "instagramNotificationBadges": { "target": "a:has(svg[aria-label=\"Notifications\"]) div", "background": "rgb(255, 48, 64)" }
+        }
+      },
+      "explore": {
+        "url": "https://www.instagram.com/explore/",
+        "keep": { "Home link": "a[href=\"/\"]" },
+        "options": { "instagramSearchFeed": { "target": "main a[href*=\"/p/\"], main a[href*=\"/reel/\"]" } }
+      },
+      "profile": {
+        "url": "https://www.instagram.com/natgeo/",
+        "keep": { "profile header": "main header", "posts": "main a[href*=\"/p/\"]" },
+        "options": {
+          "instagramReels": { "target": "main a[href$=\"/reels/\"], main a[href*=\"/reel/\"]" },
+          "instagramReposts": { "target": "main a[href$=\"/reposts/\"]" }
+        }
+      }
+    }
+  },
+  "linkedin": {
+    "unhide": "aside:not(#a#b#c):has(a[href*=\"/news/story/\"]) { display: block !important; }",
+    "pages": {
+      "home": {
+        "url": "https://www.linkedin.com/feed/",
+        "keep": { "notifications link": "a[href*=\"/notifications\"]", "post box": "[aria-label=\"Start a post\"]" },
+        "options": {
+          "linkedinFeed": { "target": "[data-testid=\"mainFeed\"] button[aria-label^=\"Open control menu for post\"]" },
+          "linkedinNews": { "target": "a[href*=\"/news/story/\"]" },
+          "linkedinNotifications": { "target": "a[href*=\"/notifications\"] span[data-color-scheme], a[href*=\"/messaging\"] span[data-color-scheme], a[href*=\"/mynetwork\"] span[data-color-scheme]" }
+        }
+      }
+    }
+  }
+}
