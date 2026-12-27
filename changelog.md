@@ -8,6 +8,42 @@ platform tags, and Internal). Store “What’s New” / AMO notes are generated
 `scripts/changelog-to-store-whats-new.js` (excludes Internal; keeps untagged
 plus platform-relevant tags; strips markdown).
 
+## v6.13.1
+
+This update comes with fixes for hiding things on YouTube, which has a new menu
+and design.
+
+### Branding
+
+- [macos] Digital Habits: Focus has a new, calmer icon. It is still a boat.
+- [ios] Digital Habits: Focus has a new, calmer icon. It is still a boat.
+
+### Hide Distracting Elements
+
+- Hiding You, Subscriptions, Explore or More on YouTube works with its new menu,
+  and no longer hides the rest of the menu.
+- [ios] Hiding Explore on YouTube on iPhone no longer hides YouTube Music, Kids
+  and Labs.
+- Hiding view counts and profile pictures on YouTube works with its latest
+  design.
+
+### Fixes & Polish
+
+- [macos] The welcome screen has been restyled for clarity.
+- [ios] The welcome screen has been restyled for clarity.
+- [macos] You now agree to the End User License Agreement once, in the app or
+  in Safari, instead of in both.
+- [ios] You now agree to the End User License Agreement once, in the app or in
+  Safari, instead of in both.
+
+### Internal
+
+- 6.13.0 was replaced by this version before it reached the App Store, so its
+  Mac and iOS changes are listed here again.
+- A new check, `scripts/site-check`, tests whether hide options still work on
+  the live sites.
+- Release builds no longer create Apple Development certificates.
+
 ## v6.13.0
 
 This update comes with some design improvements and under-the-hood improvements.
