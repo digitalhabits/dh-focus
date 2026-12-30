@@ -685,6 +685,55 @@
                                             placeholder="What's your intention?"></textarea>
                                     </div>
                                     <div class="settings-row">
+                                        <label for="messageSize" class="settings-row-label">Message size</label>
+                                        <div class="settings-row-control">
+                                            <select id="messageSize" name="messageSize" class="settings-select-trigger">
+                                                <option value="small">Small</option>
+                                                <option value="medium">Medium</option>
+                                                <option value="large">Large</option>
+                                                <option value="xlarge">Extra large</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="settings-row">
+                                        <label for="messageFont" class="settings-row-label">Message font</label>
+                                        <div class="settings-row-control">
+                                            <select id="messageFont" name="messageFont" class="settings-select-trigger">
+                                                <option value="standard">Standard</option>
+                                                <option value="serif">Serif</option>
+                                                <option value="typewriter">Typewriter</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="settings-row">
+                                        <div class="settings-row-copy">
+                                            <span class="settings-row-label" id="messageItalicToggleLabel">Message in italics</span>
+                                        </div>
+                                        <div class="settings-row-control">
+                                            <label class="enforcement-switch" for="messageItalicToggle">
+                                                <input type="checkbox" id="messageItalicToggle" name="messageItalicToggle" aria-labelledby="messageItalicToggleLabel" checked>
+                                                <span class="enforcement-slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="settings-row">
+                                        <div class="settings-row-copy">
+                                            <span class="settings-row-label" id="messageBoldToggleLabel">Message in bold</span>
+                                        </div>
+                                        <div class="settings-row-control">
+                                            <label class="enforcement-switch" for="messageBoldToggle">
+                                                <input type="checkbox" id="messageBoldToggle" name="messageBoldToggle" aria-labelledby="messageBoldToggleLabel">
+                                                <span class="enforcement-slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="settings-row">
+                                        <span class="settings-row-label">Delay screen</span>
+                                        <div class="settings-row-control">
+                                            <button type="button" id="previewDelayButton" class="settings-action-btn">Preview</button>
+                                        </div>
+                                    </div>
+                                    <div class="settings-row">
                                         <div class="settings-row-copy">
                                             <span class="settings-row-label" id="defaultsEverywhereToggleLabel">Use on every site</span>
                                             <span class="settings-row-hint">Off: only where you switch on "Use my defaults here"</span>
@@ -718,7 +767,7 @@
                                         </div>
                                         <textarea id="exceptionSites" name="exceptionSites" rows="3" spellcheck="false" autocapitalize="off"
                                             class="settings-text-input settings-textarea" placeholder="example.com"></textarea>
-                                        <button type="button" id="addExceptionButton" class="add-exception-btn">Add this site</button>
+                                        <button type="button" id="addExceptionButton" class="settings-action-btn">Add this site</button>
                                     </div>
                                 </div>
                             </div>

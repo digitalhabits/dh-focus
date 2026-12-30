@@ -17,6 +17,9 @@ plus platform-relevant tags; strips markdown).
 - Videos stop and typing is held while the delay shows, and the countdown waits
   while you are in another tab.
 - The delay screen has a dark grey version that follows the theme in Settings.
+- You can choose the size and font of the message on the delay and unlock
+  screens in Settings, turn italics and bold on or off, and preview the delay
+  screen there.
 - Settings has defaults for the delay, its length, its message and greyscale.
   Switch them on per site with "Use my defaults here", or for every site.
 
