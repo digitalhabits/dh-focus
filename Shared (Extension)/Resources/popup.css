@@ -2573,6 +2573,11 @@ footer .friction-customisation {
     grid-template-columns: minmax(0, 1fr) var(--settings-control-width);
 }
 
+/* Rows with a list or a button need more room than those with a switch. */
+#faq-dropdown .settings-row:has(select, .settings-action-btn) {
+    --settings-control-width: 124px;
+}
+
 .settings-row-copy {
     display: flex;
     flex-direction: column;
