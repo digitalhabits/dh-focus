@@ -558,7 +558,45 @@ if (IS_SAFARI && USE_REDD_BLOCK_NATIVE) {
   setInterval(refreshSafariBlocklist, 15 * 1000);
 }
 
+// When the last pause ended, per tab and site, so the pause shows once when a
+// site is opened in a tab and then again after the free time (content.js).
+// Kept for the browser session only, and forgotten when the tab closes.
+const pauseStore = chrome.storage.session || chrome.storage.local;
+const pauseKey = tabId => `pausePasses:${tabId}`;
+
+async function getPausePass(tabId, site) {
+  const key = pauseKey(tabId);
+  const passes = (await pauseStore.get(key))[key] || {};
+  return passes[site] || 0;
+}
+
+async function setPausePass(tabId, site, since) {
+  const key = pauseKey(tabId);
+  const passes = (await pauseStore.get(key))[key] || {};
+  passes[site] = since;
+  await pauseStore.set({ [key]: passes });
+}
+
+if (chrome.tabs && chrome.tabs.onRemoved) {
+  chrome.tabs.onRemoved.addListener(tabId => { pauseStore.remove(pauseKey(tabId)); });
+}
+// Browsers without session storage: tab ids start over with the browser.
+if (!chrome.storage.session && chrome.runtime.onStartup) {
+  chrome.runtime.onStartup.addListener(async () => {
+    const all = await pauseStore.get(null);
+    await pauseStore.remove(Object.keys(all).filter(key => key.startsWith("pausePasses:")));
+  });
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message && message.type === "getPausePass" && sender.tab) {
+    getPausePass(sender.tab.id, message.site).then(since => sendResponse({ since }), () => sendResponse({ since: 0 }));
+    return true;
+  }
+  if (message && message.type === "setPausePass" && sender.tab) {
+    setPausePass(sender.tab.id, message.site, message.since).then(() => sendResponse(true), () => sendResponse(false));
+    return true;
+  }
   if (message && message.type === "getBlocklist") {
     sendResponse({ blocklist, blocks: activeBlocks });
     return true;

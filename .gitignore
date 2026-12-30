@@ -18,3 +18,4 @@ store-packages-*/
 
 # Store slides: made by scripts/focus-store-assets.mjs, kept in the shared Drive
 store-listing/screenshots/
+tests/node_modules/

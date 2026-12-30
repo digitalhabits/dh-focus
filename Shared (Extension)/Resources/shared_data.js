@@ -46,3 +46,93 @@ const elementsThatCanBeHidden = [
     // Reddit
     "redditFeed", "redditLeftSidebar", "redditPopular", "redditRecent", "redditCommunities", "redditNotification", "redditChat", "redditRelated", "redditBestOf", "redditRightSidebar"
 ];
+
+// --- Defaults, exceptions and the lock, shared by the popup and the pages ---
+//
+// Central settings (one value for every site):
+//   defaultDelayOn, defaultGreyscaleOn  whether the defaults turn these on
+//   defaultDelaySeconds                 how long the pause lasts
+//   defaultRepeatSeconds                free time before the pause returns
+//   waitText                            message on the pause and unlock screens
+//   defaultsEverywhere                  true: every site uses the defaults
+//                                       otherwise: only sites switched on in the popup
+//   exceptionSites                      sites with no defaults and no lock
+//   allSettingsLocked, waitTime         the lock, and how long unlocking takes
+// A site's own value, saved under its name (e.g. youtubeAccessDelaySeconds),
+// always wins over the central one.
+
+const FALLBACK_DELAY_SECONDS = 10;
+const FALLBACK_REPEAT_SECONDS = 120;
+const FALLBACK_UNLOCK_SECONDS = 10;
+const REPEAT_SECONDS_MIN = 10;
+const REPEAT_SECONDS_MAX = 86400;
+
+const CENTRAL_SETTING_KEYS = [
+    "defaultDelayOn", "defaultGreyscaleOn", "defaultDelaySeconds", "defaultRepeatSeconds",
+    "defaultsEverywhere", "exceptionSites", "allSettingsLocked", "waitText", "waitTime"
+];
+const SITE_SETTING_SUFFIXES = [
+    "UseDefaults", "AccessDelayStatus", "AccessDelaySeconds", "AccessDelayRepeatSeconds",
+    "GrayscaleStatus", "WaitText", "WaitTime", "SettingsLocked"
+];
+
+function siteSettingKeys(siteId) {
+    return CENTRAL_SETTING_KEYS.concat(SITE_SETTING_SUFFIXES.map(suffix => siteId + suffix));
+}
+
+/** "https://www.Example.com/page" becomes "example.com"; anything that isn't a site becomes "". */
+function tidySiteName(text) {
+    const raw = String(text || "").trim().toLowerCase();
+    if (!raw) return "";
+    try {
+        const host = new URL(/^[a-z][a-z0-9+.-]*:\/\//.test(raw) ? raw : "https://" + raw).hostname
+            .replace(/\.$/, "").replace(/^(www|m)\./, "");
+        return host.includes(".") || host === "localhost" ? host : "";
+    } catch (e) {
+        return "";
+    }
+}
+
+/** An exception covers the site, its subdomains, and every address of a built-in site (x.com and twitter.com). */
+function isExceptionSite(exceptions, siteId, hostname) {
+    if (!Array.isArray(exceptions)) return false;
+    const host = String(hostname || "").toLowerCase().replace(/\.$/, "");
+    const siblings = (platformHostnames[siteId] || []).map(tidySiteName);
+    return exceptions.map(tidySiteName).some(site =>
+        site && (host === site || host.endsWith("." + site) || siblings.includes(site)));
+}
+
+/** What applies on one site, from stored values: its own settings first, then the defaults. */
+function resolveSiteSettings(stored, siteId, hostname) {
+    const own = suffix => stored[siteId + suffix];
+    const seconds = (values, fallback) => {
+        const found = values.map(v => parseInt(v, 10)).find(v => v > 0);
+        return found === undefined ? fallback : found;
+    };
+    const text = values => values.find(v => typeof v === "string" && v.trim()) || "";
+
+    const isException = isExceptionSite(stored.exceptionSites, siteId, hostname);
+    const usesDefaults = !isException &&
+        (typeof own("UseDefaults") === "boolean" ? own("UseDefaults") : stored.defaultsEverywhere === true);
+    const inheritedDelayOn = usesDefaults && stored.defaultDelayOn === true;
+    const inheritedGreyscaleOn = usesDefaults && stored.defaultGreyscaleOn === true;
+    // Before the lock covered every site, each site had its own; that counts until the lock is next used.
+    const lockOn = typeof stored.allSettingsLocked === "boolean" ? stored.allSettingsLocked : own("SettingsLocked") === true;
+
+    return {
+        isException,
+        usesDefaults,
+        inheritedDelayOn,
+        inheritedGreyscaleOn,
+        delayOn: own("AccessDelayStatus") === undefined ? inheritedDelayOn : own("AccessDelayStatus") === true,
+        greyscaleOn: own("GrayscaleStatus") === undefined ? inheritedGreyscaleOn : own("GrayscaleStatus") === true,
+        delaySeconds: seconds([own("AccessDelaySeconds"), stored.defaultDelaySeconds], FALLBACK_DELAY_SECONDS),
+        repeatSeconds: seconds([own("AccessDelayRepeatSeconds"), stored.defaultRepeatSeconds], FALLBACK_REPEAT_SECONDS),
+        defaultDelaySeconds: seconds([stored.defaultDelaySeconds], FALLBACK_DELAY_SECONDS),
+        defaultRepeatSeconds: seconds([stored.defaultRepeatSeconds], FALLBACK_REPEAT_SECONDS),
+        message: text([own("WaitText"), stored.waitText]),
+        unlockSeconds: seconds([stored.waitTime, own("WaitTime")], FALLBACK_UNLOCK_SECONDS),
+        lockOn,                         // the lock itself (defaults and exceptions can't change)
+        locked: lockOn && !isException  // the lock on this site
+    };
+}

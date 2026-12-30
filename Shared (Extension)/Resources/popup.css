@@ -4485,3 +4485,72 @@ body.manual-css-enabled .custom-section .hide-distractions-title {
         align-items: center;
     }
 }
+
+/* Defaults, exceptions and the returning delay */
+.use-defaults-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 10px;
+    text-align: left;
+}
+
+.use-defaults-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.use-defaults-note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--text-muted);
+}
+
+.use-defaults-note[hidden] {
+    display: none;
+}
+
+.feature-panel-line + .feature-panel-line {
+    margin-top: 8px;
+}
+
+/* Room for five digits (up to a day in seconds). */
+.compact-seconds-input.access-delay-repeat-input,
+#faq-dropdown .compact-seconds-input.repeat-seconds-input {
+    width: 64px;
+    min-width: 64px;
+    max-width: 64px;
+}
+
+.add-exception-btn {
+    justify-self: start;
+    max-width: 100%;
+    padding: 6px 14px;
+    border: 1px solid var(--border-color-medium);
+    border-radius: 8px;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.add-exception-btn:hover:not(:disabled) {
+    border-color: var(--border-hover);
+}
+
+.add-exception-btn:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+.add-exception-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
