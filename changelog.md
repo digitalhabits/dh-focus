@@ -30,6 +30,11 @@ plus platform-relevant tags; strips markdown).
 - A site you lock on its own keeps what it has when your defaults or exceptions
   change. Sites that were already locked stay locked.
 
+### Fixes & Polish
+
+- The number boxes in the popup now share one size, and so do the menus in
+  Settings. Their text is centred.
+
 ### Internal
 
 - Added tests that run the popup and page scripts in a simulated browser: run
