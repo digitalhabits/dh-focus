@@ -1101,6 +1101,11 @@ select.shadcn-input {
     margin: 60px 40px;
 }
 
+/* The picture is drawn in black. */
+.dark-mode #delay-content img {
+    filter: invert(0.92);
+}
+
 #delay-content {
     opacity: 0;
     transition: opacity 1s ease-in-out;

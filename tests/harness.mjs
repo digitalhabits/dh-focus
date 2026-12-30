@@ -46,6 +46,7 @@ export class Browser {
         this.clock = new Clock();
         this.data = { sync: clone(sync), local: { reddfocus_eula: { acceptedRevision: 1 } }, session: {} }; // test profile only
         this.changed = new Set(); this.background = new Set(); this.tabs = new Map(); this.nextTab = 1; this.active = null; this.errors = [];
+        this.systemDark = false; this.themeListeners = new Set();
         this.startBackground();
     }
     area(name) {
@@ -104,7 +105,14 @@ export class Browser {
             beforeParse: w => {
                 cleanup.push(this.clock.install(w));
                 w.chrome = this.chrome(cleanup, sender);
-                w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
+                w.matchMedia = query => {
+                    const dark = /prefers-color-scheme: dark/.test(query), browser = this;
+                    return {
+                        get matches() { return dark && browser.systemDark; },
+                        addEventListener(type, l) { if (dark) { browser.themeListeners.add(l); cleanup.push(() => browser.themeListeners.delete(l)); } },
+                        addListener() {},
+                    };
+                };
                 w.CSS = { escape: s => s };
                 w.scrollTo = () => {};
             },
@@ -130,6 +138,7 @@ export class Browser {
     }
     async show(tab, hidden) { tab.hidden = hidden; if (!hidden) this.active = tab; tab.window.document.dispatchEvent(new tab.window.Event('visibilitychange')); await this.clock.advance(10); }
     closeTab(tab) { tab.page.close(); this.tabs.delete(tab.id); this.removed.forEach(l => l(tab.id)); }
+    async setSystemDark(dark) { this.systemDark = dark; this.themeListeners.forEach(l => l({ matches: dark })); await this.clock.advance(10); }
     paused(tab) { return !!tab.window.document.getElementById('redd-focus-access-delay'); }
     grey(tab) { return tab.window.document.documentElement.classList.contains('redd-focus-grayscale'); }
     /** Open the toolbar popup on the active tab. */

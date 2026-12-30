@@ -284,3 +284,36 @@ test('redirects and hidden picks are unchanged', async () => {
     assert.equal(b.data.sync['a.testRedirectUrl'], 'wikipedia.org');
     clean(b);
 });
+
+test('delay screen: light or dark grey, by the theme in Settings', async () => {
+    const LIGHT = 'rgb(245, 241, 234)', DARK = 'rgb(58, 61, 65)';
+    const look = t => {
+        const css = el => t.window.getComputedStyle(el);
+        const screen = t.window.document.getElementById('redd-focus-access-delay');
+        return { background: css(screen).backgroundColor, text: css(screen.querySelector('p')).color, picture: css(screen.querySelector('img')).filter };
+    };
+    for (const [theme, systemDark, background] of [['dark', false, DARK], ['light', true, LIGHT], ['system', true, DARK], ['system', false, LIGHT], [undefined, true, DARK], [undefined, false, LIGHT]]) {
+        const b = new Browser({ redditAccessDelayStatus: true, ...(theme && { themePreference: theme }) });
+        b.systemDark = systemDark;
+        const seen = look(await b.open('https://www.reddit.com/'));
+        assert.equal(seen.background, background, `${theme}, system ${systemDark ? 'dark' : 'light'}`);
+        assert.equal(seen.text, background === DARK ? 'rgb(241, 240, 236)' : 'rgb(27, 61, 74)');
+        assert.equal(/invert/.test(seen.picture), background === DARK);
+        clean(b);
+    }
+
+    // It changes while showing, from the popup's theme menu and with the system.
+    const b = new Browser({ redditAccessDelayStatus: true });
+    const t = await b.open('https://www.reddit.com/');
+    const p = await b.popup();
+    await p.click(p.window.document.querySelector('.theme-select-option[data-value="dark"]'));
+    assert.equal(look(t).background, DARK);
+    await p.click(p.window.document.querySelector('.theme-select-option[data-value="system"]'));
+    assert.equal(look(t).background, LIGHT);
+    await b.setSystemDark(true);
+    assert.equal(look(t).background, DARK);
+    await wait(b, 11);
+    await wait(b, 121);
+    assert.equal(look(t).background, DARK, 'and when the delay comes back');
+    clean(b);
+});
