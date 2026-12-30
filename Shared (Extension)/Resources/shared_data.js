@@ -58,10 +58,15 @@ const elementsThatCanBeHidden = [
 //   messageItalic, messageBold          italic unless it is false, bold only if it is true
 //   defaultsEverywhere                  true: every site uses the defaults
 //                                       otherwise: only sites switched on in the popup
-//   exceptionSites                      sites with no defaults and no lock
-//   allSettingsLocked, waitTime         the lock, and how long unlocking takes
+//   exceptionSites                      sites with no defaults, left out of the lock on every site
+//   allSettingsLocked                   the lock on every site
+//   waitTime                            how long unlocking takes
 // A site's own value, saved under its name (e.g. youtubeAccessDelaySeconds),
 // always wins over the central one.
+//
+// A site can also be locked on its own (e.g. youtubeSettingsLocked). The central
+// settings can still change then, so youtubeLockedValues holds what applied when
+// it was locked, and until it is unlocked nothing gets looser than that.
 
 const FALLBACK_DELAY_SECONDS = 10;
 const FALLBACK_REPEAT_SECONDS = 120;
@@ -84,7 +89,7 @@ const CENTRAL_SETTING_KEYS = [
 ];
 const SITE_SETTING_SUFFIXES = [
     "UseDefaults", "AccessDelayStatus", "AccessDelaySeconds", "AccessDelayRepeatSeconds",
-    "GrayscaleStatus", "WaitText", "WaitTime", "SettingsLocked"
+    "GrayscaleStatus", "WaitText", "WaitTime", "SettingsLocked", "LockedValues"
 ];
 
 function siteSettingKeys(siteId) {
@@ -136,27 +141,64 @@ function resolveSiteSettings(stored, siteId, hostname) {
         (typeof own("UseDefaults") === "boolean" ? own("UseDefaults") : stored.defaultsEverywhere === true);
     const inheritedDelayOn = usesDefaults && stored.defaultDelayOn === true;
     const inheritedGreyscaleOn = usesDefaults && stored.defaultGreyscaleOn === true;
-    // Before the lock covered every site, each site had its own; that counts until the lock is next used.
-    const lockOn = typeof stored.allSettingsLocked === "boolean" ? stored.allSettingsLocked : own("SettingsLocked") === true;
+    const everySiteLocked = stored.allSettingsLocked === true;
+    const siteLocked = own("SettingsLocked") === true;
+    const kept = (siteLocked && own("LockedValues")) || {};
+
+    const delayOn = own("AccessDelayStatus") === undefined ? inheritedDelayOn : own("AccessDelayStatus") === true;
+    const greyscaleOn = own("GrayscaleStatus") === undefined ? inheritedGreyscaleOn : own("GrayscaleStatus") === true;
+    const delaySeconds = seconds([own("AccessDelaySeconds"), stored.defaultDelaySeconds], FALLBACK_DELAY_SECONDS);
+    const repeatSeconds = seconds([own("AccessDelayRepeatSeconds"), stored.defaultRepeatSeconds], FALLBACK_REPEAT_SECONDS);
+    const unlockSeconds = seconds([stored.waitTime, own("WaitTime")], FALLBACK_UNLOCK_SECONDS);
 
     return {
         isException,
         usesDefaults,
         inheritedDelayOn,
         inheritedGreyscaleOn,
-        delayOn: own("AccessDelayStatus") === undefined ? inheritedDelayOn : own("AccessDelayStatus") === true,
-        greyscaleOn: own("GrayscaleStatus") === undefined ? inheritedGreyscaleOn : own("GrayscaleStatus") === true,
-        delaySeconds: seconds([own("AccessDelaySeconds"), stored.defaultDelaySeconds], FALLBACK_DELAY_SECONDS),
-        repeatSeconds: seconds([own("AccessDelayRepeatSeconds"), stored.defaultRepeatSeconds], FALLBACK_REPEAT_SECONDS),
+        delayOn: delayOn || kept.delayOn === true,
+        greyscaleOn: greyscaleOn || kept.greyscaleOn === true,
+        delaySeconds: kept.delayOn ? Math.max(delaySeconds, kept.delaySeconds) : delaySeconds,
+        repeatSeconds: kept.delayOn ? Math.min(repeatSeconds, kept.repeatSeconds) : repeatSeconds,
         defaultDelaySeconds: seconds([stored.defaultDelaySeconds], FALLBACK_DELAY_SECONDS),
         defaultRepeatSeconds: seconds([stored.defaultRepeatSeconds], FALLBACK_REPEAT_SECONDS),
-        message: text([own("WaitText"), stored.waitText]),
+        message: typeof kept.message === "string" ? kept.message : text([own("WaitText"), stored.waitText]),
         messageSize: Object.hasOwn(MESSAGE_SIZES, stored.messageSize) ? stored.messageSize : "medium",
         messageFont: Object.hasOwn(MESSAGE_FONTS, stored.messageFont) ? stored.messageFont : "standard",
         messageItalic: stored.messageItalic !== false,
         messageBold: stored.messageBold === true,
-        unlockSeconds: seconds([stored.waitTime, own("WaitTime")], FALLBACK_UNLOCK_SECONDS),
-        lockOn,                         // the lock itself (defaults and exceptions can't change)
-        locked: lockOn && !isException  // the lock on this site
+        defaultUnlockSeconds: unlockSeconds,
+        unlockSeconds: Math.max(unlockSeconds, kept.unlockSeconds || 0),
+        everySiteLocked,  // defaults and exceptions can't change
+        siteLocked,       // locked on its own
+        locked: siteLocked || (everySiteLocked && !isException)
     };
+}
+
+/** What a lock on one site holds on to: see LockedValues above. */
+function valuesToKeep(site) {
+    const { delayOn, greyscaleOn, delaySeconds, repeatSeconds, unlockSeconds, message } = site;
+    return { delayOn, greyscaleOn, delaySeconds, repeatSeconds, unlockSeconds, message };
+}
+
+/**
+ * For just before a central setting changes: the LockedValues to save first, by
+ * key. Sites locked by a version without LockedValues get theirs here, and so
+ * does a delay that was switched on after its site was locked.
+ */
+function lockedValuesToSave(stored) {
+    const found = {};
+    for (const key of Object.keys(stored)) {
+        if (!key.endsWith("SettingsLocked") || key === "allSettingsLocked" || stored[key] !== true) continue;
+        const siteId = key.slice(0, -"SettingsLocked".length);
+        const kept = stored[siteId + "LockedValues"];
+        const site = resolveSiteSettings(stored, siteId, (platformHostnames[siteId] || [siteId])[0]);
+        if (!kept) {
+            found[siteId + "LockedValues"] = valuesToKeep(site);
+        } else if (!kept.delayOn && stored[siteId + "AccessDelayStatus"] === true) {
+            const { delayOn, delaySeconds, repeatSeconds } = site;
+            found[siteId + "LockedValues"] = Object.assign({}, kept, { delayOn, delaySeconds, repeatSeconds });
+        }
+    }
+    return found;
 }

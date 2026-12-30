@@ -376,8 +376,8 @@ document.addEventListener('DOMContentLoaded', function () {
         let currentSiteIdentifier = null;
         let currentPageHostname = null;
         let rememberSettingsEnabled = true; // default
-        let isLockOn = false;         // the lock, which covers every site
-        let isSettingsLocked = false; // the lock on this site: off if it is an exception
+        let isEverySiteLocked = false;
+        let isSettingsLocked = false; // this site is locked: on its own, or with every site
         let siteSettings = null;      // what applies on this site (resolveSiteSettings)
         let protectedHiddenAtLock = new Set();
         let unlockWaitTime = 10;
@@ -516,10 +516,22 @@ document.addEventListener('DOMContentLoaded', function () {
             else chrome.storage.sync.set({ [key]: value }, done);
         }
 
+        /**
+         * Save a setting that sites share. A site that is locked on its own keeps
+         * what it has, so changing this is no way around its lock.
+         */
+        function saveCentralSetting(key, value, callback) {
+            chrome.storage.sync.get(null, function (stored) {
+                const kept = lockedValuesToSave(stored);
+                if (Object.keys(kept).length === 0) saveSetting(key, value, callback);
+                else chrome.storage.sync.set(kept, () => saveSetting(key, value, callback));
+            });
+        }
+
         /** Show the stored settings: this site's cards, the defaults in Settings, and the lock. */
         function showSiteSettings(site, stored) {
             siteSettings = site;
-            isLockOn = site.lockOn;
+            isEverySiteLocked = site.everySiteLocked;
             isSettingsLocked = site.locked;
             unlockWaitTime = clampSecondsField(site.unlockSeconds);
             unlockWaitText = resolveUnlockWaitText(site.message);
@@ -553,7 +565,7 @@ document.addEventListener('DOMContentLoaded', function () {
             setValue('messageFont', site.messageFont);
             setChecked('messageItalicToggle', site.messageItalic);
             setChecked('messageBoldToggle', site.messageBold);
-            setValue('waitTime', unlockWaitTime);
+            setValue('waitTime', clampSecondsField(site.defaultUnlockSeconds));
             setValue('exceptionSites', (Array.isArray(stored.exceptionSites) ? stored.exceptionSites : []).join('\n'));
 
             const messageInput = byId('waitText');
@@ -573,7 +585,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (useDefaults) {
                 useDefaults.checked = site.usesDefaults;
                 const note = byId('use-defaults-note');
-                note.textContent = site.isException ? 'This site is on your exception list: no defaults and no lock.' : '';
+                note.textContent = !site.isException ? ''
+                    : site.siteLocked ? 'This site is on your exception list, and locked on its own.'
+                        : 'This site is on your exception list: no defaults, and locking every site leaves it out.';
                 note.hidden = !note.textContent;
             }
             updateLockIcon();
@@ -589,12 +603,12 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
-        /** While the lock is on, the defaults and the exceptions can't change, so they are no way around it. */
+        /** While every site is locked, the defaults and the exceptions can't change, so they are no way around it. */
         function updateDefaultsLock() {
             ['defaultDelayToggle', 'defaultGreyscaleToggle', 'defaultsEverywhereToggle', 'defaultDelaySeconds',
                 'defaultRepeatSeconds', 'defaultMessage', 'waitTime', 'exceptionSites', 'addExceptionButton'].forEach(function (id) {
                 const el = document.getElementById(id);
-                if (el) el.disabled = isLockOn;
+                if (el) el.disabled = isEverySiteLocked;
             });
             const useDefaults = document.getElementById('useDefaultsToggle');
             if (useDefaults) useDefaults.disabled = isSettingsLocked || !!(siteSettings && siteSettings.isException);
@@ -609,8 +623,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             const inherited = suffix === 'AccessDelay' ? siteSettings && siteSettings.inheritedDelayOn : siteSettings && siteSettings.inheritedGreyscaleOn;
-            const usesDefaults = !!(siteSettings && siteSettings.usesDefaults);
-            saveSetting(`${currentSiteIdentifier}${suffix}Status`, usesDefaults && inherited === enabled ? undefined : enabled);
+            // On a locked site what is switched on stays its own, whatever happens to the defaults.
+            const followDefaults = !!(siteSettings && siteSettings.usesDefaults && !siteSettings.siteLocked);
+            saveSetting(`${currentSiteIdentifier}${suffix}Status`, followDefaults && inherited === enabled ? undefined : enabled);
         }
 
         /** Greyscale, Delay and Redirect cards: a switch above them hands this site to the defaults. */
@@ -657,23 +672,22 @@ document.addEventListener('DOMContentLoaded', function () {
                 const toggle = byId(id);
                 if (!toggle) return;
                 toggle.addEventListener('change', function () {
-                    if (isLockOn) {
+                    if (isEverySiteLocked) {
                         toggle.checked = !toggle.checked;
                         return;
                     }
-                    saveSetting(key, toggle.checked, () => refreshSiteSettings());
+                    saveCentralSetting(key, toggle.checked, () => refreshSiteSettings());
                 });
             });
 
             [['defaultDelaySeconds', 'defaultDelaySeconds', {}], ['defaultRepeatSeconds', 'defaultRepeatSeconds', REPEAT_LIMITS],
-                ['waitTime', 'unlockSeconds', {}]].forEach(function ([id, settingName, limits]) {
+                ['waitTime', 'defaultUnlockSeconds', {}]].forEach(function ([id, settingName, limits]) {
                 bindSecondsFieldCommit(byId(id), Object.assign({
-                    isProtected: () => isLockOn,
+                    isProtected: () => isEverySiteLocked,
                     getRestoreValue: () => siteSettings[settingName],
                     onCommit: function (seconds) {
                         if (siteSettings && siteSettings[settingName] === seconds) return;
-                        if (id === 'waitTime') unlockWaitTime = seconds;
-                        saveSetting(id, seconds, () => refreshSiteSettings());
+                        saveCentralSetting(id, seconds, () => refreshSiteSettings());
                     }
                 }, limits));
             });
@@ -681,8 +695,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const defaultMessage = byId('defaultMessage');
             if (defaultMessage) {
                 defaultMessage.addEventListener('input', function () {
-                    if (isLockOn) return;
-                    saveSetting('waitText', this.value, () => refreshSiteSettings());
+                    if (isEverySiteLocked) return;
+                    saveCentralSetting('waitText', this.value, () => refreshSiteSettings());
                 });
             }
 
@@ -705,12 +719,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const exceptions = byId('exceptionSites');
             const saveExceptions = function (text) {
-                if (isLockOn) return;
+                if (isEverySiteLocked) return;
                 const lines = text.split(/[\s,]+/).filter(Boolean);
                 const sites = Array.from(new Set(lines.map(tidySiteName).filter(Boolean)));
                 const skipped = lines.filter(line => !tidySiteName(line));
                 exceptions.value = sites.join('\n');
-                saveSetting('exceptionSites', sites, function () {
+                saveCentralSetting('exceptionSites', sites, function () {
                     if (chrome.runtime.lastError) showToast('That list is too long to save. Try removing a few sites.');
                     refreshSiteSettings();
                 });
@@ -833,11 +847,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const lockedIcon = document.getElementById('lock-icon-locked');
             if (!lockBtn || !unlockedIcon || !lockedIcon) return;
 
-            unlockedIcon.style.display = isLockOn ? 'none' : 'block';
-            lockedIcon.style.display = isLockOn ? 'block' : 'none';
-            lockBtn.title = isLockOn ? 'Unlock settings on every site' : 'Lock settings on every site';
+            unlockedIcon.style.display = isSettingsLocked ? 'none' : 'block';
+            lockedIcon.style.display = isSettingsLocked ? 'block' : 'none';
+            lockBtn.title = !isSettingsLocked ? (isEverySiteLocked ? 'Every site is locked except this one' : 'Lock settings')
+                : isLockedWithEverySite() ? 'Every site is locked. Click to unlock' : 'This site is locked. Click to unlock';
             lockBtn.setAttribute('aria-label', lockBtn.title);
-            lockBtn.setAttribute('aria-pressed', isLockOn ? 'true' : 'false');
+            lockBtn.setAttribute('aria-pressed', isSettingsLocked ? 'true' : 'false');
 
             const waitTextInput = document.getElementById('waitText');
             const frictionCustomisation = document.querySelector('.friction-customisation');
@@ -924,11 +939,47 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        /** Turn the lock on or off for every site at once. */
-        function setLock(on, callback) {
-            isLockOn = on;
-            saveSetting('allSettingsLocked', on, function () {
-                refreshSiteSettings(callback);
+        function isLockedWithEverySite() {
+            return isEverySiteLocked && !(siteSettings && siteSettings.isException);
+        }
+
+        /** After a lock was saved or removed: protect what is on now, or let go of it. */
+        function applyLockChange(callback) {
+            readSiteSettings(function (site, stored) {
+                showSiteSettings(site, stored);
+                if (site.locked) captureProtectedHiddenSnapshot();
+                else protectedHiddenAtLock.clear();
+                updateLockProtectedUI();
+                if (callback) callback();
+            });
+        }
+
+        function lockThisSite(callback) {
+            readSiteSettings(function (site) {
+                chrome.storage.sync.set({
+                    [`${currentSiteIdentifier}LockedValues`]: valuesToKeep(site),
+                    [`${currentSiteIdentifier}SettingsLocked`]: true
+                }, () => applyLockChange(callback));
+            });
+        }
+
+        function lockEverySite(callback) {
+            saveSetting('allSettingsLocked', true, () => applyLockChange(callback));
+        }
+
+        /** Unlock after the wait: this site's own lock, the lock on every site, or both. */
+        function unlockAfterWait(what) {
+            runUnlockCountdown(function () {
+                const keys = [];
+                if (what.thisSite) keys.push(`${currentSiteIdentifier}SettingsLocked`, `${currentSiteIdentifier}LockedValues`);
+                if (what.everySite) keys.push('allSettingsLocked');
+                chrome.storage.sync.remove(keys, () => applyLockChange(function () {
+                    if (!what.everySite) return;
+                    chrome.storage.sync.get(null, function (stored) {
+                        const others = Object.keys(stored).some(key => key.endsWith('SettingsLocked') && stored[key] === true);
+                        if (others) showToast('Every site is unlocked, except those you locked on their own.');
+                    });
+                }));
             });
         }
 
@@ -1106,10 +1157,12 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 6000);
         }
 
-        function showLockStartDialog(waitSecs, onConfirm) {
-            const secs = clampSecondsField(waitSecs);
-            const waitLabel = secs === 1 ? '1 second' : `${secs} seconds`;
-
+        /**
+         * The dialog behind the padlock.
+         * options: title, message (HTML), actions [{ id, label, run, disabled }] with the
+         * main one first, cancelLabel, onCancel, focusCancel, showWaitLink.
+         */
+        function showLockDialog(options) {
             const overlay = document.createElement('div');
             overlay.className = 'edit-dialog-overlay lock-start-overlay';
 
@@ -1118,6 +1171,7 @@ document.addEventListener('DOMContentLoaded', function () {
             dialog.setAttribute('role', 'dialog');
             dialog.setAttribute('aria-modal', 'true');
             dialog.setAttribute('aria-labelledby', 'lock-start-title');
+            dialog.setAttribute('aria-describedby', 'lock-start-message');
             dialog.innerHTML = `
                 <div class="lock-start-icon" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
@@ -1126,11 +1180,12 @@ document.addEventListener('DOMContentLoaded', function () {
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
                 </div>
-                <h3 id="lock-start-title">Commit to staying focused?</h3>
-                <p class="lock-start-message">On every site, what you've turned on stays on until you unlock, and to unlock you will have to wait <strong>${waitLabel}</strong>. Sites on your exception list aren't locked.</p>
-                <button type="button" id="accept-lock-start" class="lock-start-primary-btn">Lock in</button>
-                <button type="button" id="cancel-lock-start" class="lock-start-secondary-btn">Not now</button>
-                <p class="lock-start-footer">Change the wait time in <button type="button" id="lock-start-settings-link" class="lock-start-settings-link">Settings</button>.</p>`;
+                <h3 id="lock-start-title">${options.title}</h3>
+                <p id="lock-start-message" class="lock-start-message">${options.message}</p>
+                ${options.actions.map((action, index) => `<button type="button" id="${action.id}"${action.disabled ? ' disabled' : ''}
+                    class="${index === 0 ? 'lock-start-primary-btn' : 'lock-start-secondary-btn'}">${action.label}</button>`).join('')}
+                <button type="button" id="cancel-lock-start" class="lock-start-secondary-btn lock-start-cancel-btn">${options.cancelLabel || 'Not now'}</button>
+                ${options.showWaitLink ? '<p class="lock-start-footer">Change the wait time in <button type="button" id="lock-start-settings-link" class="lock-start-settings-link">Settings</button>.</p>' : ''}`;
 
             overlay.appendChild(dialog);
             document.body.appendChild(overlay);
@@ -1139,10 +1194,10 @@ document.addEventListener('DOMContentLoaded', function () {
             const titleEl = dialog.querySelector('#lock-start-title');
             if (titleEl) titleEl.tabIndex = -1;
 
-            const acceptBtn = dialog.querySelector('#accept-lock-start');
+            const actionBtns = options.actions.map(action => dialog.querySelector('#' + action.id));
             const cancelBtn = dialog.querySelector('#cancel-lock-start');
             const settingsBtn = dialog.querySelector('#lock-start-settings-link');
-            const modalFocusables = [acceptBtn, cancelBtn, settingsBtn].filter(Boolean);
+            const modalFocusables = [...actionBtns, cancelBtn, settingsBtn].filter(Boolean);
 
             document.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach(function (el) {
                 if (overlay.contains(el)) return;
@@ -1197,13 +1252,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             };
 
-            document.getElementById('accept-lock-start').addEventListener('click', function () {
-                closeDialog();
-                onConfirm();
-                showToast(`Locked in on every site. To change locked settings, click the lock icon again and wait ${waitLabel}.`);
+            options.actions.forEach(function (action, index) {
+                actionBtns[index].addEventListener('click', function () {
+                    closeDialog();
+                    action.run();
+                });
             });
-            cancelBtn.addEventListener('click', closeDialog);
-            settingsBtn.addEventListener('click', function (e) {
+            cancelBtn.addEventListener('click', function () {
+                closeDialog();
+                if (options.onCancel) options.onCancel();
+            });
+            if (settingsBtn) settingsBtn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 closeDialog({ keepModalOpen: true });
                 // Defer so the originating click cannot immediately dismiss Settings.
@@ -1216,7 +1275,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             document.addEventListener('keydown', onLockStartKeydown);
 
-            document.getElementById('accept-lock-start').focus();
+            (options.focusCancel ? cancelBtn : actionBtns.find(btn => !btn.disabled) || cancelBtn).focus();
         }
 
         function runUnlockCountdown(onComplete) {
@@ -1442,23 +1501,67 @@ document.addEventListener('DOMContentLoaded', function () {
 
             lockBtn.style.display = '';
 
+            const waitLabel = () => `${clampSecondsField(unlockWaitTime)} seconds`;
+
+            const showChoice = function (options) {
+                const canLock = hasSomethingToLock();
+                const actions = {
+                    lockSite: {
+                        id: 'lock-this-site', label: 'Lock this site', disabled: !canLock,
+                        run: () => lockThisSite(() => showToast(`Locked in on this site. To change locked settings, click the lock icon again and wait ${waitLabel()}.`))
+                    },
+                    lockEvery: { id: 'lock-every-site', label: 'Lock every site', run: () => confirmEverySite(() => showChoice(options)) },
+                    unlockSite: { id: 'unlock-this-site', label: 'Unlock this site', run: () => unlockAfterWait({ thisSite: true }) },
+                    unlockEvery: { id: 'unlock-every-site', label: 'Unlock every site', run: () => unlockAfterWait({ everySite: true }) }
+                };
+                const nothingHere = options.actions.includes('lockSite') && !canLock
+                    ? ' Nothing is on for this site yet, so there is nothing to lock here.' : '';
+                showLockDialog(Object.assign({}, options, {
+                    message: options.message + nothingHere,
+                    actions: options.actions.map(name => actions[name]),
+                }));
+            };
+
+            /** Locking every site freezes a lot, so it says what and asks once more. */
+            const confirmEverySite = function (goBack) {
+                showLockDialog({
+                    title: 'Lock every site?',
+                    message: `This freezes <strong>every site, your defaults and your exception list</strong>. What you've turned on stays on, and you can't add an exception until you unlock, which takes <strong>${waitLabel()}</strong>.` +
+                        (siteSettings && siteSettings.isException ? ' This site is on your exception list, so it isn\'t included.' : ' Sites already on your exception list aren\'t included.'),
+                    actions: [{
+                        id: 'confirm-lock-every-site', label: 'Yes, lock every site',
+                        run: () => lockEverySite(() => showToast(`Locked in on every site. To change locked settings, click the lock icon again and wait ${waitLabel()}.`))
+                    }],
+                    cancelLabel: 'Back',
+                    onCancel: goBack,
+                    focusCancel: true
+                });
+            };
+
             lockBtn.addEventListener('click', function () {
-                if (!isLockOn) {
+                const siteLocked = !!(siteSettings && siteSettings.siteLocked);
+                const unlockTakes = `Unlocking takes <strong>${waitLabel()}</strong>.`;
+                if (isLockedWithEverySite()) {
+                    unlockAfterWait({ everySite: true, thisSite: siteLocked });
+                } else if (isEverySiteLocked) {
+                    // An exception: the lock on every site doesn't reach it, but it can have its own.
+                    showChoice(siteLocked
+                        ? { title: 'Every site is locked', message: `This site is on your exception list, and locked on its own. ${unlockTakes}`, actions: ['unlockSite', 'unlockEvery'] }
+                        : { title: 'Every other site is locked', message: `This site is on your exception list. You can lock it on its own. ${unlockTakes}`, actions: ['lockSite', 'unlockEvery'] });
+                } else if (siteLocked) {
+                    showChoice({ title: 'This site is locked', message: `Your other sites aren't covered by this lock. ${unlockTakes}`, actions: ['unlockSite', 'lockEvery'] });
+                } else {
                     chrome.storage.sync.get(null, function (stored) {
                         if (!hasSomethingToLock() && !hasSomethingToLockAnywhere(stored)) {
                             showToast('Nothing to lock yet. Hide something, or turn on Greyscale, Delay or Redirect, then lock.');
                             return;
                         }
-                        const waitSecs = clampSecondsField(unlockWaitTime);
-                        showLockStartDialog(waitSecs, function () {
-                            captureProtectedHiddenSnapshot();
-                            setLock(true);
+                        showChoice({
+                            title: 'Commit to staying focused?',
+                            message: `What you've turned on stays on until you unlock, and to unlock you will have to wait <strong>${waitLabel()}</strong>.`,
+                            actions: ['lockSite', 'lockEvery'],
+                            showWaitLink: true
                         });
-                    });
-                } else {
-                    runUnlockCountdown(function () {
-                        protectedHiddenAtLock.clear();
-                        setLock(false);
                     });
                 }
             });

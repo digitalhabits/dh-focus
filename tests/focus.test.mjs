@@ -174,7 +174,13 @@ test('lock: covers every site and the defaults, except exceptions', async () => 
     await b.open('https://www.reddit.com/');
     let p = await b.popup();
     await p.click('settings-lock-btn');
-    await p.click('accept-lock-start');
+    await p.click('lock-every-site');
+    assert.ok(!b.data.sync.allSettingsLocked, 'asks once more');
+    assert.match(p.el('lock-start-message').textContent, /every site, your defaults and your exception list/);
+    await p.click('cancel-lock-start');
+    assert.ok(p.el('lock-this-site'), 'Back returns to the choice');
+    await p.click('lock-every-site');
+    await p.click('confirm-lock-every-site');
     assert.equal(b.data.sync.allSettingsLocked, true);
     p.close();
 
@@ -205,7 +211,7 @@ test('lock: covers every site and the defaults, except exceptions', async () => 
     await wait(b, 18);
     assert.equal(b.data.sync.allSettingsLocked, true, 'unlocking takes the wait');
     await wait(b, 4);
-    assert.equal(b.data.sync.allSettingsLocked, false);
+    assert.ok(!b.data.sync.allSettingsLocked);
     await p.card('grayscale');
     assert.equal(b.data.sync.xGrayscaleStatus, false);
     clean(b);
