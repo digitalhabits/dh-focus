@@ -25,8 +25,10 @@ plus platform-relevant tags; strips markdown).
 
 ### Accountability
 
-- Locking now covers every site and your defaults, except the sites on your
-  exception list.
+- The padlock now asks what to lock: this site, or every site. Locking every site
+  also freezes your defaults and your exception list, and asks you to confirm.
+- A site you lock on its own keeps what it has when your defaults or exceptions
+  change. Sites that were already locked stay locked.
 
 ### Internal
 

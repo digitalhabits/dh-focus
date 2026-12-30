@@ -1897,11 +1897,12 @@ p.how-to-description {
 }
 
 .lock-start-overlay {
-    align-items: center;
     padding: 16px;
 }
 
 .lock-start-dialog {
+    /* Centred, and scrolls from its top in a short popup. */
+    margin: auto;
     background: var(--bg-secondary);
     border-radius: 20px;
     padding: 28px 24px 22px;
@@ -1994,6 +1995,18 @@ p.how-to-description {
     appearance: none;
     -webkit-appearance: none;
     transition: background-color 0.2s, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lock-start-primary-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.lock-start-cancel-btn {
+    margin-top: 6px;
+    padding: 8px 16px;
+    border-color: transparent;
+    background: none;
 }
 
 .lock-start-secondary-btn:hover {
