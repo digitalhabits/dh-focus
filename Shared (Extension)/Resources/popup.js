@@ -376,7 +376,9 @@ document.addEventListener('DOMContentLoaded', function () {
         let currentSiteIdentifier = null;
         let currentPageHostname = null;
         let rememberSettingsEnabled = true; // default
-        let isSettingsLocked = false;
+        let isLockOn = false;         // the lock, which covers every site
+        let isSettingsLocked = false; // the lock on this site: off if it is an exception
+        let siteSettings = null;      // what applies on this site (resolveSiteSettings)
         let protectedHiddenAtLock = new Set();
         let unlockWaitTime = 10;
         const DEFAULT_UNLOCK_WAIT_TEXT = "What's your intention?";
@@ -449,24 +451,28 @@ document.addEventListener('DOMContentLoaded', function () {
             reviewDismissButton.addEventListener('click', hideReviewPrompt);
         }
 
-        function clampSecondsField(value) {
+        function clampSecondsField(value, min = 5, max = 600) {
             const parsed = parseInt(value, 10);
-            if (isNaN(parsed) || parsed < 5) return 5;
-            if (parsed > 600) return 600;
+            if (isNaN(parsed) || parsed < min) return min;
+            if (parsed > max) return max;
             return parsed;
         }
 
+        const REPEAT_LIMITS = { min: REPEAT_SECONDS_MIN, max: REPEAT_SECONDS_MAX };
+
         function bindSecondsFieldCommit(input, options) {
             if (!input) return;
+            const min = (options && options.min) || 5;
+            const max = (options && options.max) || 600;
 
             function commit() {
                 if (options && typeof options.isProtected === 'function' && options.isProtected()) {
                     if (options.getRestoreValue) {
-                        input.value = clampSecondsField(options.getRestoreValue());
+                        input.value = clampSecondsField(options.getRestoreValue(), min, max);
                     }
                     return;
                 }
-                const seconds = clampSecondsField(input.value);
+                const seconds = clampSecondsField(input.value, min, max);
                 input.value = seconds;
                 if (options && typeof options.onCommit === 'function') {
                     options.onCommit(seconds);
@@ -478,10 +484,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (options && typeof options.isProtected === 'function' && options.isProtected()) return;
                 if (input.value === '') return;
                 const parsed = parseInt(input.value, 10);
-                if (!isNaN(parsed) && parsed > 600) {
-                    input.value = 600;
+                if (!isNaN(parsed) && parsed > max) {
+                    input.value = max;
                     if (options && typeof options.onCommit === 'function') {
-                        options.onCommit(600);
+                        options.onCommit(max);
                     }
                 }
             });
@@ -497,57 +503,214 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
-        function setupUnlockSettings(siteIdentifier) {
-            if (!siteIdentifier) return;
+        function readSiteSettings(callback) {
+            chrome.storage.sync.get(siteSettingKeys(currentSiteIdentifier), function (stored) {
+                callback(resolveSiteSettings(stored, currentSiteIdentifier, currentPageHostname), stored);
+            });
+        }
 
-            const waitTextKey = `${siteIdentifier}WaitText`;
-            const waitTimeKey = `${siteIdentifier}WaitTime`;
+        /** Save one value, or remove it when it is undefined (or an empty list, which Safari can't save). */
+        function saveSetting(key, value, callback) {
+            const done = callback || function () { void chrome.runtime.lastError; };
+            if (value === undefined || (Array.isArray(value) && value.length === 0)) chrome.storage.sync.remove(key, done);
+            else chrome.storage.sync.set({ [key]: value }, done);
+        }
 
-            chrome.storage.sync.get([waitTextKey, waitTimeKey, "waitText", "waitTime"], function (result) {
-                const waitTextBox = document.getElementById("waitText");
-                const waitTimeBox = document.getElementById("waitTime");
-                const messageBox = document.getElementById("delay-message");
-                const countdownBox = document.getElementById("delay-time");
+        /** Show the stored settings: this site's cards, the defaults in Settings, and the lock. */
+        function showSiteSettings(site, stored) {
+            siteSettings = site;
+            isLockOn = site.lockOn;
+            isSettingsLocked = site.locked;
+            unlockWaitTime = clampSecondsField(site.unlockSeconds);
+            unlockWaitText = resolveUnlockWaitText(site.message);
 
-                const storedText = result[waitTextKey] !== undefined ? result[waitTextKey] : result.waitText;
-                unlockWaitText = resolveUnlockWaitText(storedText);
-                const storedWait = result[waitTimeKey] !== undefined
-                    ? result[waitTimeKey]
-                    : (result.waitTime !== undefined ? result.waitTime : 10);
-                unlockWaitTime = clampSecondsField(storedWait);
+            const byId = id => document.getElementById(id);
+            const setValue = function (id, value) {
+                const el = byId(id);
+                // Leave a field alone while it is being typed in.
+                if (el && el !== document.activeElement) el.value = value;
+            };
+            const setChecked = function (id, value) {
+                const el = byId(id);
+                if (el && el.checked !== value) el.checked = value;
+            };
 
-                if (waitTextBox) {
-                    waitTextBox.placeholder = DEFAULT_UNLOCK_WAIT_TEXT;
-                    waitTextBox.value = unlockWaitTextForInput(storedText);
-                }
-                if (waitTimeBox) waitTimeBox.value = unlockWaitTime;
+            // With auto-save off, this visit's own choices are on the cards.
+            if (rememberSettingsEnabled) {
+                setChecked('grayscaleToggle', site.greyscaleOn);
+                setChecked('accessDelayToggle', site.delayOn);
+            }
+            setValue('accessDelaySeconds', clampSecondsField(site.delaySeconds));
+            setValue('accessDelayRepeatSeconds', site.repeatSeconds);
+
+            setChecked('defaultDelayToggle', stored.defaultDelayOn === true);
+            setChecked('defaultGreyscaleToggle', stored.defaultGreyscaleOn === true);
+            setChecked('defaultsEverywhereToggle', stored.defaultsEverywhere === true);
+            setValue('defaultDelaySeconds', clampSecondsField(site.defaultDelaySeconds));
+            setValue('defaultRepeatSeconds', site.defaultRepeatSeconds);
+            setValue('defaultMessage', unlockWaitTextForInput(stored.waitText));
+            setValue('waitTime', unlockWaitTime);
+            setValue('exceptionSites', (Array.isArray(stored.exceptionSites) ? stored.exceptionSites : []).join('\n'));
+
+            const messageInput = byId('waitText');
+            if (messageInput) messageInput.placeholder = resolveUnlockWaitText(stored.waitText);
+            setValue('waitText', unlockWaitTextForInput(stored[`${currentSiteIdentifier}WaitText`]));
+
+            const messageBox = byId('delay-message');
+            const countdownBox = byId('delay-time');
+            // Not while someone is waiting to unlock.
+            if (byId('delay-content') && byId('delay-content').style.display === 'none') {
                 if (messageBox) messageBox.innerText = unlockWaitText;
                 if (countdownBox) countdownBox.innerText = unlockWaitTime;
+            }
+
+            const useDefaults = byId('useDefaultsToggle');
+            if (useDefaults) {
+                useDefaults.checked = site.usesDefaults;
+                const note = byId('use-defaults-note');
+                note.textContent = site.isException ? 'This site is on your exception list: no defaults and no lock.' : '';
+                note.hidden = !note.textContent;
+            }
+            updateLockIcon();
+            updateDefaultsLock();
+        }
+
+        function refreshSiteSettings(callback) {
+            if (!currentSiteIdentifier) return;
+            readSiteSettings(function (site, stored) {
+                showSiteSettings(site, stored);
+                updateLockProtectedUI();
+                if (callback) callback(site, stored);
+            });
+        }
+
+        /** While the lock is on, the defaults and the exceptions can't change, so they are no way around it. */
+        function updateDefaultsLock() {
+            ['defaultDelayToggle', 'defaultGreyscaleToggle', 'defaultsEverywhereToggle', 'defaultDelaySeconds',
+                'defaultRepeatSeconds', 'defaultMessage', 'waitTime', 'exceptionSites', 'addExceptionButton'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.disabled = isLockOn;
+            });
+            const useDefaults = document.getElementById('useDefaultsToggle');
+            if (useDefaults) useDefaults.disabled = isSettingsLocked || !!(siteSettings && siteSettings.isException);
+            const addButton = document.getElementById('addExceptionButton');
+            if (addButton && siteSettings && siteSettings.isException) addButton.disabled = true;
+        }
+
+        /** A site's own choice for Greyscale or Delay; the same as its defaults needs no choice of its own. */
+        function saveSiteFeature(suffix, enabled) {
+            if (!isRememberEnabled()) {
+                applySettingChange(currentSiteIdentifier + suffix, enabled);
+                return;
+            }
+            const inherited = suffix === 'AccessDelay' ? siteSettings && siteSettings.inheritedDelayOn : siteSettings && siteSettings.inheritedGreyscaleOn;
+            const usesDefaults = !!(siteSettings && siteSettings.usesDefaults);
+            saveSetting(`${currentSiteIdentifier}${suffix}Status`, usesDefaults && inherited === enabled ? undefined : enabled);
+        }
+
+        /** Greyscale, Delay and Redirect cards: a switch above them hands this site to the defaults. */
+        function setupUseDefaults(wrapper) {
+            const row = document.createElement('div');
+            row.className = 'use-defaults-row';
+            row.innerHTML = `
+                <span id="use-defaults-label" class="use-defaults-label">Use my defaults here</span>
+                <label class="enforcement-switch" for="useDefaultsToggle">
+                    <input type="checkbox" id="useDefaultsToggle" name="useDefaultsToggle" aria-labelledby="use-defaults-label">
+                    <span class="enforcement-slider"></span>
+                </label>
+                <p id="use-defaults-note" class="use-defaults-note" hidden></p>`;
+            wrapper.prepend(row);
+
+            const toggle = document.getElementById('useDefaultsToggle');
+            toggle.addEventListener('change', function () {
+                if (isSettingsLocked || (siteSettings && siteSettings.isException)) {
+                    toggle.checked = !!(siteSettings && siteSettings.usesDefaults);
+                    return;
+                }
+                const id = currentSiteIdentifier;
+                const enabled = toggle.checked;
+                const save = () => saveSetting(`${id}UseDefaults`, enabled, function () {
+                    refreshSiteSettings(function (site, stored) {
+                        if (enabled && stored.defaultDelayOn !== true && stored.defaultGreyscaleOn !== true) {
+                            showToast('Your defaults don\'t turn anything on yet. Choose what they do in Settings.');
+                        }
+                    });
+                });
+                // Switching on hands the site over: its own delay and greyscale choices go.
+                if (enabled) {
+                    chrome.storage.sync.remove(['AccessDelayStatus', 'AccessDelaySeconds', 'AccessDelayRepeatSeconds', 'GrayscaleStatus'].map(k => id + k), save);
+                } else {
+                    save();
+                }
+            });
+        }
+
+        function setupDefaultsSettings() {
+            const byId = id => document.getElementById(id);
+            [['defaultDelayToggle', 'defaultDelayOn'], ['defaultGreyscaleToggle', 'defaultGreyscaleOn'],
+                ['defaultsEverywhereToggle', 'defaultsEverywhere']].forEach(function ([id, key]) {
+                const toggle = byId(id);
+                if (!toggle) return;
+                toggle.addEventListener('change', function () {
+                    if (isLockOn) {
+                        toggle.checked = !toggle.checked;
+                        return;
+                    }
+                    saveSetting(key, toggle.checked, () => refreshSiteSettings());
+                });
             });
 
-            const waitTimeInput = document.getElementById("waitTime");
-            if (waitTimeInput) {
-                bindSecondsFieldCommit(waitTimeInput, {
-                    isProtected: function () { return isSettingsLocked; },
-                    getRestoreValue: function () { return unlockWaitTime; },
-                    onCommit: function (waitValue) {
-                        unlockWaitTime = waitValue;
-                        chrome.storage.sync.set({ [waitTimeKey]: waitValue });
-                        const countdownBox = document.getElementById("delay-time");
-                        if (countdownBox) countdownBox.innerText = waitValue;
+            [['defaultDelaySeconds', 'defaultDelaySeconds', {}], ['defaultRepeatSeconds', 'defaultRepeatSeconds', REPEAT_LIMITS],
+                ['waitTime', 'unlockSeconds', {}]].forEach(function ([id, settingName, limits]) {
+                bindSecondsFieldCommit(byId(id), Object.assign({
+                    isProtected: () => isLockOn,
+                    getRestoreValue: () => siteSettings[settingName],
+                    onCommit: function (seconds) {
+                        if (siteSettings && siteSettings[settingName] === seconds) return;
+                        if (id === 'waitTime') unlockWaitTime = seconds;
+                        saveSetting(id, seconds, () => refreshSiteSettings());
                     }
+                }, limits));
+            });
+
+            const defaultMessage = byId('defaultMessage');
+            if (defaultMessage) {
+                defaultMessage.addEventListener('input', function () {
+                    if (isLockOn) return;
+                    saveSetting('waitText', this.value, () => refreshSiteSettings());
                 });
             }
 
+            const exceptions = byId('exceptionSites');
+            const saveExceptions = function (text) {
+                if (isLockOn) return;
+                const lines = text.split(/[\s,]+/).filter(Boolean);
+                const sites = Array.from(new Set(lines.map(tidySiteName).filter(Boolean)));
+                const skipped = lines.filter(line => !tidySiteName(line));
+                exceptions.value = sites.join('\n');
+                saveSetting('exceptionSites', sites, function () {
+                    if (chrome.runtime.lastError) showToast('That list is too long to save. Try removing a few sites.');
+                    refreshSiteSettings();
+                });
+                if (skipped.length) showToast(`Skipped "${skipped[0].slice(0, 40)}", which isn't a website address.`);
+            };
+            if (exceptions) exceptions.addEventListener('change', function () { saveExceptions(exceptions.value); });
+            const addButton = byId('addExceptionButton');
+            if (addButton && exceptions) {
+                addButton.textContent = `Add ${getPopupDisplayHost()}`;
+                addButton.addEventListener('click', function () {
+                    saveExceptions(exceptions.value + '\n' + currentPageHostname);
+                });
+            }
+        }
+
+        function setupUnlockSettings(siteIdentifier) {
+            if (!siteIdentifier) return;
             const waitTextInput = document.getElementById("waitText");
             if (waitTextInput) {
                 waitTextInput.addEventListener('input', function () {
                     if (isSettingsLocked) return;
-                    const waitTextKey = `${siteIdentifier}WaitText`;
-                    unlockWaitText = resolveUnlockWaitText(this.value);
-                    chrome.storage.sync.set({ [waitTextKey]: this.value });
-                    const messageBox = document.getElementById("delay-message");
-                    if (messageBox) messageBox.innerText = unlockWaitText;
+                    saveSetting(`${siteIdentifier}WaitText`, this.value.trim() ? this.value : undefined, () => refreshSiteSettings());
                 });
             }
         }
@@ -607,6 +770,18 @@ document.addEventListener('DOMContentLoaded', function () {
             return !!(list && list.children.length > 0);
         }
 
+        /** The same question for every site and the defaults, from what is saved. */
+        function hasSomethingToLockAnywhere(stored) {
+            if (stored.defaultDelayOn === true || stored.defaultGreyscaleOn === true) return true;
+            const platformSwitches = platformsWeTarget.map(p => p + 'Status');
+            return Object.keys(stored).some(function (key) {
+                const value = stored[key];
+                if (key.endsWith('CustomHiddenElements')) return Array.isArray(value) && value.length > 0;
+                if (key === 'youtubeThumbnailsStatus') return !!value && value !== 'On';
+                return key.endsWith('Status') && !platformSwitches.includes(key) && value === true;
+            });
+        }
+
         function captureProtectedHiddenSnapshot() {
             protectedHiddenAtLock = collectLockableItems();
         }
@@ -617,16 +792,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const lockedIcon = document.getElementById('lock-icon-locked');
             if (!lockBtn || !unlockedIcon || !lockedIcon) return;
 
-            unlockedIcon.style.display = isSettingsLocked ? 'none' : 'block';
-            lockedIcon.style.display = isSettingsLocked ? 'block' : 'none';
-            lockBtn.title = isSettingsLocked ? 'Unlock settings' : 'Lock settings';
+            unlockedIcon.style.display = isLockOn ? 'none' : 'block';
+            lockedIcon.style.display = isLockOn ? 'block' : 'none';
+            lockBtn.title = isLockOn ? 'Unlock settings on every site' : 'Lock settings on every site';
             lockBtn.setAttribute('aria-label', lockBtn.title);
-            lockBtn.setAttribute('aria-pressed', isSettingsLocked ? 'true' : 'false');
+            lockBtn.setAttribute('aria-pressed', isLockOn ? 'true' : 'false');
 
-            const waitTimeInput = document.getElementById('waitTime');
             const waitTextInput = document.getElementById('waitText');
             const frictionCustomisation = document.querySelector('.friction-customisation');
-            if (waitTimeInput) waitTimeInput.disabled = isSettingsLocked;
             if (waitTextInput) waitTextInput.disabled = isSettingsLocked;
             if (frictionCustomisation) {
                 frictionCustomisation.classList.toggle('lock-protected-settings', isSettingsLocked);
@@ -684,6 +857,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         accessDelayToggle.checked;
                     accessDelayRow.classList.toggle('lock-protected', shouldProtect);
                     if (accessDelaySeconds) accessDelaySeconds.disabled = shouldProtect;
+                    const accessDelayRepeat = document.getElementById('accessDelayRepeatSeconds');
+                    if (accessDelayRepeat) accessDelayRepeat.disabled = shouldProtect;
                 }
                 const redirectToggle = document.getElementById('redirectToggle');
                 const redirectRow = document.getElementById('redirect-toggle-row');
@@ -708,9 +883,12 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        function persistLockState(siteIdentifier) {
-            const lockKey = `${siteIdentifier}SettingsLocked`;
-            chrome.storage.sync.set({ [lockKey]: isSettingsLocked });
+        /** Turn the lock on or off for every site at once. */
+        function setLock(on, callback) {
+            isLockOn = on;
+            saveSetting('allSettingsLocked', on, function () {
+                refreshSiteSettings(callback);
+            });
         }
 
         function openSettingsPanel(options) {
@@ -908,7 +1086,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </svg>
                 </div>
                 <h3 id="lock-start-title">Commit to staying focused?</h3>
-                <p class="lock-start-message">Your hidden elements stay hidden until you unlock — and to unlock you will have to wait <strong>${waitLabel}</strong>.</p>
+                <p class="lock-start-message">On every site, what you've turned on stays on until you unlock, and to unlock you will have to wait <strong>${waitLabel}</strong>. Sites on your exception list aren't locked.</p>
                 <button type="button" id="accept-lock-start" class="lock-start-primary-btn">Lock in</button>
                 <button type="button" id="cancel-lock-start" class="lock-start-secondary-btn">Not now</button>
                 <p class="lock-start-footer">Change the wait time in <button type="button" id="lock-start-settings-link" class="lock-start-settings-link">Settings</button>.</p>`;
@@ -981,7 +1159,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('accept-lock-start').addEventListener('click', function () {
                 closeDialog();
                 onConfirm();
-                showToast(`Locked in. To change locked settings, click the lock icon again and wait ${waitLabel}.`);
+                showToast(`Locked in on every site. To change locked settings, click the lock icon again and wait ${waitLabel}.`);
             });
             cancelBtn.addEventListener('click', closeDialog);
             settingsBtn.addEventListener('click', function (e) {
@@ -1148,14 +1326,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function initializePopupUI() {
-            const lockKey = `${currentSiteIdentifier}SettingsLocked`;
             const rememberKey = `${currentSiteIdentifier}RememberSettings`;
-            const grayscaleKey = `${currentSiteIdentifier}GrayscaleStatus`;
-            const accessDelayKey = `${currentSiteIdentifier}AccessDelayStatus`;
-            const accessDelaySecondsKey = `${currentSiteIdentifier}AccessDelaySeconds`;
             const redirectKey = `${currentSiteIdentifier}RedirectStatus`;
             const redirectUrlKey = `${currentSiteIdentifier}RedirectUrl`;
-            const storageKeys = [lockKey, rememberKey, grayscaleKey, accessDelayKey, accessDelaySecondsKey, redirectKey, redirectUrlKey, 'themePreference'];
+            const storageKeys = [rememberKey, redirectKey, redirectUrlKey, 'themePreference', ...siteSettingKeys(currentSiteIdentifier)];
 
             if (currentPlatform) {
                 elementsThatCanBeHidden.filter(e => e.startsWith(currentPlatform)).forEach(function (item) {
@@ -1164,9 +1338,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             chrome.storage.sync.get(storageKeys, function (result) {
-                isSettingsLocked = result[lockKey] === true;
-                rememberSettingsEnabled = result[rememberKey] !== false;
-
                 const themePref = result.themePreference || 'system';
                 applyTheme(themePref);
                 const themeTriggerText = document.getElementById('themeSelectTriggerText');
@@ -1180,22 +1351,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                 }
 
-                const grayscaleToggle = document.getElementById('grayscaleToggle');
-                if (grayscaleToggle) {
-                    grayscaleToggle.checked = result[grayscaleKey] === true;
-                }
-
-                const accessDelayToggle = document.getElementById('accessDelayToggle');
-                const accessDelaySeconds = document.getElementById('accessDelaySeconds');
-                if (accessDelayToggle) {
-                    accessDelayToggle.checked = result[accessDelayKey] === true;
-                    updateAccessDelaySuffixVisibility();
-                }
-                if (accessDelaySeconds) {
-                    accessDelaySeconds.value = clampSecondsField(
-                        result[accessDelaySecondsKey] !== undefined ? result[accessDelaySecondsKey] : 10
-                    );
-                }
+                rememberSettingsEnabled = true; // so the cards start from what is saved
+                showSiteSettings(resolveSiteSettings(result, currentSiteIdentifier, currentPageHostname), result);
+                rememberSettingsEnabled = result[rememberKey] !== false;
 
                 const redirectToggle = document.getElementById('redirectToggle');
                 const redirectUrlInput = document.getElementById('redirectUrl');
@@ -1212,7 +1370,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     rememberToggle.checked = rememberSettingsEnabled;
                 }
 
-                updateLockIcon();
                 updateSaveFooterVisibility();
 
                 if (!rememberSettingsEnabled) {
@@ -1245,26 +1402,22 @@ document.addEventListener('DOMContentLoaded', function () {
             lockBtn.style.display = '';
 
             lockBtn.addEventListener('click', function () {
-                if (!isSettingsLocked) {
-                    if (!hasSomethingToLock()) {
-                        showToast('Nothing to lock yet. Hide something, or turn on Greyscale, Delay or Redirect, then lock.');
-                        return;
-                    }
-                    const waitSecs = clampSecondsField(unlockWaitTime);
-                    showLockStartDialog(waitSecs, function () {
-                        captureProtectedHiddenSnapshot();
-                        isSettingsLocked = true;
-                        persistLockState(siteIdentifier);
-                        updateLockIcon();
-                        updateLockProtectedUI();
+                if (!isLockOn) {
+                    chrome.storage.sync.get(null, function (stored) {
+                        if (!hasSomethingToLock() && !hasSomethingToLockAnywhere(stored)) {
+                            showToast('Nothing to lock yet. Hide something, or turn on Greyscale, Delay or Redirect, then lock.');
+                            return;
+                        }
+                        const waitSecs = clampSecondsField(unlockWaitTime);
+                        showLockStartDialog(waitSecs, function () {
+                            captureProtectedHiddenSnapshot();
+                            setLock(true);
+                        });
                     });
                 } else {
                     runUnlockCountdown(function () {
-                        isSettingsLocked = false;
                         protectedHiddenAtLock.clear();
-                        persistLockState(siteIdentifier);
-                        updateLockIcon();
-                        updateLockProtectedUI();
+                        setLock(false);
                     });
                 }
             });
@@ -1273,6 +1426,7 @@ document.addEventListener('DOMContentLoaded', function () {
         function setupFrictionDelay(siteIdentifier) {
             /* replaced by setupUnlockSettings + setupSettingsLock */
             setupUnlockSettings(siteIdentifier);
+            setupDefaultsSettings();
         }
 
         document.addEventListener('keydown', (e) => {
@@ -1851,6 +2005,7 @@ document.addEventListener('DOMContentLoaded', function () {
             setupAccessDelayToggle(siteIdentifier, wrapper);
             setupRedirectToggle(siteIdentifier, wrapper);
             buildFeatureCards(wrapper);
+            setupUseDefaults(wrapper);
 
             const toggle = document.getElementById('grayscaleToggle');
             if (!toggle) return;
@@ -1864,7 +2019,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     toggle.checked = true;
                     return;
                 }
-                applySettingChange(`${siteIdentifier}Grayscale`, enabled);
+                saveSiteFeature('Grayscale', enabled);
                 // Tell the active tab to apply immediately. Relying on storage
                 // sync alone is too slow/unreliable from the popup.
                 chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
@@ -1967,6 +2122,13 @@ document.addEventListener('DOMContentLoaded', function () {
             if (secondsInput) delayLine.appendChild(secondsInput);
             delayLine.appendChild(document.createTextNode('sec'));
             delayPanel.appendChild(delayLine);
+            const repeatInput = document.getElementById('accessDelayRepeatSeconds');
+            const repeatLine = document.createElement('div');
+            repeatLine.className = 'feature-panel-line';
+            repeatLine.appendChild(document.createTextNode('Then again after'));
+            if (repeatInput) repeatLine.appendChild(repeatInput);
+            repeatLine.appendChild(document.createTextNode('sec'));
+            delayPanel.appendChild(repeatLine);
             delayPanel.appendChild(panelFooter('delay'));
             panels.appendChild(delayPanel);
             // The old "by N seconds" line is now the panel.
@@ -2151,15 +2313,25 @@ document.addEventListener('DOMContentLoaded', function () {
             suffix.appendChild(secondsInput);
             suffix.appendChild(document.createTextNode(' seconds'));
 
+            const repeatInput = document.createElement('input');
+            repeatInput.type = 'number';
+            repeatInput.id = 'accessDelayRepeatSeconds';
+            repeatInput.name = 'accessDelayRepeatSeconds';
+            repeatInput.value = String(FALLBACK_REPEAT_SECONDS);
+            repeatInput.min = String(REPEAT_SECONDS_MIN);
+            repeatInput.max = String(REPEAT_SECONDS_MAX);
+            repeatInput.inputMode = 'numeric';
+            repeatInput.setAttribute('pattern', '[0-9]*');
+            repeatInput.className = 'access-delay-seconds-input access-delay-repeat-input compact-seconds-input';
+            repeatInput.setAttribute('aria-label', 'Seconds before the delay comes back');
+            suffix.appendChild(repeatInput);
+
             row.appendChild(toggle);
             row.appendChild(label);
             row.appendChild(suffix);
             grayscaleWrapper.appendChild(row);
 
-            const secondsKey = `${siteIdentifier}AccessDelaySeconds`;
-            chrome.storage.sync.get(secondsKey, function (result) {
-                secondsInput.value = clampSecondsField(result[secondsKey] !== undefined ? result[secondsKey] : 10);
-            });
+            // Values are filled in by showSiteSettings() before the popup is shown.
 
             toggle.addEventListener('change', function () {
                 const enabled = toggle.checked;
@@ -2170,21 +2342,25 @@ document.addEventListener('DOMContentLoaded', function () {
                     return;
                 }
                 updateAccessDelaySuffixVisibility();
-                applySettingChange(`${siteIdentifier}AccessDelay`, enabled);
+                saveSiteFeature('AccessDelay', enabled);
                 updateLockProtectedUI();
             });
 
-            secondsInput.addEventListener('click', function (e) {
-                e.stopPropagation();
-            });
-            bindSecondsFieldCommit(secondsInput, {
-                isProtected: function () {
-                    return isSettingsLocked && protectedHiddenAtLock.has(`${siteIdentifier}AccessDelay`);
-                },
-                getRestoreValue: function () { return secondsInput.value; },
-                onCommit: function (seconds) {
-                    chrome.storage.sync.set({ [secondsKey]: seconds });
-                }
+            // A time that matches your defaults isn't saved for the site, so it keeps following them.
+            [[secondsInput, 'AccessDelaySeconds', 'delaySeconds', 'defaultDelaySeconds', {}],
+                [repeatInput, 'AccessDelayRepeatSeconds', 'repeatSeconds', 'defaultRepeatSeconds', REPEAT_LIMITS]
+            ].forEach(function ([input, suffix, current, central, limits]) {
+                input.addEventListener('click', function (e) { e.stopPropagation(); });
+                bindSecondsFieldCommit(input, Object.assign({
+                    isProtected: function () {
+                        return isSettingsLocked && protectedHiddenAtLock.has(`${siteIdentifier}AccessDelay`);
+                    },
+                    getRestoreValue: function () { return siteSettings[current]; },
+                    onCommit: function (seconds) {
+                        if (siteSettings && siteSettings[current] === seconds) return;
+                        saveSetting(siteIdentifier + suffix, siteSettings && siteSettings[central] === seconds ? undefined : seconds, () => refreshSiteSettings());
+                    }
+                }, limits));
             });
         }
 
@@ -3391,6 +3567,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     return key.endsWith('RedirectStatus') || key.endsWith('RedirectUrl');
                 })) {
                     refreshRedirectRulesToCurrentSiteList();
+                }
+
+                if (siteSettings && siteSettingKeys(currentSiteIdentifier).some(key => changes[key])) {
+                    refreshSiteSettings();
                 }
 
                 // Check for custom element changes

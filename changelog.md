@@ -8,6 +8,27 @@ platform tags, and Internal). Store “What’s New” / AMO notes are generated
 `scripts/changelog-to-store-whats-new.js` (excludes Internal; keeps untagged
 plus platform-relevant tags; strips markdown).
 
+## Unreleased
+
+### Delay Opening Websites
+
+- The delay shows once when you open a site in a tab. The site then stays open
+  for 2 minutes in that tab, or the time you set, and then the delay comes back.
+- Videos stop and typing is held while the delay shows, and the countdown waits
+  while you are in another tab.
+- Settings has defaults for the delay, its length, its message and greyscale.
+  Switch them on per site with "Use my defaults here", or for every site.
+
+### Accountability
+
+- Locking now covers every site and your defaults, except the sites on your
+  exception list.
+
+### Internal
+
+- Added tests that run the popup and page scripts in a simulated browser: run
+  `npm install` and `npm test` in `tests`.
+
 ## v6.13.1
 
 This update comes with fixes for hiding things on YouTube, which has a new menu

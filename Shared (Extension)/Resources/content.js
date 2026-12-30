@@ -1109,8 +1109,8 @@
 
         // While settings are locked a pick can't be undone, so grey Undo out.
         if (currentSiteIdentifier && extensionAlive()) {
-            chrome.storage.sync.get(`${currentSiteIdentifier}SettingsLocked`, function (result) {
-                if (result[`${currentSiteIdentifier}SettingsLocked`] !== true || !naming || naming.undo !== undo) return;
+            readSiteSettings(function (site) {
+                if (!site.locked || !naming || naming.undo !== undo) return;
                 undo.disabled = true;
                 undo.title = 'Settings are locked';
                 undo.style.opacity = '0.45';
@@ -1210,9 +1210,8 @@
     function removePick(selector) {
         if (!currentSiteIdentifier || !pickerStillWorks()) return;
         const storageKey = `${currentSiteIdentifier}CustomHiddenElements`;
-        const lockKey = `${currentSiteIdentifier}SettingsLocked`;
-        chrome.storage.sync.get([storageKey, lockKey], function (result) {
-            if (result[lockKey] === true) return;
+        chrome.storage.sync.get([storageKey, ...siteSettingKeys(currentSiteIdentifier)], function (result) {
+            if (resolveSiteSettings(result, currentSiteIdentifier, currentHostname).locked) return;
             const index = sessionHiddenSelectors.findIndex(s => selectorOf(s) === selector);
             if (index > -1) sessionHiddenSelectors.splice(index, 1);
             hiddenThisRound = Math.max(0, hiddenThisRound - 1);
@@ -1632,6 +1631,10 @@
             html.redd-focus-access-delaying body {
                 overflow: hidden !important;
             }
+            /* While we ask whether this tab still has free time (a moment). */
+            html.redd-focus-access-checking > body {
+                visibility: hidden !important;
+            }
             #${ACCESS_DELAY_OVERLAY_ID} {
                 position: fixed !important;
                 inset: 0 !important;
@@ -1692,6 +1695,53 @@
         `);
     }
 
+    // Free time: after a pause, the site stays open in this tab until
+    // freeSince + repeatSeconds, across pages. background.js keeps the start time.
+    let freeSince = 0;
+    let pauseReady = false;      // the check made when this page opened is done
+    let pauseChecking = false;
+    const heldMedia = new Set(); // videos and sound that were playing when the pause came
+
+    function hasFreeTime(since, repeatSeconds) {
+        const elapsed = Date.now() - since;
+        return since > 0 && elapsed >= 0 && elapsed < repeatSeconds * 1000;
+    }
+
+    function startFreeTime() {
+        freeSince = Date.now();
+        try {
+            chrome.runtime.sendMessage({ type: 'setPausePass', site: currentSiteIdentifier, since: freeSince }, function () { void chrome.runtime.lastError; });
+        } catch (e) { /* extension reloaded */ }
+    }
+
+    function holdMedia(el) {
+        if (!(el instanceof HTMLMediaElement) || el.paused) return;
+        el.pause();
+        heldMedia.add(el);
+    }
+
+    function resumeMedia() {
+        heldMedia.forEach(function (el) {
+            if (!el.isConnected) return;
+            const playing = el.play();
+            if (playing && playing.catch) playing.catch(function () { /* the site or browser said no */ });
+        });
+        heldMedia.clear();
+    }
+
+    // The pause can come back mid-visit, so nothing may play behind it and
+    // typing must not reach the page. Browser shortcuts still work.
+    document.addEventListener('play', function (event) {
+        if (accessDelayActive) holdMedia(event.target);
+    }, true);
+    ['keydown', 'keypress', 'keyup'].forEach(function (type) {
+        window.addEventListener(type, function (event) {
+            if (!accessDelayActive) return;
+            event.stopImmediatePropagation();
+            if (!event.ctrlKey && !event.metaKey && !event.altKey && !/^F\d+$/.test(event.key)) event.preventDefault();
+        }, true);
+    });
+
     function endAccessDelayGate() {
         if (accessDelayTimerId) {
             clearInterval(accessDelayTimerId);
@@ -1703,6 +1753,7 @@
         if (overlay) overlay.remove();
         releaseUiLayerIfEmpty();
         refreshGrayscaleFilter();
+        resumeMedia();
     }
 
     function startAccessDelayGate(seconds, message) {
@@ -1713,6 +1764,9 @@
         accessDelayActive = true;
         ensureAccessDelayCssInjected();
         document.documentElement.classList.add('redd-focus-access-delaying');
+        document.querySelectorAll('video, audio').forEach(holdMedia);
+        // Reopen our layer so that it lands above a video that is in full screen.
+        try { if (uiLayer && uiLayer.matches(':popover-open')) uiLayer.hidePopover(); } catch (e) { /* no popovers */ }
 
         const mountGate = function () {
             if (!accessDelayActive) return;
@@ -1748,11 +1802,14 @@
 
                 let countdown = countdownSeconds;
                 accessDelayTimerId = setInterval(function () {
+                    // The pause is for you: it waits while you are in another tab.
+                    if (document.visibilityState === 'hidden') return;
                     countdown -= 1;
                     if (countdown >= 0) {
                         timeEl.textContent = String(countdown);
                     } else {
                         endAccessDelayGate();
+                        startFreeTime();
                     }
                 }, 1000);
             }
@@ -1781,36 +1838,70 @@
         }
     }
 
-    function maybeStartAccessDelayFromStorage() {
-        if (!currentSiteIdentifier || accessDelayActive) return;
-        const statusKey = `${currentSiteIdentifier}AccessDelayStatus`;
-        const secondsKey = `${currentSiteIdentifier}AccessDelaySeconds`;
-        const waitTextKey = `${currentSiteIdentifier}WaitText`;
-        chrome.storage.sync.get([statusKey, secondsKey, waitTextKey, 'waitText'], function (result) {
-            let enabled = result[statusKey] === true;
-            if (Object.prototype.hasOwnProperty.call(sessionOverrides, statusKey)) {
-                enabled = sessionOverrides[statusKey] === true;
-            }
-            if (!enabled) return;
-            const seconds = result[secondsKey] !== undefined ? result[secondsKey] : 10;
-            const message = result[waitTextKey] !== undefined ? result[waitTextKey] : result.waitText;
-            startAccessDelayGate(seconds, message);
+    /** This site's settings, with any choice made for this visit only on top. */
+    function readSiteSettings(callback) {
+        chrome.storage.sync.get(siteSettingKeys(currentSiteIdentifier), function (result) {
+            callback(resolveSiteSettings(Object.assign({}, result, sessionOverrides), currentSiteIdentifier, currentHostname));
         });
     }
 
-    // Delay turned off (saved or session-only) while its countdown shows: open the
-    // page now. Lock mode stops Delay being turned off, so it is unaffected.
-    function endAccessDelayIfTurnedOff() {
-        if (!accessDelayActive || !currentSiteIdentifier) return;
-        const statusKey = `${currentSiteIdentifier}AccessDelayStatus`;
-        chrome.storage.sync.get(statusKey, function (result) {
-            let enabled = result[statusKey] === true;
-            if (Object.prototype.hasOwnProperty.call(sessionOverrides, statusKey)) {
-                enabled = sessionOverrides[statusKey] === true;
-            }
-            if (!enabled && accessDelayActive) endAccessDelayGate();
+    /**
+     * Show the pause, unless this tab still has free time on this site.
+     * When the page is opening, it stays blank until we know (a moment).
+     */
+    function checkPause(site, pageIsOpening) {
+        if (pauseChecking || accessDelayActive) return;
+        pauseChecking = true;
+        if (pageIsOpening) {
+            ensureAccessDelayCssInjected();
+            document.documentElement.classList.add('redd-focus-access-checking');
+        }
+        let answered = false;
+        const answer = function (since) {
+            if (answered) return;
+            answered = true;
+            pauseChecking = false;
+            pauseReady = true;
+            if (hasFreeTime(since, site.repeatSeconds)) freeSince = since;
+            else startAccessDelayGate(site.delaySeconds, site.message);
+            document.documentElement.classList.remove('redd-focus-access-checking');
+        };
+        setTimeout(answer, 2000, 0); // no answer: pause, as without free time
+        try {
+            chrome.runtime.sendMessage({ type: 'getPausePass', site: currentSiteIdentifier }, function (reply) {
+                if (chrome.runtime.lastError) return answer(0);
+                answer(reply && reply.since ? reply.since : 0);
+            });
+        } catch (e) {
+            answer(0);
+        }
+    }
+
+    function maybeStartAccessDelayFromStorage() {
+        if (!currentSiteIdentifier || accessDelayActive) return;
+        readSiteSettings(function (site) {
+            if (site.delayOn) checkPause(site, true);
+            else pauseReady = true;
         });
     }
+
+    /** Runs every second: brings the pause back when the free time is over, and drops it when Delay is turned off. */
+    function updatePause(site) {
+        if (!pauseReady || pauseChecking) return;
+        if (!site.delayOn) {
+            // Lock mode stops Delay being turned off, so it is unaffected.
+            if (accessDelayActive) endAccessDelayGate();
+            freeSince = 0;
+            return;
+        }
+        if (accessDelayActive || isSelecting || naming) return;
+        if (!freeSince) startFreeTime(); // Delay was turned on during this visit
+        else if (document.visibilityState !== 'hidden' && !hasFreeTime(freeSince, site.repeatSeconds)) checkPause(site, false);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && window.hasRun) applySettingsFromStorage();
+    });
 
     function resolveRedirectTarget(rawInput) {
         const raw = (rawInput || '').trim();
@@ -1991,8 +2082,6 @@
         if (!chrome.runtime?.id) // don't run if disconnected
             return;
 
-        endAccessDelayIfTurnedOff();
-
         if (currentPlatform) {
             const platformStatusKey = `${currentPlatform}Status`;
             chrome.storage.sync.get(platformStatusKey, function (platformResult) {
@@ -2124,14 +2213,10 @@
             });
 
 
-            // Check grayscale setting
-            const grayscaleStatusKey = `${currentSiteIdentifier}GrayscaleStatus`;
-            chrome.storage.sync.get(grayscaleStatusKey, function (result) {
-                let grayscaleEnabled = result[grayscaleStatusKey] === true;
-                if (Object.prototype.hasOwnProperty.call(sessionOverrides, grayscaleStatusKey)) {
-                    grayscaleEnabled = sessionOverrides[grayscaleStatusKey] === true;
-                }
-                applyGrayscaleStyle(grayscaleEnabled);
+            // Greyscale and the pause: the site's own settings, or the defaults
+            readSiteSettings(function (site) {
+                applyGrayscaleStyle(site.greyscaleOn);
+                updatePause(site);
             });
         }
     }
@@ -2156,8 +2241,7 @@
             // Check custom element changes
             if (currentSiteIdentifier) {
                 const customStorageKey = `${currentSiteIdentifier}CustomHiddenElements`;
-                const grayscaleStatusKey = `${currentSiteIdentifier}GrayscaleStatus`;
-                if (changes[customStorageKey] || changes[grayscaleStatusKey]) {
+                if (changes[customStorageKey] || siteSettingKeys(currentSiteIdentifier).some(key => changes[key])) {
                     hasRelevantChanges = true;
                 }
             }
@@ -2169,17 +2253,6 @@
             if (hasRelevantChanges) {
                 // Apply changes immediately
                 setTimeout(applySettingsFromStorage, 100);
-            }
-
-            if (currentSiteIdentifier && changes[`${currentSiteIdentifier}AccessDelayStatus`]) {
-                endAccessDelayIfTurnedOff();
-            }
-
-            if (currentSiteIdentifier) {
-                const grayscaleStatusKey = `${currentSiteIdentifier}GrayscaleStatus`;
-                if (changes[grayscaleStatusKey]) {
-                    applyGrayscaleStyle(changes[grayscaleStatusKey].newValue === true);
-                }
             }
         }
     });
@@ -2470,9 +2543,8 @@
             }
         });
 
-        const grayscaleStatusKey = `${currentSiteIdentifier}GrayscaleStatus`;
-        chrome.storage.sync.get(grayscaleStatusKey, function (result) {
-            applyGrayscaleStyle(result[grayscaleStatusKey] === true);
+        readSiteSettings(function (site) {
+            applyGrayscaleStyle(site.greyscaleOn);
         });
 
         maybeRedirectFromStorage();

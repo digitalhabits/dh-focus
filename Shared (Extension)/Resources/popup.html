@@ -638,16 +638,72 @@
                             </div>
                         </section>
 
-                        <section id="accountability-section" class="settings-section">
-                            <h4 id="accountabilityHeading" class="settings-section-heading">
-                                Accountability
-                                <span class="accountability-site-detail">
-                                    <span class="accountability-on">on</span>
-                                    <span id="currentSiteNameModal"></span>
-                                </span>
-                            </h4>
+                        <section id="defaults-section" class="settings-section">
+                            <h4 class="settings-section-heading">Defaults</h4>
                             <div class="settings-panel">
-                                <div id="modal-settings" class="settings-panel-rows">
+                                <div class="settings-panel-rows">
+                                    <div class="settings-row">
+                                        <div class="settings-row-copy">
+                                            <span class="settings-row-label" id="defaultDelayToggleLabel">Delay</span>
+                                        </div>
+                                        <div class="settings-row-control">
+                                            <label class="enforcement-switch" for="defaultDelayToggle">
+                                                <input type="checkbox" id="defaultDelayToggle" name="defaultDelayToggle" aria-labelledby="defaultDelayToggleLabel">
+                                                <span class="enforcement-slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="settings-row">
+                                        <label for="defaultDelaySeconds" class="settings-row-label">Delay by (seconds)</label>
+                                        <div class="settings-row-control">
+                                            <input type="number" id="defaultDelaySeconds" name="defaultDelaySeconds" value="10" min="5" inputmode="numeric" pattern="[0-9]*"
+                                                max="600" class="settings-number-input compact-seconds-input">
+                                        </div>
+                                    </div>
+                                    <div class="settings-row">
+                                        <label for="defaultRepeatSeconds" class="settings-row-label">Then again after (seconds)</label>
+                                        <div class="settings-row-control">
+                                            <input type="number" id="defaultRepeatSeconds" name="defaultRepeatSeconds" value="120" min="10" inputmode="numeric" pattern="[0-9]*"
+                                                max="86400" class="settings-number-input compact-seconds-input repeat-seconds-input">
+                                        </div>
+                                    </div>
+                                    <div class="settings-row">
+                                        <div class="settings-row-copy">
+                                            <span class="settings-row-label" id="defaultGreyscaleToggleLabel">Greyscale</span>
+                                        </div>
+                                        <div class="settings-row-control">
+                                            <label class="enforcement-switch" for="defaultGreyscaleToggle">
+                                                <input type="checkbox" id="defaultGreyscaleToggle" name="defaultGreyscaleToggle" aria-labelledby="defaultGreyscaleToggleLabel">
+                                                <span class="enforcement-slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="settings-row settings-row-multiline">
+                                        <label for="defaultMessage" class="settings-row-label">Unlock / delay message</label>
+                                        <textarea id="defaultMessage" name="defaultMessage" rows="2"
+                                            class="settings-text-input settings-textarea"
+                                            placeholder="What's your intention?"></textarea>
+                                    </div>
+                                    <div class="settings-row">
+                                        <div class="settings-row-copy">
+                                            <span class="settings-row-label" id="defaultsEverywhereToggleLabel">Use on every site</span>
+                                            <span class="settings-row-hint">Off: only where you switch on "Use my defaults here"</span>
+                                        </div>
+                                        <div class="settings-row-control">
+                                            <label class="enforcement-switch" for="defaultsEverywhereToggle">
+                                                <input type="checkbox" id="defaultsEverywhereToggle" name="defaultsEverywhereToggle" aria-labelledby="defaultsEverywhereToggleLabel">
+                                                <span class="enforcement-slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="accountability-section" class="settings-section">
+                            <h4 class="settings-section-heading">Lock (every site)</h4>
+                            <div class="settings-panel">
+                                <div class="settings-panel-rows">
                                     <div class="settings-row">
                                         <label for="waitTime" class="settings-row-label">Unlock wait (seconds)</label>
                                         <div class="settings-row-control">
@@ -655,6 +711,29 @@
                                                 max="600" class="settings-number-input compact-seconds-input">
                                         </div>
                                     </div>
+                                    <div class="settings-row settings-row-multiline">
+                                        <div class="settings-row-copy">
+                                            <label for="exceptionSites" class="settings-row-label">Exceptions</label>
+                                            <span class="settings-row-hint">No lock and no defaults on these sites. One per line.</span>
+                                        </div>
+                                        <textarea id="exceptionSites" name="exceptionSites" rows="3" spellcheck="false" autocapitalize="off"
+                                            class="settings-text-input settings-textarea" placeholder="example.com"></textarea>
+                                        <button type="button" id="addExceptionButton" class="add-exception-btn">Add this site</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="site-section" class="settings-section">
+                            <h4 id="accountabilityHeading" class="settings-section-heading">
+                                Only
+                                <span class="accountability-site-detail">
+                                    <span class="accountability-on">on</span>
+                                    <span id="currentSiteNameModal"></span>
+                                </span>
+                            </h4>
+                            <div class="settings-panel">
+                                <div id="modal-settings" class="settings-panel-rows">
                                     <div class="settings-row settings-row-multiline">
                                         <label for="waitText" class="settings-row-label">Unlock / delay message</label>
                                         <textarea id="waitText" name="waitText" rows="2"
