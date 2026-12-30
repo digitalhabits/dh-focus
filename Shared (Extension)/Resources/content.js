@@ -1671,22 +1671,45 @@
                 max-width: min(92vw, 84rem) !important;
                 box-sizing: border-box !important;
                 color: ${REDD.body} !important;
-                font-size: clamp(2.25rem, 6.5vw, 3.5rem) !important;
-                font-style: italic !important;
-                font-weight: 400 !important;
+                font-size: calc(clamp(2.25rem, 6.5vw, 3.5rem) * var(--focus-message-scale, 1)) !important;
+                font-style: var(--focus-message-style, italic) !important;
+                font-weight: var(--focus-message-weight, 400) !important;
                 line-height: 140% !important;
                 text-align: center !important;
                 white-space: pre-wrap !important;
                 overflow-wrap: break-word !important;
                 word-wrap: break-word !important;
+                /* A long or large message scrolls, so the countdown stays in view. */
+                flex: 0 1 auto !important;
+                min-height: 1.4em !important;
+                overflow-y: auto !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID}.has-message-font .redd-focus-access-delay-message {
+                font-family: var(--focus-message-font) !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID} .redd-focus-preview-hint {
+                position: absolute !important;
+                top: 16px !important;
+                left: 16px !important;
+                right: 16px !important;
+                margin: 0 !important;
+                color: ${REDD.muted} !important;
+                font-size: 16px !important;
+                line-height: 1.4 !important;
+                text-align: center !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID}.is-preview {
+                cursor: pointer !important;
             }
             #${ACCESS_DELAY_OVERLAY_ID} img {
+                flex: none !important;
                 width: min(40vw, 180px) !important;
                 height: auto !important;
                 margin: 40px 0 !important;
                 animation: redd-focus-access-breathe 6s ease-in-out infinite;
             }
             #${ACCESS_DELAY_OVERLAY_ID} .redd-focus-access-delay-time {
+                flex: none !important;
                 margin: 0 !important;
                 color: ${REDD.muted} !important;
                 font-size: 1.5em !important;
@@ -1699,6 +1722,7 @@
             #${ACCESS_DELAY_OVERLAY_ID}.is-dark .redd-focus-access-delay-message {
                 color: ${REDD.dark.delayText} !important;
             }
+            #${ACCESS_DELAY_OVERLAY_ID}.is-dark .redd-focus-preview-hint,
             #${ACCESS_DELAY_OVERLAY_ID}.is-dark .redd-focus-access-delay-time {
                 color: ${REDD.dark.delayMuted} !important;
             }
@@ -1760,7 +1784,8 @@
     }, true);
     ['keydown', 'keypress', 'keyup'].forEach(function (type) {
         window.addEventListener(type, function (event) {
-            if (!accessDelayActive) return;
+            if (!accessDelayActive && !previewShowing) return;
+            if (previewShowing && type === 'keydown' && event.key === 'Escape') closeDelayPreview();
             event.stopImmediatePropagation();
             if (!event.ctrlKey && !event.metaKey && !event.altKey && !/^F\d+$/.test(event.key)) event.preventDefault();
         }, true);
@@ -1780,52 +1805,100 @@
         resumeMedia();
     }
 
-    function startAccessDelayGate(seconds, message) {
-        const countdownSeconds = Math.max(5, Math.min(600, parseInt(seconds, 10) || 10));
-        const trimmed = typeof message === 'string' ? message.trim() : '';
-        const delayMessage = trimmed || "What's your intention?";
+    const delayMessageFor = site => site.message.trim() || "What's your intention?";
+    const delaySecondsFor = site => Math.max(5, Math.min(600, site.delaySeconds));
+
+    /** Put the delay screen on the page: the message, the picture and the seconds. */
+    function mountDelayScreen(site, label) {
+        // Reopen our layer so that it lands above a video that is in full screen.
+        try { if (uiLayer && uiLayer.matches(':popover-open')) uiLayer.hidePopover(); } catch (e) { /* no popovers */ }
+        const overlay = document.createElement('div');
+        overlay.id = ACCESS_DELAY_OVERLAY_ID;
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-live', 'polite');
+        overlay.setAttribute('aria-label', label);
+        styleMessage(overlay, site);
+
+        const messageEl = document.createElement('p');
+        messageEl.className = 'redd-focus-access-delay-message';
+        messageEl.textContent = delayMessageFor(site);
+        overlay.appendChild(messageEl);
+
+        const img = document.createElement('img');
+        img.src = chrome.runtime.getURL('images/calm.svg');
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        overlay.appendChild(img);
+
+        const timeEl = document.createElement('p');
+        timeEl.className = 'redd-focus-access-delay-time';
+        timeEl.textContent = String(delaySecondsFor(site));
+        overlay.appendChild(timeEl);
+
+        (getUiLayer() || document.body || document.documentElement).appendChild(overlay);
+        paintDelayScreen();
+        refreshGrayscaleFilter();
+        requestAnimationFrame(function () {
+            overlay.classList.add('show');
+        });
+        return overlay;
+    }
+
+    /*
+     * Preview, from Settings in the popup: the delay screen as it looks now. It
+     * is only a picture of it. It does not count down, start or use free time,
+     * or stop videos, and a real delay replaces it.
+     */
+    let previewShowing = false;
+
+    function showDelayPreview(site) {
         if (accessDelayActive) return;
+        closeDelayPreview();
+        ensureAccessDelayCssInjected();
+        previewShowing = true;
+        const overlay = mountDelayScreen(site, 'Preview of the delay screen');
+        overlay.classList.add('is-preview');
+        const hint = document.createElement('p');
+        hint.className = 'redd-focus-preview-hint';
+        hint.textContent = 'Preview. Click anywhere or press Esc to close.';
+        overlay.appendChild(hint);
+        overlay.addEventListener('click', closeDelayPreview);
+    }
+
+    function closeDelayPreview() {
+        if (!previewShowing) return;
+        previewShowing = false;
+        const overlay = document.getElementById(ACCESS_DELAY_OVERLAY_ID);
+        if (overlay) overlay.remove();
+        releaseUiLayerIfEmpty();
+        refreshGrayscaleFilter();
+    }
+
+    /** Settings changed while the screen shows: follow them. The words of a real delay stay as they were. */
+    function updateDelayScreen(site) {
+        const overlay = document.getElementById(ACCESS_DELAY_OVERLAY_ID);
+        if (!overlay) return;
+        styleMessage(overlay, site);
+        if (!previewShowing) return;
+        overlay.querySelector('.redd-focus-access-delay-message').textContent = delayMessageFor(site);
+        overlay.querySelector('.redd-focus-access-delay-time').textContent = String(delaySecondsFor(site));
+    }
+
+    function startAccessDelayGate(site) {
+        if (accessDelayActive) return;
+        closeDelayPreview();
         accessDelayActive = true;
         ensureAccessDelayCssInjected();
         document.documentElement.classList.add('redd-focus-access-delaying');
         document.querySelectorAll('video, audio').forEach(holdMedia);
-        // Reopen our layer so that it lands above a video that is in full screen.
-        try { if (uiLayer && uiLayer.matches(':popover-open')) uiLayer.hidePopover(); } catch (e) { /* no popovers */ }
 
         const mountGate = function () {
             if (!accessDelayActive) return;
-            let overlay = document.getElementById(ACCESS_DELAY_OVERLAY_ID);
-            if (!overlay) {
-                overlay = document.createElement('div');
-                overlay.id = ACCESS_DELAY_OVERLAY_ID;
-                overlay.setAttribute('role', 'dialog');
-                overlay.setAttribute('aria-live', 'polite');
-                overlay.setAttribute('aria-label', 'Opening site after a short delay');
+            if (!document.getElementById(ACCESS_DELAY_OVERLAY_ID)) {
+                const timeEl = mountDelayScreen(site, 'Opening site after a short delay')
+                    .querySelector('.redd-focus-access-delay-time');
 
-                const messageEl = document.createElement('p');
-                messageEl.className = 'redd-focus-access-delay-message';
-                messageEl.textContent = delayMessage;
-                overlay.appendChild(messageEl);
-
-                const img = document.createElement('img');
-                img.src = chrome.runtime.getURL('images/calm.svg');
-                img.alt = '';
-                img.setAttribute('aria-hidden', 'true');
-
-                const timeEl = document.createElement('p');
-                timeEl.className = 'redd-focus-access-delay-time';
-                timeEl.textContent = String(countdownSeconds);
-
-                overlay.appendChild(img);
-                overlay.appendChild(timeEl);
-                (getUiLayer() || document.body || document.documentElement).appendChild(overlay);
-                paintDelayScreen();
-                refreshGrayscaleFilter();
-                requestAnimationFrame(function () {
-                    overlay.classList.add('show');
-                });
-
-                let countdown = countdownSeconds;
+                let countdown = delaySecondsFor(site);
                 accessDelayTimerId = setInterval(function () {
                     // The pause is for you: it waits while you are in another tab.
                     if (document.visibilityState === 'hidden') return;
@@ -1888,7 +1961,7 @@
             pauseChecking = false;
             pauseReady = true;
             if (hasFreeTime(since, site.repeatSeconds)) freeSince = since;
-            else startAccessDelayGate(site.delaySeconds, site.message);
+            else startAccessDelayGate(site);
             document.documentElement.classList.remove('redd-focus-access-checking');
         };
         setTimeout(answer, 2000, 0); // no answer: pause, as without free time
@@ -2242,6 +2315,7 @@
             readSiteSettings(function (site) {
                 applyGrayscaleStyle(site.greyscaleOn);
                 updatePause(site);
+                updateDelayScreen(site);
             });
         }
     }
@@ -2359,6 +2433,17 @@
                 applyGrayscaleStyle(message.value === true);
             }
             setTimeout(applySettingsFromStorage, 50);
+        } else if (message.type === 'previewDelay') {
+            if (!message.show || accessDelayActive) {
+                closeDelayPreview();
+                sendResponse({ showing: false, delayIsOn: accessDelayActive });
+                return;
+            }
+            readSiteSettings(function (site) {
+                showDelayPreview(site);
+                sendResponse({ showing: previewShowing, delayIsOn: accessDelayActive });
+            });
+            return true; // async response
         } else if (message.type === 'setGrayscale') {
             applyGrayscaleStyle(message.enabled === true);
             sendResponse({ success: true });

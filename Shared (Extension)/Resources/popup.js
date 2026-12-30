@@ -549,6 +549,10 @@ document.addEventListener('DOMContentLoaded', function () {
             setValue('defaultDelaySeconds', clampSecondsField(site.defaultDelaySeconds));
             setValue('defaultRepeatSeconds', site.defaultRepeatSeconds);
             setValue('defaultMessage', unlockWaitTextForInput(stored.waitText));
+            setValue('messageSize', site.messageSize);
+            setValue('messageFont', site.messageFont);
+            setChecked('messageItalicToggle', site.messageItalic);
+            setChecked('messageBoldToggle', site.messageBold);
             setValue('waitTime', unlockWaitTime);
             setValue('exceptionSites', (Array.isArray(stored.exceptionSites) ? stored.exceptionSites : []).join('\n'));
 
@@ -558,6 +562,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const messageBox = byId('delay-message');
             const countdownBox = byId('delay-time');
+            if (messageBox) styleMessage(messageBox, site);
             // Not while someone is waiting to unlock.
             if (byId('delay-content') && byId('delay-content').style.display === 'none') {
                 if (messageBox) messageBox.innerText = unlockWaitText;
@@ -681,6 +686,23 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             }
 
+            // How the message looks is no way around the lock, so it can change while locked.
+            [['messageSize', 'medium'], ['messageFont', 'standard']].forEach(function ([key, original]) {
+                const select = byId(key);
+                if (!select) return;
+                select.addEventListener('change', function () {
+                    saveSetting(key, select.value === original ? undefined : select.value, () => refreshSiteSettings());
+                });
+            });
+            [['messageItalic', true], ['messageBold', false]].forEach(function ([key, original]) {
+                const toggle = byId(key + 'Toggle');
+                if (!toggle) return;
+                toggle.addEventListener('change', function () {
+                    saveSetting(key, toggle.checked === original ? undefined : toggle.checked, () => refreshSiteSettings());
+                });
+            });
+            setupDelayPreview();
+
             const exceptions = byId('exceptionSites');
             const saveExceptions = function (text) {
                 if (isLockOn) return;
@@ -702,6 +724,25 @@ document.addEventListener('DOMContentLoaded', function () {
                     saveExceptions(exceptions.value + '\n' + currentPageHostname);
                 });
             }
+        }
+
+        /** Preview the delay screen on the page behind the popup. It follows changes made here while it shows. */
+        function setupDelayPreview() {
+            const button = document.getElementById('previewDelayButton');
+            if (!button) return;
+            let showing = false;
+            button.addEventListener('click', function () {
+                chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+                    if (!tabs || !tabs[0]) return;
+                    chrome.tabs.sendMessage(tabs[0].id, { type: 'previewDelay', show: !showing }, function (response) {
+                        const failed = !!chrome.runtime.lastError || !response;
+                        showing = !failed && response.showing === true;
+                        button.textContent = showing ? 'Close preview' : 'Preview';
+                        if (failed) showToast('The preview can\'t show on this page. Reload it, or try another website.');
+                        else if (response.delayIsOn) showToast('The delay is showing on this page right now, so you can see it there.');
+                    });
+                });
+            });
         }
 
         function setupUnlockSettings(siteIdentifier) {

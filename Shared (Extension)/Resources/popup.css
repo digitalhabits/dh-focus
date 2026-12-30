@@ -1063,10 +1063,19 @@ select.shadcn-input {
 }
 
 #delay-message {
-    font-size: var(--unlock-wait-message-font-size);
+    font-size: calc(var(--unlock-wait-message-font-size) * var(--focus-message-scale, 1));
     line-height: 140%;
-    font-style: italic;
+    font-style: var(--focus-message-style, italic);
+    font-weight: var(--focus-message-weight, 400);
     margin: 20px 20px 10px 20px;
+    /* A long or large message scrolls, so the countdown under it stays in view. */
+    max-height: calc(var(--popup-max-height) - 420px);
+    overflow-y: auto;
+    overflow-wrap: break-word;
+}
+
+#delay-message.has-message-font {
+    font-family: var(--focus-message-font);
 }
 
 .delay-time-wrapper {
@@ -4532,7 +4541,13 @@ body.manual-css-enabled .custom-section .hide-distractions-title {
     max-width: 64px;
 }
 
-.add-exception-btn {
+/* A real select: hide the browser's own arrow, as the style draws one. */
+#faq-dropdown select.settings-select-trigger {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.settings-action-btn {
     justify-self: start;
     max-width: 100%;
     padding: 6px 14px;
@@ -4546,16 +4561,16 @@ body.manual-css-enabled .custom-section .hide-distractions-title {
     cursor: pointer;
 }
 
-.add-exception-btn:hover:not(:disabled) {
+.settings-action-btn:hover:not(:disabled) {
     border-color: var(--border-hover);
 }
 
-.add-exception-btn:focus-visible {
+.settings-action-btn:focus-visible {
     outline: 2px solid var(--border-focus);
     outline-offset: 2px;
 }
 
-.add-exception-btn:disabled {
+.settings-action-btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
 }

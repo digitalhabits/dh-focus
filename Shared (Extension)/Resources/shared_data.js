@@ -54,6 +54,8 @@ const elementsThatCanBeHidden = [
 //   defaultDelaySeconds                 how long the pause lasts
 //   defaultRepeatSeconds                free time before the pause returns
 //   waitText                            message on the pause and unlock screens
+//   messageSize, messageFont,           how that message looks (MESSAGE_SIZES, MESSAGE_FONTS);
+//   messageItalic, messageBold          italic unless it is false, bold only if it is true
 //   defaultsEverywhere                  true: every site uses the defaults
 //                                       otherwise: only sites switched on in the popup
 //   exceptionSites                      sites with no defaults and no lock
@@ -67,9 +69,18 @@ const FALLBACK_UNLOCK_SECONDS = 10;
 const REPEAT_SECONDS_MIN = 10;
 const REPEAT_SECONDS_MAX = 86400;
 
+// The first of each is the original look. Only fonts that computers already have.
+const MESSAGE_SIZES = { medium: 1, small: 0.7, large: 1.35, xlarge: 1.7 };
+const MESSAGE_FONTS = {
+    standard: "",
+    serif: 'Georgia, "Noto Serif", "DejaVu Serif", "Liberation Serif", serif',
+    typewriter: '"Courier New", "Liberation Mono", "Noto Sans Mono", "DejaVu Sans Mono", monospace'
+};
+
 const CENTRAL_SETTING_KEYS = [
     "defaultDelayOn", "defaultGreyscaleOn", "defaultDelaySeconds", "defaultRepeatSeconds",
-    "defaultsEverywhere", "exceptionSites", "allSettingsLocked", "waitText", "waitTime"
+    "defaultsEverywhere", "exceptionSites", "allSettingsLocked", "waitText", "waitTime",
+    "messageSize", "messageFont", "messageItalic", "messageBold"
 ];
 const SITE_SETTING_SUFFIXES = [
     "UseDefaults", "AccessDelayStatus", "AccessDelaySeconds", "AccessDelayRepeatSeconds",
@@ -102,6 +113,15 @@ function isExceptionSite(exceptions, siteId, hostname) {
         site && (host === site || host.endsWith("." + site) || siblings.includes(site)));
 }
 
+/** Give a message its chosen look; the rules in content.js and popup.css read these. */
+function styleMessage(el, site) {
+    el.style.setProperty("--focus-message-scale", String(MESSAGE_SIZES[site.messageSize]));
+    el.style.setProperty("--focus-message-font", MESSAGE_FONTS[site.messageFont] || "inherit");
+    el.style.setProperty("--focus-message-style", site.messageItalic ? "italic" : "normal");
+    el.style.setProperty("--focus-message-weight", site.messageBold ? "700" : "400");
+    el.classList.toggle("has-message-font", site.messageFont !== "standard");
+}
+
 /** What applies on one site, from stored values: its own settings first, then the defaults. */
 function resolveSiteSettings(stored, siteId, hostname) {
     const own = suffix => stored[siteId + suffix];
@@ -131,6 +151,10 @@ function resolveSiteSettings(stored, siteId, hostname) {
         defaultDelaySeconds: seconds([stored.defaultDelaySeconds], FALLBACK_DELAY_SECONDS),
         defaultRepeatSeconds: seconds([stored.defaultRepeatSeconds], FALLBACK_REPEAT_SECONDS),
         message: text([own("WaitText"), stored.waitText]),
+        messageSize: Object.hasOwn(MESSAGE_SIZES, stored.messageSize) ? stored.messageSize : "medium",
+        messageFont: Object.hasOwn(MESSAGE_FONTS, stored.messageFont) ? stored.messageFont : "standard",
+        messageItalic: stored.messageItalic !== false,
+        messageBold: stored.messageBold === true,
         unlockSeconds: seconds([stored.waitTime, own("WaitTime")], FALLBACK_UNLOCK_SECONDS),
         lockOn,                         // the lock itself (defaults and exceptions can't change)
         locked: lockOn && !isException  // the lock on this site
