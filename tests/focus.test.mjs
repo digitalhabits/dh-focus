@@ -317,3 +317,12 @@ test('delay screen: light or dark grey, by the theme in Settings', async () => {
     assert.equal(look(t).background, DARK, 'and when the delay comes back');
     clean(b);
 });
+
+test('custom label: Settings shows it, and the version number is unchanged', async () => {
+    const b = new Browser({});
+    await b.open('https://example.com/');
+    const p = await b.popup();
+    assert.equal(p.el('settings-app-version').textContent, 'Version 6.13.1 custom');
+    assert.equal(p.window.chrome.runtime.getManifest().version, '6.13.1');
+    clean(b);
+});

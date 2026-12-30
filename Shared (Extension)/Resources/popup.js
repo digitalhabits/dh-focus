@@ -3485,7 +3485,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const versionEl = document.getElementById('settings-app-version');
             if (versionEl && chrome.runtime.getManifest) {
-                versionEl.textContent = 'Version ' + chrome.runtime.getManifest().version;
+                const manifest = chrome.runtime.getManifest();
+                versionEl.textContent = 'Version ' + (manifest.version_name || manifest.version);
             }
 
             // Toggle FAQ dropdown and overlay visibility
