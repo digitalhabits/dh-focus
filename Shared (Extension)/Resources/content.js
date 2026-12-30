@@ -19,6 +19,10 @@
             border: 'rgba(51, 65, 85, 0.8)',
             teal: '#3dbfb0',
             tealHover: '#2a9d8f',
+            // The delay screen fills the window: a dark grey, softer than black.
+            delayBg: '#3a3d41',
+            delayText: '#f1f0ec',
+            delayMuted: '#b9bfc4',
             selectorTipBg: 'rgba(15, 23, 42, 0.98)',
         },
     };
@@ -189,6 +193,7 @@
             }
             // The naming card is the one piece of picker UI that follows the theme.
             if (naming) paintNamingCard();
+            paintDelayScreen();
         });
     }
 
@@ -1688,11 +1693,30 @@
                 font-weight: 600 !important;
                 line-height: 1.2 !important;
             }
+            #${ACCESS_DELAY_OVERLAY_ID}.is-dark {
+                background: ${REDD.dark.delayBg} !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID}.is-dark .redd-focus-access-delay-message {
+                color: ${REDD.dark.delayText} !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID}.is-dark .redd-focus-access-delay-time {
+                color: ${REDD.dark.delayMuted} !important;
+            }
+            /* The picture is drawn in black. */
+            #${ACCESS_DELAY_OVERLAY_ID}.is-dark img {
+                filter: invert(0.92) !important;
+            }
             @keyframes redd-focus-access-breathe {
                 0%, 100% { transform: scale(1); }
                 50% { transform: scale(1.1); }
             }
         `);
+    }
+
+    /** The delay screen follows the theme chosen in Settings (Auto follows the system). */
+    function paintDelayScreen() {
+        const overlay = document.getElementById(ACCESS_DELAY_OVERLAY_ID);
+        if (overlay) overlay.classList.toggle('is-dark', currentTheme === 'dark');
     }
 
     // Free time: after a pause, the site stays open in this tab until
@@ -1795,6 +1819,7 @@
                 overlay.appendChild(img);
                 overlay.appendChild(timeEl);
                 (getUiLayer() || document.body || document.documentElement).appendChild(overlay);
+                paintDelayScreen();
                 refreshGrayscaleFilter();
                 requestAnimationFrame(function () {
                     overlay.classList.add('show');

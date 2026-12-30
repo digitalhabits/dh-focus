@@ -16,6 +16,7 @@ plus platform-relevant tags; strips markdown).
   for 2 minutes in that tab, or the time you set, and then the delay comes back.
 - Videos stop and typing is held while the delay shows, and the countdown waits
   while you are in another tab.
+- The delay screen has a dark grey version that follows the theme in Settings.
 - Settings has defaults for the delay, its length, its message and greyscale.
   Switch them on per site with "Use my defaults here", or for every site.
 
