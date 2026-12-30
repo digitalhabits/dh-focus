@@ -2574,7 +2574,7 @@ footer .friction-customisation {
 }
 
 /* Rows with a list or a button need more room than those with a switch. */
-#faq-dropdown .settings-row:has(select, .settings-action-btn) {
+#faq-dropdown .settings-row:has(.settings-select-trigger, .settings-action-btn) {
     --settings-control-width: 124px;
 }
 
@@ -2667,8 +2667,7 @@ footer .friction-customisation {
     width: 100%;
 }
 
-#faq-dropdown .settings-row-control .theme-select-root,
-#faq-dropdown .settings-row-control .settings-select-trigger {
+#faq-dropdown .settings-row-control .theme-select-root {
     width: auto;
     max-width: 100%;
 }
@@ -2751,12 +2750,16 @@ footer .friction-customisation {
 #faq-dropdown .settings-select-trigger {
     display: inline-flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
+    text-align: center;
+    /* Safari centres a select only with this one. */
+    text-align-last: center;
     margin: 0;
-    width: auto;
+    /* One size for every menu, with room for a word like "Comfortable" beside the arrow. */
+    width: 120px;
     max-width: 100%;
     cursor: pointer;
-    padding: 8px 28px 8px 10px;
+    padding: 8px 18px 8px 10px;
     font-size: 15px;
     line-height: 1.25;
     overflow: hidden;
@@ -2764,8 +2767,7 @@ footer .friction-customisation {
     white-space: nowrap;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23696977' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 10px center;
-    text-align: left;
+    background-position: right 5px center;
 }
 
 .dark-mode #faq-dropdown .settings-select-trigger {
@@ -2778,6 +2780,7 @@ footer .friction-customisation {
 }
 
 #faq-dropdown .theme-select-option {
+    text-align: center;
     font-size: 15px;
     line-height: 1.3;
     padding: 8px 10px;
@@ -3604,14 +3607,14 @@ footer .friction-customisation {
     display: none;
 }
 
-/* Shared compact seconds field (unlock wait + site access delay) */
+/* Shared compact seconds field: the same size wherever a number is set */
 .compact-seconds-input,
 #faq-dropdown #waitTime.compact-seconds-input {
     box-sizing: border-box;
-    /* border-box width = 6px pad + 32px for 3 digits + 6px pad + 2px border */
-    width: 46px;
-    min-width: 46px;
-    max-width: 46px;
+    /* border-box width = 6px pad + 50px for 5 digits (a day in seconds) + 6px pad + 2px border */
+    width: 64px;
+    min-width: 64px;
+    max-width: 64px;
     padding: 6px;
     border: 1px solid var(--border-input);
     border-radius: 6px;
@@ -3620,7 +3623,7 @@ footer .friction-customisation {
     font-size: 16px;
     font-family: inherit;
     line-height: 16px;
-    text-align: left;
+    text-align: center;
     -moz-appearance: textfield;
     appearance: textfield;
 }
@@ -4549,14 +4552,6 @@ body.manual-css-enabled .custom-section .hide-distractions-title {
 
 .feature-panel-line + .feature-panel-line {
     margin-top: 8px;
-}
-
-/* Room for five digits (up to a day in seconds). */
-.compact-seconds-input.access-delay-repeat-input,
-#faq-dropdown .compact-seconds-input.repeat-seconds-input {
-    width: 64px;
-    min-width: 64px;
-    max-width: 64px;
 }
 
 /* A real select: hide the browser's own arrow, as the style draws one. */
