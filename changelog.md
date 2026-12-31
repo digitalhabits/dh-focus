@@ -8,6 +8,22 @@ platform tags, and Internal). Store “What’s New” / AMO notes are generated
 `scripts/changelog-to-store-whats-new.js` (excludes Internal; keeps untagged
 plus platform-relevant tags; strips markdown).
 
+## v6.13.2
+
+This update comes with a fix for hiding the newsfeed on Facebook on phones.
+
+### Hide Distracting Elements
+
+- [ios] Hiding the newsfeed on Facebook on iPhone no longer hides the posts on
+  profile pages.
+- [firefox] Hiding the newsfeed on Facebook on Android phones no longer hides
+  the posts on profile pages.
+
+### Internal
+
+- The store screenshots have a calmer look, and there are promo tiles for the
+  Chrome Web Store.
+
 ## v6.13.1
 
 This update comes with fixes for hiding things on YouTube, which has a new menu
