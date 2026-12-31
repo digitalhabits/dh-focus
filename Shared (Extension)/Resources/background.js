@@ -16,6 +16,11 @@
 // `blocks` is optional — older native-host builds that omit it still work,
 // the blocked page just falls back to a generic card without metadata.
 
+// New installs unlock with random words; existing ones keep the countdown.
+chrome.runtime.onInstalled.addListener(function (details) {
+    if (details.reason === 'install') chrome.storage.local.set({ unlockWithWordsByDefault: true });
+});
+
 const NATIVE_HOST = "com.ulriklyngs.mindshield";
 let blocklist = [];
 let activeBlocks = [];
