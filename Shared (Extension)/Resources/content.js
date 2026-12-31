@@ -2094,6 +2094,11 @@
                                                 cssToApply = cssSelectors[item + "CssOn"];
                                                 lastAppliedSettings[item] = "visible";
                                             }
+                                        } else if (item === "facebookFeed" && statusValue === true) {
+                                            // The phone rule goes by position, so it only fits the home page; elsewhere it hid people's own posts.
+                                            let isHomePage = /^\/(?:home\.php)?$/.test(window.location.pathname);
+                                            cssToApply = cssSelectors[item + (isHomePage ? "CssOff" : "CssAway")];
+                                            lastAppliedSettings[item] = isHomePage ? "hidden" : "away";
                                         } else {
                                             cssToApply = (statusValue === true) ? cssSelectors[item + "CssOff"] : cssSelectors[item + "CssOn"];
                                             lastAppliedSettings[item] = statusValue === true ? "hidden" : "visible";
@@ -2443,6 +2448,11 @@
                                     cssToApply = cssSelectors[item + "CssOn"];
                                     lastAppliedSettings[item] = "visible";
                                 }
+                            } else if (item === "facebookFeed" && statusValue === true) {
+                                // The phone rule goes by position, so it only fits the home page; elsewhere it hid people's own posts.
+                                let isHomePage = /^\/(?:home\.php)?$/.test(window.location.pathname);
+                                cssToApply = cssSelectors[item + (isHomePage ? "CssOff" : "CssAway")];
+                                lastAppliedSettings[item] = isHomePage ? "hidden" : "away";
                             } else {
                                 cssToApply = (statusValue === true) ? cssSelectors[item + "CssOff"] : cssSelectors[item + "CssOn"];
                                 lastAppliedSettings[item] = statusValue === true ? "hidden" : "visible";

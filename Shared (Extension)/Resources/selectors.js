@@ -60,6 +60,8 @@ const cssSelectors = {
     facebookSuggestedGroupsCssOn: '',
     facebookSuggestedGroupsCssOff: '/* feed card of suggested groups: its "See more groups" link */ div[data-virtualized]:not(:has(div[data-virtualized])):has(a[href="/groups/discover/"]) { display: none !important; }',
     facebookFeedCssOn: '#ssrb_feed_start + div, div.x1hc1fzr.x1unhpq9.x6o7n8i { visibility: visible !important; } #screen-root div > div[data-mcomponent="MContainer"] > div.m.displayed:nth-child(n+6) { display: block !important; }',
+    /* Away from the home page: hidden as below on a computer, but shown on a phone (style.css hides it at first), as the phone rule would also hide the posts on profiles */
+    facebookFeedCssAway: '#ssrb_feed_start + div, div.x1hc1fzr.x1unhpq9.x6o7n8i { visibility: hidden !important; } #screen-root div > div[data-mcomponent="MContainer"] > div.m.displayed:nth-child(n+6) { display: block !important; }',
     facebookFeedCssOff: '#ssrb_feed_start + div, div.x1hc1fzr.x1unhpq9.x6o7n8i { visibility: hidden !important; } #screen-root div:not([data-adjust-on-keyboard-shown="true"]) > div[data-mcomponent="MContainer"] > div.m.displayed:nth-child(n+7), #screen-root div[data-mcomponent="MContainer"] div[data-mcomponent="MContainer"]:has(div[data-testid^="post-profile"]) { display: none !important; }',
     facebookContactsCssOn: '',
     facebookContactsCssOff: 'div[role="complementary"] div[data-visualcompletion="ignore-dynamic"]:has([data-focus-target="right_rail"]) { display: none !important; }',
