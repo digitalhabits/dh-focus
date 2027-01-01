@@ -67,14 +67,14 @@
             title: name => `What should ${name} hide?`, noName: 'this class',
             lead: 'This is how students will see this website. Your personal Focus settings don’t change.',
             pickHint: 'Click “Pick…”, then click what students shouldn’t see.',
-            save: 'Save to the class', cancel: 'Cancel', fold: 'Fold away', unfold: 'Show choices', saving: 'Saving…',
+            save: name => (name ? `Save to ${name}` : 'Save to the class'), cancel: 'Cancel', fold: 'Fold away', unfold: 'Show choices', saving: 'Saving…',
             failed: 'That didn’t save. Is the classroom still open in your other tab?',
         },
         da: {
             title: name => `Hvad skal ${name} skjule?`, noName: 'klassen',
             lead: 'Sådan kommer eleverne til at se denne hjemmeside. Dine personlige indstillinger i Focus ændres ikke.',
             pickHint: 'Klik på “Vælg …”, og klik så på det, eleverne ikke skal se.',
-            save: 'Gem til klassen', cancel: 'Annullér', fold: 'Fold sammen', unfold: 'Vis valg', saving: 'Gemmer …',
+            save: name => (name ? `Gem i ${name}` : 'Gem til klassen'), cancel: 'Annullér', fold: 'Fold sammen', unfold: 'Vis valg', saving: 'Gemmer …',
             failed: 'Det blev ikke gemt. Er klasseværelset stadig åbent i din anden fane?',
         },
     };
@@ -119,7 +119,8 @@
         .buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid #d2d4d0; }
         button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid #1b3d4a; background: #fff; color: #1b3d4a; cursor: pointer; }
         button.pick { border-color: #d2d4d0; }
-        button.save { background: #005d53; border-color: #005d53; color: #fff; }
+        button.save { background: #005d53; border-color: #005d53; color: #fff; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        button.cancel { flex: none; }
         button:disabled { opacity: .6; cursor: default; }
         .error { margin: 0; padding: 0 16px 14px; color: #8f3424; font-weight: 600; }
         .error:empty { display: none; }`;
@@ -180,7 +181,7 @@
         const error = make('p', { className: 'error' });
         error.setAttribute('role', 'alert');
         const pick = make('button', { type: 'button', className: 'pick', textContent: tr('Pick…') });
-        const save = make('button', { type: 'button', className: 'save', textContent: t.save });
+        const save = make('button', { type: 'button', className: 'save', textContent: t.save(setup.name) });
         const cancel = make('button', { type: 'button', className: 'cancel', textContent: t.cancel });
         // Out of the way of what is at the bottom of the page.
         const fold = make('button', { type: 'button', className: 'fold', textContent: t.fold });
@@ -253,7 +254,7 @@
             // On success the tab closes and the teacher is back at the class.
             if (await ask({ type: 'classSetupSave', parts: chosen() })) return;
             save.disabled = false;
-            save.textContent = t.save;
+            save.textContent = t.save(setup.name);
             error.textContent = t.failed;
         });
         const mount = () => {
