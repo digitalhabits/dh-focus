@@ -148,10 +148,10 @@
             if (part.item) group = heading;
             const box = make('input', { type: 'checkbox', checked });
             rows.push({ part, box });
-            into.append(make('label', {}, box, part.name));
+            into.append(make('label', {}, box, part.names ? part.names[pageLanguage(document.documentElement.lang)] : part.name));
             hint.hidden = true;
         };
-        const chosen = () => rows.filter(row => row.box.checked).map(({ part: { group: _, ...part } }) => part);
+        const chosen = () => rows.filter(row => row.box.checked).map(({ part: { group: _, names: __, ...part } }) => part);
         const show = () => {
             globalThis.dhPreviewClass(chosen());
             // Going to another page of the site starts the bar again; keep the choice.

@@ -624,7 +624,11 @@ async function handleSetup(message, tab) {
     if (!/^([a-z0-9-]+\.)+[a-z0-9-]+$/.test(site)) return null;
     // Our ready-made parts for this website, named by the Classroom page.
     const options = (Array.isArray(message.options) ? message.options : []).flatMap(option =>
-      classPartsIn([option]).filter(part => part.item).map(part => ({ ...part, group: String(option.group || "").slice(0, 60) })));
+      classPartsIn([option]).filter(part => part.item).map(part => ({
+        ...part, group: String(option.group || "").slice(0, 60),
+        // What the website calls it in each language: { en, da }.
+        names: { en: String(option.names?.en || part.name).slice(0, 60), da: String(option.names?.da || part.name).slice(0, 60) },
+      })));
     const opened = await chrome.tabs.create({ url: "about:blank", index: tab.index + 1, openerTabId: tab.id });
     await changeSetups(all => {
       all[opened.id] = {
