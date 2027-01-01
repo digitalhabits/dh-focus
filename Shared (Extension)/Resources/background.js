@@ -647,7 +647,12 @@ async function handleSetup(message, tab) {
     case "classSetupGet":
       return setup;
     case "classSetupKeep":
-      return changeSetups(all => { if (all[tab.id]) all[tab.id].parts = classPartsIn(message.parts); return true; });
+      return changeSetups(all => {
+        const kept = all[tab.id];
+        if (kept && message.parts) kept.parts = classPartsIn(message.parts);
+        if (kept && message.at) kept.at = { x: Number(message.at.x) || 0, y: Number(message.at.y) || 0 };
+        return true;
+      });
     case "classSetupClose":
       await endSetup(tab.id);
       return true;

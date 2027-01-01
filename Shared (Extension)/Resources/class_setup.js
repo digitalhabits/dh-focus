@@ -92,7 +92,9 @@
             max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); display: flex; flex-direction: column;
             background: #f5f1ea; color: #1b3d4a; border: 1px solid #d2d4d0; border-radius: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, .28);
             font: 15px/1.4 "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
-        .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px 0; }
+        .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px 0;
+            cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .moving .head { cursor: grabbing; }
         h2 { margin: 0; font: 700 20px/1.25 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
         .what { padding: 6px 16px 12px; border-bottom: 1px solid #d2d4d0; }
         p { margin: 2px 0 0; font-size: 13px; color: #586f77; }
@@ -179,11 +181,39 @@
         // Some sites have keyboard shortcuts for nearly every key.
         for (const type of ['keydown', 'keyup', 'keypress']) root.addEventListener(type, event => event.stopPropagation());
 
+        // Dragged by its top, away from what the teacher wants to see or click.
+        // Always wholly in view, also after unfolding or making the window smaller.
+        const head = bar.querySelector('.head');
+        let at = setup.at; // { x, y } once it was moved
+        const place = () => {
+            if (!at) return;
+            const fit = (value, room) => Math.max(12, Math.min(value, room - 12));
+            bar.style.inset = `${fit(at.y, innerHeight - bar.offsetHeight)}px auto auto ${fit(at.x, document.documentElement.clientWidth - bar.offsetWidth)}px`;
+        };
+        head.addEventListener('pointerdown', event => {
+            if (event.button !== 0 || event.target === fold) return;
+            const from = bar.getBoundingClientRect(), dx = event.clientX - from.left, dy = event.clientY - from.top;
+            const move = ({ clientX, clientY }) => { at = { x: clientX - dx, y: clientY - dy }; place(); };
+            const end = () => {
+                head.removeEventListener('pointermove', move);
+                bar.classList.remove('moving');
+                // Where it is, not where the pointer went; kept for the site's other pages.
+                const { left, top } = bar.getBoundingClientRect();
+                if (at) { at = { x: left, y: top }; ask({ type: 'classSetupKeep', at }); }
+            };
+            head.setPointerCapture(event.pointerId);
+            bar.classList.add('moving');
+            head.addEventListener('pointermove', move);
+            head.addEventListener('lostpointercapture', end, { once: true });
+        });
+        window.addEventListener('resize', place);
+
         root.addEventListener('change', show);
         pick.addEventListener('click', () => {
             host.style.display = 'none';
             globalThis.dhPickForClass(picked => {
                 host.style.display = '';
+                place();
                 if (picked) {
                     const part = { site: location.hostname.replace(/^(www|m)\./, ''), ...picked };
                     const known = rows.find(row => same(row.part, part));
@@ -198,6 +228,7 @@
             const folded = bar.classList.toggle('folded');
             fold.textContent = folded ? t.unfold : t.fold;
             fold.setAttribute('aria-expanded', String(!folded));
+            place();
         });
         cancel.addEventListener('click', () => ask({ type: 'classSetupClose' }));
         save.addEventListener('click', async () => {
@@ -210,7 +241,11 @@
             save.textContent = t.save;
             error.textContent = t.failed;
         });
-        const mount = () => { if (!host.isConnected && document.body) document.body.append(host); };
+        const mount = () => {
+            if (host.isConnected || !document.body) return;
+            document.body.append(host);
+            place();
+        };
         mount();
         setInterval(mount, 500);
     }
