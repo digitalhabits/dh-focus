@@ -435,12 +435,8 @@ function connectNative() {
 const CLASSROOM_HOST = "org.digitalhabits.classroom";
 const CLASS_KEY = "classHiding"; // storage.local, read by content.js and popup.js
 const CLASS_PARTS_MAX = 40;
-// One stylesheet has to do it on every page of the site. These also need work
-// content.js only does for the user's own settings, or hide nothing.
-const NOT_FOR_CLASSES = [
-  "xForYou", "xReplies", "instagramSuggestedPosts", "redditPopular", "redditChat",
-  "linkedinNotifications", "googleBackground",
-];
+// This one hides nothing: it colours the background of ads.
+const NOT_FOR_CLASSES = ["googleBackground"];
 let classPort = null;
 let classBackoffMs = 5_000;
 let classTriedAt = 0;
@@ -627,7 +623,8 @@ async function handleSetup(message, tab) {
     const site = String(message.site);
     if (!/^([a-z0-9-]+\.)+[a-z0-9-]+$/.test(site)) return null;
     // Our ready-made parts for this website, named by the Classroom page.
-    const options = classPartsIn(message.options).filter(part => part.item);
+    const options = (Array.isArray(message.options) ? message.options : []).flatMap(option =>
+      classPartsIn([option]).filter(part => part.item).map(part => ({ ...part, group: String(option.group || "").slice(0, 60) })));
     const opened = await chrome.tabs.create({ url: "about:blank", index: tab.index + 1, openerTabId: tab.id });
     await changeSetups(all => {
       all[opened.id] = {

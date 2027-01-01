@@ -66,14 +66,14 @@
         en: {
             title: (name, site) => `What should ${name} hide on ${site}?`, noName: 'this class',
             lead: 'This is how students will see it. Your personal Focus settings don’t change.',
-            pick: 'Pick on the page', pickHint: 'Click “Pick on the page”, then click what students shouldn’t see.',
+            pick: 'Pick on the page', picked: 'Picked on the page', pickHint: 'Click “Pick on the page”, then click what students shouldn’t see.',
             save: 'Save to the class', cancel: 'Cancel', fold: 'Fold away', unfold: 'Show choices', saving: 'Saving…',
             failed: 'That didn’t save. Is the classroom still open in your other tab?',
         },
         da: {
             title: (name, site) => `Hvad skal ${name} skjule på ${site}?`, noName: 'klassen',
             lead: 'Sådan kommer eleverne til at se den. Dine personlige indstillinger i Focus ændres ikke.',
-            pick: 'Vælg på siden', pickHint: 'Klik på “Vælg på siden”, og klik så på det, eleverne ikke skal se.',
+            pick: 'Vælg på siden', picked: 'Valgt på siden', pickHint: 'Klik på “Vælg på siden”, og klik så på det, eleverne ikke skal se.',
             save: 'Gem til klassen', cancel: 'Annullér', fold: 'Fold sammen', unfold: 'Vis valg', saving: 'Gemmer …',
             failed: 'Det blev ikke gemt. Er klasseværelset stadig åbent i din anden fane?',
         },
@@ -96,6 +96,8 @@
         .bar.folded > :not(.head) { display: none; }
         .parts { display: flex; flex-wrap: wrap; gap: 10px 22px; }
         .parts:empty { display: none; }
+        .parts .group { flex-basis: 100%; margin: 4px 0 -4px; font-size: 13px; font-weight: 600; }
+        .parts .group:first-child { margin-top: 0; }
         .parts + .hint { margin: 0; }
         label { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; cursor: pointer; user-select: none; }
         input { appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 18px; height: 18px; cursor: pointer;
@@ -127,13 +129,18 @@
         const rows = [];
         const list = make('div', { className: 'parts' });
         const hint = make('p', { className: 'hint', textContent: t.pickHint });
+        let group = '';
         const add = (part, checked) => {
+            // The headings of our popup, and one for what was picked.
+            const heading = part.item ? part.group || '' : setup.options.length ? t.picked : '';
+            if (heading !== group) list.append(make('p', { className: 'group', textContent: heading }));
+            group = heading;
             const box = make('input', { type: 'checkbox', checked });
             rows.push({ part, box });
             list.append(make('label', {}, box, part.name));
             hint.hidden = true;
         };
-        const chosen = () => rows.filter(row => row.box.checked).map(row => row.part);
+        const chosen = () => rows.filter(row => row.box.checked).map(({ part: { group: _, ...part } }) => part);
         const show = () => {
             globalThis.dhPreviewClass(chosen());
             // Going to another page of the site starts the bar again; keep the choice.

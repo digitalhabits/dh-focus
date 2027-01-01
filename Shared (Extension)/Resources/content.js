@@ -2099,6 +2099,7 @@
             .map(line => /!\s*important$/i.test(line) ? line : line + ' !important').join('; ') + ' }');
     }
 
+    let classHides = () => false; // whether a class hides this ready-made part here
     function applyClassHiding() {
         const on = classHiding && classHiding.endsAt > Date.now() && Array.isArray(classHiding.parts);
         // Added together: setting up a class is no way out of the one you are in.
@@ -2112,6 +2113,18 @@
         } else {
             createStyleElement('dhClassHidingStyle', `@layer dh-class { ${css} }`);
         }
+        // A few are inside an element that page styles do not reach.
+        for (const host of new Set(shadowHostBySetting.values())) {
+            const root = document.querySelector(host)?.shadowRoot;
+            const inside = parts.filter(part => shadowHostBySetting.get(part.item) === host).map(classCss).join('\n');
+            const style = root && root.getElementById('dhClassHidingStyle');
+            if (!inside) style?.remove();
+            else if (root) {
+                const sheet = style || root.appendChild(Object.assign(document.createElement('style'), { id: 'dhClassHidingStyle' }));
+                if (sheet.textContent !== `@layer dh-class { ${inside} }`) sheet.textContent = `@layer dh-class { ${inside} }`;
+            }
+        }
+        classHides = item => parts.some(part => part.item === item);
         if (parts.length && currentPlatform === 'youtube') cancelUpNext();
     }
 
@@ -2349,7 +2362,7 @@
             const onHome = window.location.pathname === '/home';
             document.documentElement.toggleAttribute('data-dh-x-home', onHome);
             // With the For You tab hidden, leave it for Following if X opened on For You.
-            if (onHome && lastAppliedSettings.xForYou === 'hidden') {
+            if (onHome && (classHides('xForYou') || (!classPreview && lastAppliedSettings.xForYou === 'hidden'))) {
                 // Site rebuilt in Dec 2026: tabs are buttons named by data-pinned-timeline.
                 const forYou = document.querySelector('main [role="tab"][data-pinned-timeline="for-you"]');
                 const following = document.querySelector('main [role="tab"][data-pinned-timeline="following"]');
