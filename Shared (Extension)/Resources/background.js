@@ -635,6 +635,9 @@ async function handleSetup(message, tab) {
         id: String(message.id).slice(0, 64), name: String(message.name || "").slice(0, 60),
         lang: message.lang === "da" ? "da" : "en", site, siteName: String(message.siteName || site).slice(0, 60),
         options, parts: classPartsIn(message.parts), from: tab.id,
+        // One tick for several of them: { name, items }.
+        quick: message.quick && Array.isArray(message.quick.items)
+          ? { name: String(message.quick.name || "").slice(0, 60), items: message.quick.items.slice(0, CLASS_PARTS_MAX).map(String) } : null,
       };
     });
     // Only now, so the page finds its setup waiting.

@@ -43,8 +43,8 @@
             if (message.type === 'hello') hello();
             if (message.type === 'own') tell({ type: 'own', parts: await ask({ type: 'classSetupOwn', sites: message.sites }) || [] });
             if (message.type === 'setup') {
-                const { id, name, lang, site, siteName, options, parts } = message;
-                if (!await ask({ type: 'classSetupOpen', id, name, lang, site, siteName, options, parts })) tell({ type: 'failed', id });
+                const { id, name, lang, site, siteName, options, quick, parts } = message;
+                if (!await ask({ type: 'classSetupOpen', id, name, lang, site, siteName, options, quick, parts })) tell({ type: 'failed', id });
             }
             // The page took the choice, so the tab may close.
             if (message.type === 'got' && waiting.has(message.id)) waiting.get(message.id)(true);
@@ -115,6 +115,8 @@
         input { appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 18px; height: 18px; cursor: pointer;
             border: 1px solid #b9bfbd; border-radius: 3px; background: #fff center / 88% no-repeat; }
         input:checked { background-image: ${BAN}; }
+        input:indeterminate { background: linear-gradient(#b4432e, #b4432e) center / 10px 2.5px no-repeat #fff; }
+        .quick { font-weight: 600; }
         input:focus-visible, button:focus-visible { outline: 3px solid #005d53; outline-offset: 2px; }
         .buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid #d2d4d0; }
         button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid #1b3d4a; background: #fff; color: #1b3d4a; cursor: pointer; }
@@ -142,6 +144,18 @@
         const rows = [];
         const picks = make('div', { className: 'parts' });
         const list = make('div', { className: 'parts' });
+        // Ticks the ones it stands for, which are in the list as well.
+        const quickBox = make('input', { type: 'checkbox' });
+        const quick = make('div', { className: 'parts' });
+        const quickRows = () => rows.filter(row => setup.quick.items.includes(row.part.item));
+        if (setup.quick) quick.append(make('label', { className: 'quick' }, quickBox, setup.quick.name));
+        quickBox.addEventListener('change', () => quickRows().forEach(row => { row.box.checked = quickBox.checked; }));
+        const showQuick = () => {
+            if (!setup.quick) return;
+            const on = quickRows().filter(row => row.box.checked).length;
+            quickBox.checked = on > 0 && on === quickRows().length;
+            quickBox.indeterminate = on > 0 && !quickBox.checked;
+        };
         const hint = make('p', { className: 'hint', textContent: t.pickHint });
         let group = '';
         const add = (part, checked) => {
@@ -164,6 +178,7 @@
         });
         const show = () => {
             globalThis.dhPreviewClass(chosen());
+            showQuick();
             sayWhatIsAway();
             // Going to another page of the site starts the bar again; keep the choice.
             ask({ type: 'classSetupKeep', parts: chosen() });
@@ -182,7 +197,7 @@
         const bar = make('section', { className: 'bar' },
             make('div', { className: 'head' }, make('h2', { textContent: setup.siteName }), fold),
             make('div', { className: 'what' }, make('strong', { textContent: title }), make('p', { textContent: t.lead })),
-            make('div', { className: 'choices' }, make('div', { className: 'start' }, tr('Hide distractions'), pick), picks, list, hint),
+            make('div', { className: 'choices' }, make('div', { className: 'start' }, tr('Hide distractions'), pick), picks, quick, list, hint),
             make('div', { className: 'buttons' }, cancel, save),
             error);
         bar.setAttribute('aria-label', title);
@@ -256,6 +271,7 @@
             place();
         };
         mount();
+        showQuick();
         sayWhatIsAway();
         setInterval(mount, 500);
         setInterval(sayWhatIsAway, 2000);
