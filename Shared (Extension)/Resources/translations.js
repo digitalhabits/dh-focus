@@ -24,13 +24,13 @@ const DANISH = {
         'Tryk på dit profilbillede > Indstillinger > Generelt, og slå Videopreviews fra',
     'Tap your account image > Settings > Playback and performance > toggle off \'Video previews\'':
         'Klik på dit profilbillede > Indstillinger > Afspilning og ydeevne, og slå Videopreviews fra',
-    'Stories': 'Historier', 'Reels': 'Reels', 'People you may know': 'Personer, du måske kender', 'Suggested groups': 'Foreslåede grupper',
-    'Newsfeed': 'Nyheder', 'Contacts': 'Kontakter', 'Group/Community chats': 'Gruppe- og fællesskabschats',
+    'Stories': 'Stories', 'Reels': 'Reels', 'People you may know': 'Personer, du måske kender', 'Suggested groups': 'Foreslåede grupper',
+    'Newsfeed': 'Feed', 'Contacts': 'Kontakter', 'Group/Community chats': 'Gruppe- og fællesskabschats',
     'Notification badges': 'Tal ved notifikationer', 'Open app prompt': 'Besked om at åbne appen',
-    'Grok AI': 'Grok AI', 'News': 'Nyheder', 'Trending': 'Tendenser', 'Who to follow': 'Forslag til profiler',
+    'Grok AI': 'Grok AI', 'News': 'Nyheder', 'Trending': 'Trender', 'Who to follow': 'Hvem kan følges',
     '"For you" tab': 'Fanen “Til dig”', 'Explore page content': 'Indhold på Udforsk', 'Replies': 'Svar', 'Timeline': 'Tidslinje',
-    'Feed': 'Feed', 'Muted stories': 'Historier på lydløs', 'Grid on explore page': 'Billeder på Udforsk',
-    'Suggested follows': 'Forslag til profiler', 'Suggested posts': 'Foreslåede opslag', 'Reposts tab': 'Fanen med genopslag',
+    'Feed': 'Feed', 'Muted stories': 'Historier med lyden slået fra', 'Grid on explore page': 'Billeder på Udforsk',
+    'Suggested follows': 'Foreslået til dig', 'Suggested posts': 'Foreslåede opslag', 'Reposts tab': 'Fanen med genopslag',
     'Related answers/posts': 'Relaterede svar/opslag', 'Chat': 'Chat', 'Left sidebar': 'Venstre sidemenu', 'Popular': 'Populært',
     'Recent': 'Seneste', 'Communities': 'Fællesskaber', 'Best of Reddit': 'Det bedste fra Reddit', 'Right sidebar': 'Højre sidemenu',
     'Message previews': 'Uddrag af beskeder', 'Status': 'Status', 'Channels': 'Kanaler', 'Archived chats': 'Arkiverede chats',
@@ -125,6 +125,11 @@ const DANISH = {
     'when turned off': 'når den slås fra', 'now': 'nu', '· at {time}': '· kl. {time}', 'Made with': 'Lavet med', 'love': 'kærlighed', 'by': 'af',
 };
 
+// Where a website has its own word for something that others call the above.
+const DANISH_PARTS = {
+    xNotifications: 'Meddelelser', instagramStories: 'Historier', linkedinNews: 'LinkedIn News',
+};
+
 const LANGUAGE_KEY = 'language';
 const ON_OWN_PAGE = /-extension:$/.test(location.protocol); // the popup or the block page
 const browserLanguage = () => (/^da\b/i.test(navigator.language || '') ? 'da' : 'en');
@@ -143,6 +148,9 @@ function tr(text, values = {}) {
 /** Translate the texts already in `root`. Not for anything the user wrote. */
 function translatePage(root) {
     if (focusLanguage === 'en') return;
+    for (const [item, name] of Object.entries(DANISH_PARTS)) {
+        for (const label of root.querySelectorAll(`label[for="${item}Toggle"]`)) label.textContent = name;
+    }
     const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (texts.nextNode()) {
         const node = texts.currentNode;
