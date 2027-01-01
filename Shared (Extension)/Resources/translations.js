@@ -7,7 +7,8 @@
  *
  * The language follows the browser until the user chooses one in Settings
  * (storage.sync "language": "en" or "da"). Parts of websites are called what the
- * website itself calls them in Danish, where we could check.
+ * website itself calls them in Danish, where we could check. They follow the
+ * language the website is in, so they match what is on the page (nameParts).
  */
 const DANISH = {
     // Parts of websites
@@ -145,12 +146,20 @@ function tr(text, values = {}) {
     return found.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
 }
 
+/** The language a page is in, or Focus's own when we have no names in it. */
+const pageLanguage = lang => (/^(da|en)\b/i.exec(lang || '') || [focusLanguage])[0].toLowerCase();
+
+/** Name the parts we can hide on a website as the website does in `language`. */
+function nameParts(language) {
+    for (const label of document.querySelectorAll('.dropdown label[for$="Toggle"]')) {
+        const english = label.dataset.english || (label.dataset.english = label.textContent.trim());
+        label.textContent = language === 'da' ? DANISH_PARTS[label.htmlFor.replace(/Toggle$/, '')] || DANISH[english] || english : english;
+    }
+}
+
 /** Translate the texts already in `root`. Not for anything the user wrote. */
 function translatePage(root) {
     if (focusLanguage === 'en') return;
-    for (const [item, name] of Object.entries(DANISH_PARTS)) {
-        for (const label of root.querySelectorAll(`label[for="${item}Toggle"]`)) label.textContent = name;
-    }
     const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (texts.nextNode()) {
         const node = texts.currentNode;
@@ -181,6 +190,7 @@ if (ON_OWN_PAGE) {
     document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.lang = focusLanguage;
         document.title = tr(document.title);
+        nameParts(focusLanguage); // until the popup knows which page it is for
         translatePage(document.body);
     });
 } else {
