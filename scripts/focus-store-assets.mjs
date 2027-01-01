@@ -633,7 +633,9 @@ async function slideLessTempting(browser, target) {
 
 /** Slide 5: the research, and what the extension does with your data. Words and logos only. */
 async function slideResearch(browser, target) {
-  const logos = ["oxford.png", "maastricht.svg", "santa-clara.png", "copenhagen.svg"].map((f) => path.join(SRC, `logo-${f}`));
+  // Oxford and Copenhagen first: the Centre's director works there. Maastricht is only its
+  // symbol, as the full logo has large words and looked more important than the others.
+  const logos = ["oxford.png", "copenhagen.svg", "maastricht-symbol.svg", "santa-clara.png"].map((f) => path.join(SRC, `logo-${f}`));
   // Sizes for each drawing: page margin, heading, subheading, words, logo height, space between the parts.
   const z = target.phone
     ? { side: 32, h1: 38, h2: 22, text: 20, logo: 46, gap: 56 }
