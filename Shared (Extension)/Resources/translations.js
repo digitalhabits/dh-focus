@@ -6,8 +6,8 @@
  * translatePage() does the same for the texts in popup.html and blocked.html.
  *
  * The language follows the browser until the user chooses one in Settings
- * (storage.sync "language": "en" or "da"). Names of the parts we can hide are
- * the same as in Digital Habits: Classroom (public/hidden-parts.js there).
+ * (storage.sync "language": "en" or "da"). Parts of websites are called what the
+ * website itself calls them in Danish, where we could check.
  */
 const DANISH = {
     // Parts of websites
