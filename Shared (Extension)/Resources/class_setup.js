@@ -67,6 +67,7 @@
             title: name => `What should ${name} hide?`, noName: 'this class',
             lead: 'This is how students will see this website. Your personal Focus settings don’t change.',
             pickHint: 'Click “Pick…”, then click what students shouldn’t see.',
+            fixed: 'Choose something that is always there, such as a menu or “Most read”. You hide the place on the page, not the news story in it.',
             save: name => (name ? `Save to ${name}` : 'Save to the class'), cancel: 'Cancel', fold: 'Fold away', unfold: 'Show choices', saving: 'Saving…',
             failed: 'That didn’t save. Is the classroom still open in your other tab?',
         },
@@ -74,6 +75,7 @@
             title: name => `Hvad skal ${name} skjule?`, noName: 'klassen',
             lead: 'Sådan kommer eleverne til at se denne hjemmeside. Dine personlige indstillinger i Focus ændres ikke.',
             pickHint: 'Klik på “Vælg …”, og klik så på det, eleverne ikke skal se.',
+            fixed: 'Vælg noget, der altid er der, f.eks. en menu eller “Mest læste”. Du skjuler pladsen på siden, ikke den enkelte nyhed.',
             save: name => (name ? `Gem i ${name}` : 'Gem til klassen'), cancel: 'Annullér', fold: 'Fold sammen', unfold: 'Vis valg', saving: 'Gemmer …',
             failed: 'Det blev ikke gemt. Er klasseværelset stadig åbent i din anden fane?',
         },
@@ -189,7 +191,9 @@
         const bar = make('section', { className: 'bar' },
             make('div', { className: 'head' }, make('h2', { textContent: setup.siteName }), fold),
             make('div', { className: 'what' }, make('strong', { textContent: title }), make('p', { textContent: t.lead })),
-            make('div', { className: 'choices' }, make('div', { className: 'start' }, tr('Hide distractions'), pick), picks, quick, list, hint),
+            make('div', { className: 'choices' }, make('div', { className: 'start' }, tr('Hide distractions'), pick), picks, quick, list, hint,
+                // Where we have parts of our own, those are the fixed ones.
+                ...(setup.options.length ? [] : [make('p', { className: 'hint', textContent: t.fixed })])),
             make('div', { className: 'buttons' }, cancel, save),
             error);
         bar.setAttribute('aria-label', title);
