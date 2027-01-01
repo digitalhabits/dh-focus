@@ -585,16 +585,16 @@
             s.lineHeight = '1.3';
             s.whiteSpace = 'nowrap';
             const action = document.createElement('span');
-            action.textContent = 'Click to select';
+            action.textContent = tr('Click to select');
             action.style.fontWeight = '700';
             const exit = document.createElement('span');
-            exit.textContent = 'Esc or';
+            exit.textContent = tr('Esc or');
             exit.style.opacity = '0.8';
             exit.style.marginLeft = '2px';
             // Esc doesn't always reach the page (the focus may be in the
             // browser's toolbar), so there is always a button to leave.
-            const done = makePickerButton('Done', 'chip', () => stopSelecting(false));
-            done.title = 'Stop choosing (Esc)';
+            const done = makePickerButton(tr('Done'), 'chip', () => stopSelecting(false));
+            done.title = tr('Stop choosing (Esc)');
             done.style.padding = '2px 8px';
             done.style.fontSize = '12px';
             done.style.borderRadius = '4px';
@@ -661,9 +661,9 @@
             s.whiteSpace = 'nowrap';
             s.boxShadow = '0 8px 20px -6px rgba(0, 0, 0, 0.35)';
             const text = document.createElement('span');
-            text.textContent = 'Tap something to select it';
+            text.textContent = tr('Tap something to select it');
             touchBar.appendChild(text);
-            touchBar.appendChild(makePickerButton('Done', 'chip', () => stopSelecting(false)));
+            touchBar.appendChild(makePickerButton(tr('Done'), 'chip', () => stopSelecting(false)));
         }
         return ensureMounted(touchBar);
     }
@@ -678,9 +678,9 @@
 
     function mediaName(el) {
         const tag = el.tagName.toLowerCase();
-        if (tag === 'img' || tag === 'picture' || tag === 'svg') return 'Image';
-        if (tag === 'video') return 'Video';
-        if (tag === 'iframe') return 'Embedded content';
+        if (tag === 'img' || tag === 'picture' || tag === 'svg') return tr('Image');
+        if (tag === 'video') return tr('Video');
+        if (tag === 'iframe') return tr('Embedded content');
         return '';
     }
 
@@ -698,11 +698,11 @@
         const items = childAreas(el).length;
         const media = mediaName(el) || (items > 1 ? '' : mainMediaName(el));
         if (media) return media;
-        if (items > 1) return `Area with ${items} items`;
+        if (items > 1) return tr('Area with {n} items', { n: items });
         // No text: the name a screen reader would use, like "More actions" on a ⋮ button.
         const named = el.matches('[aria-label]') ? el : el.querySelector('[aria-label]');
         const text = shortText(el, 26) || (named && named.getAttribute('aria-label').trim().slice(0, 26));
-        return text ? `“${text}”` : 'This area';
+        return text ? `“${text}”` : tr('This area');
     }
 
     /** A name for a new pick, like "Safari + 4 more", counting items as the tab does. */
@@ -713,9 +713,9 @@
         if (items.length > 1) {
             let first = '';
             for (let i = 0; i < items.length && !first; i++) first = shortText(items[i], 30);
-            return first ? `${first} + ${items.length - 1} more` : `${items.length} items`;
+            return first ? tr('{name} + {n} more', { name: first, n: items.length - 1 }) : tr('{n} items', { n: items.length });
         }
-        return shortText(el, 60) || 'Hidden area';
+        return shortText(el, 60) || tr('Hidden area');
     }
 
     /*
@@ -850,7 +850,7 @@
         if (!pickTab) {
             pickTab = makeUi('div');
             pickTab.setAttribute('role', 'dialog');
-            pickTab.setAttribute('aria-label', 'Hide this area?');
+            pickTab.setAttribute('aria-label', tr('Hide this area?'));
             const s = pickTab.style;
             s.position = 'fixed';
             s.zIndex = '2147483647';
@@ -889,7 +889,7 @@
         pickTab.appendChild(label);
         appendItemStepper();
 
-        const hideButton = makePickerButton('Hide', 'chip', confirmPendingHide);
+        const hideButton = makePickerButton(tr('Hide'), 'chip', confirmPendingHide);
         hideButton.dataset.pickHide = '1';
         // As much room after Hide as the item stepper leaves before it.
         hideButton.style.marginRight = '6px';
@@ -897,10 +897,10 @@
         // Narrow (phones): chevrons only, so the row fits.
         const narrow = isNarrowView();
         const level = (name, onActivate, icon, title) => {
-            const button = makePickerButton(narrow ? '' : name, 'ghost', onActivate, icon);
-            button.setAttribute('aria-label', name);
+            const button = makePickerButton(narrow ? '' : tr(name), 'ghost', onActivate, icon);
+            button.setAttribute('aria-label', tr(name));
             button.dataset.pickKey = name;
-            button.title = title;
+            button.title = tr(title);
             // Tighter than other buttons: "Up" and Down's chevron sat 24px apart.
             button.style.padding = '6px';
             pickTab.appendChild(button);
@@ -908,8 +908,8 @@
         if (parentArea(pendingElement)) level('Up', growPendingArea, ICON_UP, 'Up: the area around (↑)');
         if (childAreas(pendingElement).length > 0) level('Down', shrinkPendingArea, ICON_DOWN, 'Down: an area inside (↓)');
         const close = makePickerButton('', 'ghost', () => cancelPending(), ICON_CLOSE);
-        close.setAttribute('aria-label', 'Cancel');
-        close.title = 'Cancel (Esc)';
+        close.setAttribute('aria-label', tr('Cancel'));
+        close.title = tr('Cancel (Esc)');
         pickTab.appendChild(close);
         // Only the name gives way when the row is tight; buttons never squash together.
         Array.from(pickTab.children).forEach(child => { if (child !== label) child.style.flex = 'none'; });
@@ -948,14 +948,14 @@
 
         const step = (direction, icon, name, key) => {
             const button = makePickerButton('', 'ghost', () => movePendingArea(direction), icon);
-            button.setAttribute('aria-label', name);
+            button.setAttribute('aria-label', tr(name));
             button.dataset.pickKey = name;
-            button.title = `${name} (${key})`;
+            button.title = `${tr(name)} (${key})`;
             button.style.padding = '6px';
             return button;
         };
         const count = document.createElement('span');
-        count.textContent = !isNarrowView() ? `Item ${index + 1} of ${items.length}` : `${index + 1}/${items.length}`;
+        count.textContent = !isNarrowView() ? tr('Item {i} of {n}', { i: index + 1, n: items.length }) : `${index + 1}/${items.length}`;
         count.style.whiteSpace = 'nowrap';
         count.style.fontVariantNumeric = 'tabular-nums';
         count.style.opacity = '0.9';
@@ -1065,7 +1065,7 @@
         const input = makeUi('input');
         input.type = 'text';
         input.value = name;
-        input.setAttribute('aria-label', 'Name for this hidden area');
+        input.setAttribute('aria-label', tr('Name for this hidden area'));
         input.spellcheck = false;
         Object.assign(input.style, {
             flex: '1', minWidth: '0', width: 'auto', height: 'auto',
@@ -1075,7 +1075,7 @@
         input.addEventListener('focus', () => { input.style.borderColor = '#2f5fd0'; input.style.boxShadow = '0 0 0 1px #2f5fd0'; });
         input.addEventListener('blur', () => { input.style.boxShadow = 'none'; paintNamingCard(); });
         row.appendChild(input);
-        row.appendChild(makePickerButton('Save', 'primary', finishNaming));
+        row.appendChild(makePickerButton(tr('Save'), 'primary', finishNaming));
         card.appendChild(row);
 
         const meta = document.createElement('div');
@@ -1091,7 +1091,7 @@
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '12px', background: 'none', padding: '0'
         });
         meta.appendChild(code);
-        const undo = makePickerButton('Undo', 'link', undoNamingPick);
+        const undo = makePickerButton(tr('Undo'), 'link', undoNamingPick);
         meta.appendChild(undo);
         card.appendChild(meta);
 
@@ -1112,7 +1112,7 @@
             chrome.storage.sync.get(`${currentSiteIdentifier}SettingsLocked`, function (result) {
                 if (result[`${currentSiteIdentifier}SettingsLocked`] !== true || !naming || naming.undo !== undo) return;
                 undo.disabled = true;
-                undo.title = 'Settings are locked';
+                undo.title = tr('Settings are locked');
                 undo.style.opacity = '0.45';
                 undo.style.cursor = 'not-allowed';
                 undo.style.pointerEvents = 'none';
@@ -1293,12 +1293,12 @@
             // No arrow: a page can't tell where the browser puts Focus's icon
             // (pinned, in the extensions menu, or Safari's own toolbar).
             const title = document.createElement('div');
-            title.textContent = `${onPage} ${onPage === 1 ? 'item' : 'items'} hidden on this page`;
+            title.textContent = onPage === 1 ? tr('1 item hidden on this page') : tr('{n} items hidden on this page', { n: onPage });
             title.style.fontWeight = '700';
             const body = document.createElement('div');
             body.textContent = onPage === 1
-                ? 'Open Focus to rename it or show it again.'
-                : 'Open Focus to rename them or show them again.';
+                ? tr('Open Focus to rename it or show it again.')
+                : tr('Open Focus to rename them or show them again.');
             body.style.opacity = '0.85';
             // A click anywhere closes the note; the × only shows that it can.
             const text = document.createElement('div');
@@ -1708,7 +1708,7 @@
     function startAccessDelayGate(seconds, message) {
         const countdownSeconds = Math.max(5, Math.min(600, parseInt(seconds, 10) || 10));
         const trimmed = typeof message === 'string' ? message.trim() : '';
-        const delayMessage = trimmed || "What's your intention?";
+        const delayMessage = trimmed || tr("What's your intention?");
         if (accessDelayActive) return;
         accessDelayActive = true;
         ensureAccessDelayCssInjected();
@@ -1722,7 +1722,7 @@
                 overlay.id = ACCESS_DELAY_OVERLAY_ID;
                 overlay.setAttribute('role', 'dialog');
                 overlay.setAttribute('aria-live', 'polite');
-                overlay.setAttribute('aria-label', 'Opening site after a short delay');
+                overlay.setAttribute('aria-label', tr('Opening site after a short delay'));
 
                 const messageEl = document.createElement('p');
                 messageEl.className = 'redd-focus-access-delay-message';
@@ -2196,11 +2196,11 @@
     // Tag them with a data attribute so plain CSS options (selectors.js) can hide them;
     // the tag alone changes nothing, so this is safe whether or not the option is on.
     const postTaggers = {
-        // English UI only: Instagram's markup gives suggested posts no other marker.
+        // English and Danish only: Instagram's markup gives suggested posts no other marker.
         instagram: () => {
             // Re-check every post each time: the feed may reuse post elements for new content.
             document.querySelectorAll('main article').forEach(article => {
-                const suggested = [...article.querySelectorAll('span')].some(span => span.childElementCount === 0 && span.textContent.trim() === 'Suggested for you');
+                const suggested = [...article.querySelectorAll('span')].some(span => span.childElementCount === 0 && ['Suggested for you', 'Foreslået til dig'].includes(span.textContent.trim()));
                 article.toggleAttribute('data-dh-suggested', suggested);
             });
         },
