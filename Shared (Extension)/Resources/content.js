@@ -1591,6 +1591,9 @@
         const name = defaultPickName(el);
         if (classPick) return startNaming(el, selector, name, display);
         const pick = { name, selector };
+        // Where it is on other people's computers too, should a class use it (background.js).
+        const shared = classSelector(el);
+        if (shared && shared !== generateCSSSelector(el)) pick.shared = shared;
         const storageKey = `${currentSiteIdentifier}CustomHiddenElements`;
         const rememberKey = `${currentSiteIdentifier}RememberSettings`;
         chrome.storage.sync.get([storageKey, rememberKey], function (result) {

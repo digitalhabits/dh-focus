@@ -1636,6 +1636,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function withPickEnabled(item, enabled) {
             const pick = typeof item === 'string' ? { name: '', selector: item } : { name: item.name || '', selector: item.selector };
+            if (item.shared) pick.shared = item.shared;
             if (!enabled) pick.enabled = false;
             return pick;
         }
@@ -1761,7 +1762,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
                                     if (index !== -1) {
                                         // Selector was in storage, update it (keeping whether it is on)
-                                        currentSelectors[index] = withPickEnabled({ name: newName, selector: newSelector }, isPickEnabled(currentSelectors[index]));
+                                        const { shared } = currentSelectors[index]; // content.js; only for the area it was picked with
+                                        currentSelectors[index] = withPickEnabled({ name: newName, selector: newSelector, ...(shared && newSelector === selector && { shared }) }, isPickEnabled(currentSelectors[index]));
                                         chrome.storage.sync.set({ [storageKey]: currentSelectors }, function () {
                                             // Merge storage with any session selectors
                                             const sessionSelectors = (response && response.customSelectors) || [];

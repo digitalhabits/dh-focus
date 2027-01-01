@@ -580,8 +580,48 @@ async function endSetup(tabId) {
   await chrome.tabs.remove(tabId).catch(() => {});
 }
 
+const siteOf = host => host.replace(/^(www|m)\./, "");
+
+// Our own picks count from the top of the page, or go by an id that can be made
+// up on each visit: fine here, but not on another computer.
+const MAY_MOVE = /^#\S*\d{3}\S*$|^(?=.*( > |:nth))(body > )?[a-z][a-z0-9-]*(:nth-[a-z-]+\(\d+\))?( > [a-z][a-z0-9-]*(:nth-[a-z-]+\(\d+\))?)*$/;
+
+// What the teacher hides in their own Focus on the websites the class allows,
+// for Classroom to offer. Nothing is said about any other website. A pick that
+// may point at something else on a student's computer comes with its name only.
+async function ownPartsOn(sites) {
+  if (!Array.isArray(sites)) return [];
+  const allowed = site => sites.slice(0, 200).some(other => site === other || site.endsWith(`.${other}`));
+  const stored = await chrome.storage.sync.get(null);
+  const own = [];
+  for (const platform of platformsWeTarget) {
+    if (stored[`${platform}Status`] === false) continue;
+    const items = elementsThatCanBeHidden.filter(item => item.startsWith(platform)
+      // Blurred or black video pictures are not something a class can do.
+      && stored[`${item}Status`] === (item === "youtubeThumbnails" ? "Off" : true));
+    for (const site of new Set(platformHostnames[platform].map(siteOf).filter(allowed))) {
+      own.push(...classPartsIn(items.map(item => ({ site, item }))));
+    }
+  }
+  for (const [key, picks] of Object.entries(stored)) {
+    if (!key.endsWith("CustomHiddenElements") || !Array.isArray(picks)) continue;
+    const from = key.slice(0, -"CustomHiddenElements".length);
+    for (const site of new Set((platformHostnames[from] || [from]).map(siteOf).filter(allowed))) {
+      for (const pick of picks) {
+        if (!pick || pick.enabled === false) continue;
+        const selector = typeof pick === "string" ? pick : String(pick.selector);
+        const shared = pick.shared || (MAY_MOVE.test(selector) ? null : selector);
+        const name = String(pick.name || selector).slice(0, 60);
+        own.push(...(shared ? classPartsIn([{ site, selector: shared, name }]) : [{ site, name }]));
+      }
+    }
+  }
+  return own.slice(0, CLASS_PARTS_MAX);
+}
+
 async function handleSetup(message, tab) {
   if (message.type === "classSetupHello") return true;
+  if (message.type === "classSetupOwn") return ownPartsOn(message.sites);
   if (!tab) return null;
   if (message.type === "classSetupOpen") {
     const site = String(message.site);

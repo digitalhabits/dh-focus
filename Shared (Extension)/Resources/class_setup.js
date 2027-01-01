@@ -4,8 +4,8 @@
  * A teacher making a class on the Classroom website can open an allowed website
  * here, choose what to hide while seeing the result, and save it to that class:
  * our ready-made parts where we have them, or anything they pick. The
- * class keeps the choice; the teacher's own Focus settings are never read into
- * it or changed. background.js opens the tab and carries the answer back.
+ * class keeps the choice; the teacher's own Focus settings are never changed, and
+ * the Classroom page is only told what they hide on the websites the class allows. background.js opens the tab and carries the answer back.
  *
  * On the Classroom page we only pass messages on. On the website we show a bar,
  * and only in the tab that was opened for this. content.js does the hiding.
@@ -41,6 +41,7 @@
             const message = event.data;
             if (event.source !== window || !message || message.source !== PAGE) return;
             if (message.type === 'hello') hello();
+            if (message.type === 'own') tell({ type: 'own', parts: await ask({ type: 'classSetupOwn', sites: message.sites }) || [] });
             if (message.type === 'setup') {
                 const { id, name, lang, site, siteName, options, parts } = message;
                 if (!await ask({ type: 'classSetupOpen', id, name, lang, site, siteName, options, parts })) tell({ type: 'failed', id });
