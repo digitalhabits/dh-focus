@@ -2046,6 +2046,20 @@
         applyClassHiding();
     };
 
+    /** Whether the page has something that hiding this part would hide. */
+    globalThis.dhIsOnPage = function ({ item, selector }) {
+        try {
+            if (selector) return !!document.querySelector(selector);
+            const sheet = new CSSStyleSheet();
+            sheet.replaceSync(cssSelectors[item + 'CssOff']);
+            const hiding = [...sheet.cssRules].filter(rule => rule.style && rule.style.display === 'none');
+            const root = shadowHostBySetting.has(item) ? document.querySelector(shadowHostBySetting.get(item))?.shadowRoot : null;
+            return !hiding.length || hiding.some(rule => document.querySelector(rule.selectorText) || root?.querySelector(rule.selectorText));
+        } catch (e) {
+            return true; // Cannot tell, so nothing is said.
+        }
+    };
+
     function showAllForPreview() {
         if (currentPlatform) elementsThatCanBeHidden.filter(item => item.startsWith(currentPlatform)).forEach(item => {
             createStyleElement(item + 'Style', cssSelectors[item + 'CssOn'] || '');

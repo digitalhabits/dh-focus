@@ -68,14 +68,14 @@
             lead: 'This is how students will see it. Your personal Focus settings don’t change.',
             pickHint: 'Click “Pick…”, then click what students shouldn’t see.',
             save: 'Save to the class', cancel: 'Cancel', fold: 'Fold away', unfold: 'Show choices', saving: 'Saving…',
-            failed: 'That didn’t save. Is the classroom still open in your other tab?',
+            away: 'Not on this page right now', failed: 'That didn’t save. Is the classroom still open in your other tab?',
         },
         da: {
             title: name => `Hvad skal ${name} skjule?`, noName: 'klassen',
             lead: 'Sådan kommer eleverne til at se den. Dine personlige indstillinger i Focus ændres ikke.',
             pickHint: 'Klik på “Vælg …”, og klik så på det, eleverne ikke skal se.',
             save: 'Gem til klassen', cancel: 'Annullér', fold: 'Fold sammen', unfold: 'Vis valg', saving: 'Gemmer …',
-            failed: 'Det blev ikke gemt. Er klasseværelset stadig åbent i din anden fane?',
+            away: 'Ikke på denne side lige nu', failed: 'Det blev ikke gemt. Er klasseværelset stadig åbent i din anden fane?',
         },
     };
 
@@ -110,6 +110,8 @@
         .parts .group:first-child { margin-top: 0; }
         .hint { margin-top: 10px; }
         label { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+        small { display: block; font-size: 12px; line-height: 1.3; color: #586f77; }
+        small[hidden] { display: none; }
         input { appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 18px; height: 18px; cursor: pointer;
             border: 1px solid #b9bfbd; border-radius: 3px; background: #fff center / 88% no-repeat; }
         input:checked { background-image: ${BAN}; }
@@ -149,13 +151,20 @@
             if (part.item ? heading !== group : !picks.children.length) into.append(make('p', { className: 'group', textContent: heading }));
             if (part.item) group = heading;
             const box = make('input', { type: 'checkbox', checked });
-            rows.push({ part, box });
-            into.append(make('label', {}, box, part.names ? part.names[pageLanguage(document.documentElement.lang)] : part.name));
+            const note = make('small', { textContent: t.away, hidden: true });
+            rows.push({ part, box, note });
+            into.append(make('label', {}, box, make('span', {}, part.names ? part.names[pageLanguage(document.documentElement.lang)] : part.name, note)));
             hint.hidden = true;
         };
         const chosen = () => rows.filter(row => row.box.checked).map(({ part: { group: _, names: __, ...part } }) => part);
+        // Otherwise a tick seems to do nothing: a part can be on another page,
+        // or be something that the website only shows at times.
+        const sayWhatIsAway = () => rows.forEach(({ part, box, note }) => {
+            note.hidden = !box.checked || globalThis.dhIsOnPage(part);
+        });
         const show = () => {
             globalThis.dhPreviewClass(chosen());
+            sayWhatIsAway();
             // Going to another page of the site starts the bar again; keep the choice.
             ask({ type: 'classSetupKeep', parts: chosen() });
         };
@@ -247,7 +256,9 @@
             place();
         };
         mount();
+        sayWhatIsAway();
         setInterval(mount, 500);
+        setInterval(sayWhatIsAway, 2000);
     }
 
     async function setUpHere() {
