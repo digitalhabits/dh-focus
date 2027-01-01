@@ -1426,7 +1426,7 @@ document.addEventListener('DOMContentLoaded', function () {
             note.hidden = names.length === 0;
             if (!names.length) return;
             const until = new Date(hiding.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            note.textContent = `${hiding.name || 'Your class'} hides this until ${until}: ${names.join(', ')}. Your own settings stay as they are.`;
+            note.textContent = tr('{class} hides this until {time}: {names}. Your own settings stay as they are.', { class: hiding.name || tr('Your class'), time: until, names: names.join(', ') });
         }
 
         chrome.storage.onChanged.addListener(function (changes, namespace) {

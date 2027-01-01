@@ -64,16 +64,16 @@
 
     const COPY = {
         en: {
-            title: (name, site) => `What should ${name} hide on ${site}?`, noName: 'this class',
+            title: name => `What should ${name} hide?`, noName: 'this class',
             lead: 'This is how students will see it. Your personal Focus settings don’t change.',
-            pick: 'Pick on the page', picked: 'Picked on the page', pickHint: 'Click “Pick on the page”, then click what students shouldn’t see.',
+            pickHint: 'Click “Pick…”, then click what students shouldn’t see.',
             save: 'Save to the class', cancel: 'Cancel', fold: 'Fold away', unfold: 'Show choices', saving: 'Saving…',
             failed: 'That didn’t save. Is the classroom still open in your other tab?',
         },
         da: {
-            title: (name, site) => `Hvad skal ${name} skjule på ${site}?`, noName: 'klassen',
+            title: name => `Hvad skal ${name} skjule?`, noName: 'klassen',
             lead: 'Sådan kommer eleverne til at se den. Dine personlige indstillinger i Focus ændres ikke.',
-            pick: 'Vælg på siden', picked: 'Valgt på siden', pickHint: 'Klik på “Vælg på siden”, og klik så på det, eleverne ikke skal se.',
+            pickHint: 'Klik på “Vælg …”, og klik så på det, eleverne ikke skal se.',
             save: 'Gem til klassen', cancel: 'Annullér', fold: 'Fold sammen', unfold: 'Vis valg', saving: 'Gemmer …',
             failed: 'Det blev ikke gemt. Er klasseværelset stadig åbent i din anden fane?',
         },
@@ -83,33 +83,41 @@
     // so it is plain that choosing something hides it.
     const BAN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4432e' stroke-width='2.5' stroke-linecap='round'><circle cx='12' cy='12' r='10'/><line x1='4.93' y1='4.93' x2='19.07' y2='19.07'/></svg>")`;
 
+    // As our popup (popup.css), and where it opens: what a teacher learns here
+    // is how Focus works. It has to be on the page, since the browser closes the
+    // popup at the first click outside it.
     const STYLE = `
         :host { all: initial; }
-        .bar { position: fixed; inset: auto 0 0 0; z-index: 2147483647; box-sizing: border-box; padding: 16px 24px;
-            max-height: 60vh; overflow: auto;
-            background: #f5f1ea; color: #1b3d4a; border-top: 1px solid #d2d4d0; box-shadow: 0 -4px 20px rgba(0, 0, 0, .18);
-            font: 14px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
-        h2 { margin: 0; font-size: 17px; font-weight: 600; }
-        p { margin: 2px 0 14px; color: #586f77; }
-        .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-        button.fold { padding: 4px 0; border: 0; background: none; color: #005d53; white-space: nowrap; }
+        .bar { position: fixed; inset: 12px 12px auto auto; z-index: 2147483647; box-sizing: border-box; width: 320px;
+            max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); display: flex; flex-direction: column;
+            background: #f5f1ea; color: #1b3d4a; border: 1px solid #d2d4d0; border-radius: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, .28);
+            font: 15px/1.4 "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+        .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px 0; }
+        h2 { margin: 0; font: 700 20px/1.25 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+        .what { padding: 6px 16px 12px; border-bottom: 1px solid #d2d4d0; }
+        p { margin: 2px 0 0; font-size: 13px; color: #586f77; }
+        .what strong { display: block; }
+        button.fold { flex: none; padding: 4px 0; border: 0; background: none; color: #005d53; font-size: 13px; }
         .bar.folded > :not(.head) { display: none; }
-        .parts { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+        .bar.folded .head { padding-bottom: 14px; }
+        .choices { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px; }
+        .start { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
+        .parts { display: grid; gap: 8px; margin-top: 10px; }
         .parts:empty { display: none; }
-        .parts .group { flex-basis: 100%; margin: 4px 0 -4px; font-size: 13px; font-weight: 600; }
+        .parts .group { margin: 8px 0 -2px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #47616a; }
         .parts .group:first-child { margin-top: 0; }
-        .parts + .hint { margin: 0; }
-        label { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; cursor: pointer; user-select: none; }
+        .hint { margin-top: 10px; }
+        label { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
         input { appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 18px; height: 18px; cursor: pointer;
             border: 1px solid #b9bfbd; border-radius: 3px; background: #fff center / 88% no-repeat; }
         input:checked { background-image: ${BAN}; }
         input:focus-visible, button:focus-visible { outline: 3px solid #005d53; outline-offset: 2px; }
-        .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-        .buttons .cancel { margin-left: auto; }
-        button { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 8px; border: 1px solid #1b3d4a; background: #fff; color: #1b3d4a; cursor: pointer; }
+        .buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid #d2d4d0; }
+        button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid #1b3d4a; background: #fff; color: #1b3d4a; cursor: pointer; }
+        button.pick { border-color: #d2d4d0; }
         button.save { background: #005d53; border-color: #005d53; color: #fff; }
         button:disabled { opacity: .6; cursor: default; }
-        .error { margin: 10px 0 0; color: #8f3424; font-weight: 600; }
+        .error { margin: 0; padding: 0 16px 14px; color: #8f3424; font-weight: 600; }
         .error:empty { display: none; }`;
 
     function make(tag, props = {}, ...children) {
@@ -122,22 +130,25 @@
 
     function showBar(setup) {
         const t = COPY[setup.lang] || COPY.en;
-        const title = t.title(setup.name || t.noName, setup.siteName);
+        focusLanguage = setup.lang; // The picker's own words (translations.js) as the class's page.
+        const title = t.title(setup.name || t.noName);
         const host = make('div', { id: 'dh-class-setup' });
         const root = host.attachShadow({ mode: 'open' });
         // Our ready-made parts first, then what was picked.
         const rows = [];
+        const picks = make('div', { className: 'parts' });
         const list = make('div', { className: 'parts' });
         const hint = make('p', { className: 'hint', textContent: t.pickHint });
         let group = '';
         const add = (part, checked) => {
-            // The headings of our popup, and one for what was picked.
-            const heading = part.item ? part.group || '' : setup.options.length ? t.picked : '';
-            if (heading !== group) list.append(make('p', { className: 'group', textContent: heading }));
-            group = heading;
+            // With the headings of our popup, which also has the picks first.
+            const into = part.item ? list : picks;
+            const heading = part.item ? part.group || '' : tr('Your picks');
+            if (part.item ? heading !== group : !picks.children.length) into.append(make('p', { className: 'group', textContent: heading }));
+            if (part.item) group = heading;
             const box = make('input', { type: 'checkbox', checked });
             rows.push({ part, box });
-            list.append(make('label', {}, box, part.name));
+            into.append(make('label', {}, box, part.name));
             hint.hidden = true;
         };
         const chosen = () => rows.filter(row => row.box.checked).map(({ part: { group: _, ...part } }) => part);
@@ -151,16 +162,17 @@
 
         const error = make('p', { className: 'error' });
         error.setAttribute('role', 'alert');
-        const pick = make('button', { type: 'button', textContent: t.pick });
+        const pick = make('button', { type: 'button', className: 'pick', textContent: tr('Pick…') });
         const save = make('button', { type: 'button', className: 'save', textContent: t.save });
         const cancel = make('button', { type: 'button', className: 'cancel', textContent: t.cancel });
         // Out of the way of what is at the bottom of the page.
         const fold = make('button', { type: 'button', className: 'fold', textContent: t.fold });
         fold.setAttribute('aria-expanded', 'true');
         const bar = make('section', { className: 'bar' },
-            make('div', { className: 'head' }, make('h2', { textContent: title }), fold),
-            make('p', { textContent: t.lead }), list, hint,
-            make('div', { className: 'buttons' }, pick, cancel, save),
+            make('div', { className: 'head' }, make('h2', { textContent: setup.siteName }), fold),
+            make('div', { className: 'what' }, make('strong', { textContent: title }), make('p', { textContent: t.lead })),
+            make('div', { className: 'choices' }, make('div', { className: 'start' }, tr('Hide distractions'), pick), picks, list, hint),
+            make('div', { className: 'buttons' }, cancel, save),
             error);
         bar.setAttribute('aria-label', title);
         root.append(make('style', { textContent: STYLE }), bar);

@@ -105,6 +105,10 @@ const DANISH = {
     'Open a website tab to use Digital Habits: Focus.': 'Åbn en hjemmeside for at bruge Digital Habits: Focus.',
     'Extension cannot modify this page ({page}).': 'Focus kan ikke ændre denne side ({page}).',
 
+    // During a class
+    'Your class': 'Din klasse',
+    '{class} hides this until {time}: {names}. Your own settings stay as they are.': '{class} skjuler dette indtil kl. {time}: {names}. Dine egne indstillinger ændres ikke.',
+
     // Choosing on the page
     'Click to select': 'Klik for at vælge', 'Esc or': 'Esc eller', 'Stop choosing (Esc)': 'Stop med at vælge (Esc)', 'Tap something to select it': 'Tryk på noget for at vælge det',
     'Image': 'Billede', 'Video': 'Video', 'Embedded content': 'Indlejret indhold', 'Area with {n} items': 'Område med {n} dele', 'This area': 'Dette område',
