@@ -65,14 +65,14 @@
     const COPY = {
         en: {
             title: name => `What should ${name} hide?`, noName: 'this class',
-            lead: 'This is how students will see it. Your personal Focus settings don’t change.',
+            lead: 'This is how students will see this website. Your personal Focus settings don’t change.',
             pickHint: 'Click “Pick…”, then click what students shouldn’t see.',
             save: 'Save to the class', cancel: 'Cancel', fold: 'Fold away', unfold: 'Show choices', saving: 'Saving…',
             away: 'Not on this page right now', failed: 'That didn’t save. Is the classroom still open in your other tab?',
         },
         da: {
             title: name => `Hvad skal ${name} skjule?`, noName: 'klassen',
-            lead: 'Sådan kommer eleverne til at se den. Dine personlige indstillinger i Focus ændres ikke.',
+            lead: 'Sådan kommer eleverne til at se denne hjemmeside. Dine personlige indstillinger i Focus ændres ikke.',
             pickHint: 'Klik på “Vælg …”, og klik så på det, eleverne ikke skal se.',
             save: 'Gem til klassen', cancel: 'Annullér', fold: 'Fold sammen', unfold: 'Vis valg', saving: 'Gemmer …',
             away: 'Ikke på denne side lige nu', failed: 'Det blev ikke gemt. Er klasseværelset stadig åbent i din anden fane?',
