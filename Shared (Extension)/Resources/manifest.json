@@ -24,6 +24,7 @@
         "style.css"
       ],
       "js": [
+        "translations.js",
         "shared_data.js",
         "selectors.js",
         "content.js"

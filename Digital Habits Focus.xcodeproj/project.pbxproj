@@ -11,6 +11,7 @@
 		2E97EAD744D26A76E7E67CE9 /* EulaAcceptance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */; };
 		3EE44D5F9732E7905215E077 /* SourceSerif4VF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 9737F3B6FB96954EC9F7BEC9 /* SourceSerif4VF.woff2 */; };
 		576DBF8223104D9588752880 /* review_store_url.js in Resources */ = {isa = PBXBuildFile; fileRef = E06CD03EC82044F38EB9D5E4 /* review_store_url.js */; };
+		7A31C0D4E5F60718293A4B5C /* translations.js in Resources */ = {isa = PBXBuildFile; fileRef = 7A31C0D4E5F60718293A4B5E /* translations.js */; };
 		5CBC8A3F75095197E29AFC5E /* EulaAcceptance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0DC143F1BB2F7B9428FF10 /* EulaAcceptance.swift */; };
 		5CD766482EBBA7210089C56F /* icon-512.png in Resources */ = {isa = PBXBuildFile; fileRef = 5CD766472EBBA7210089C56F /* icon-512.png */; };
 		5CD766492EBBA7210089C56F /* icon-512.png in Resources */ = {isa = PBXBuildFile; fileRef = 5CD766472EBBA7210089C56F /* icon-512.png */; };
@@ -40,6 +41,7 @@
 		86A1F26E902CFEAEA9B550C2 /* FocusStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833B884324CC768D40233496 /* FocusStyle.swift */; };
 		9A4DF07EC866B3BA86E18A56 /* SourceSerif4VF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 9737F3B6FB96954EC9F7BEC9 /* SourceSerif4VF.woff2 */; };
 		A22EEFC0D12D46A89DBD59FE /* review_store_url.js in Resources */ = {isa = PBXBuildFile; fileRef = E06CD03EC82044F38EB9D5E4 /* review_store_url.js */; };
+		7A31C0D4E5F60718293A4B5D /* translations.js in Resources */ = {isa = PBXBuildFile; fileRef = 7A31C0D4E5F60718293A4B5E /* translations.js */; };
 		AF05410C2FA0A49E00007AEA /* blocked.js in Resources */ = {isa = PBXBuildFile; fileRef = AF05410B2FA0A49E00007AEA /* blocked.js */; };
 		AF05410D2FA0A49E00007AEA /* blocked.html in Resources */ = {isa = PBXBuildFile; fileRef = AF05410A2FA0A49E00007AEA /* blocked.html */; };
 		AF05410E2FA0A49E00007AEA /* blocked.js in Resources */ = {isa = PBXBuildFile; fileRef = AF05410B2FA0A49E00007AEA /* blocked.js */; };
@@ -206,6 +208,7 @@
 		D78C7777294DC1A2003A6A0A /* MindShield.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = MindShield.entitlements; sourceTree = "<group>"; };
 		D78C7778294DC1B6003A6A0A /* MindShield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MindShield.entitlements; sourceTree = "<group>"; };
 		E06CD03EC82044F38EB9D5E4 /* review_store_url.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = review_store_url.js; sourceTree = "<group>"; };
+		7A31C0D4E5F60718293A4B5E /* translations.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = translations.js; sourceTree = "<group>"; };
 		E11A10112FAF200100000001 /* ios-1-menu.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-1-menu.png"; sourceTree = "<group>"; };
 		E11A10112FAF200100000002 /* ios-2-extensions.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-2-extensions.png"; sourceTree = "<group>"; };
 		E11A10112FAF200100000003 /* ios-3-toggle.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ios-3-toggle.png"; sourceTree = "<group>"; };
@@ -326,6 +329,7 @@
 				71CCE4CA2E4F2585002FE508 /* background.js */,
 				D72FA3D62DF826AB0021A2E3 /* shared_data.js */,
 				E06CD03EC82044F38EB9D5E4 /* review_store_url.js */,
+				7A31C0D4E5F60718293A4B5E /* translations.js */,
 				D714AB812DF7403100854882 /* selectors.js */,
 				D76921A72756452E00EB4CEA /* _locales */,
 				D76921A82756452E00EB4CEA /* images */,
@@ -589,6 +593,7 @@
 				D76921FC2756452E00EB4CEA /* popup.css in Resources */,
 				D72FA3D72DF826AF0021A2E3 /* shared_data.js in Resources */,
 				A22EEFC0D12D46A89DBD59FE /* review_store_url.js in Resources */,
+				7A31C0D4E5F60718293A4B5D /* translations.js in Resources */,
 				D76921FA2756452E00EB4CEA /* popup.html in Resources */,
 				D76921F22756452E00EB4CEA /* images in Resources */,
 				AF05410C2FA0A49E00007AEA /* blocked.js in Resources */,
@@ -610,6 +615,7 @@
 				D76921FD2756452E00EB4CEA /* popup.css in Resources */,
 				D72FA3D82DF826AF0021A2E3 /* shared_data.js in Resources */,
 				576DBF8223104D9588752880 /* review_store_url.js in Resources */,
+				7A31C0D4E5F60718293A4B5C /* translations.js in Resources */,
 				D76921FB2756452E00EB4CEA /* popup.html in Resources */,
 				D76921F32756452E00EB4CEA /* images in Resources */,
 				AF05410E2FA0A49E00007AEA /* blocked.js in Resources */,
