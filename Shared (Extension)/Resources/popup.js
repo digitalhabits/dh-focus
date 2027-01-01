@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Listen for system theme changes
         systemDarkModeQuery.addEventListener('change', handleSystemThemeChange);
 
-        const THEME_LABELS = { system: 'Auto', light: 'Light', dark: 'Dark' };
+        const THEME_LABELS = { system: tr('Auto'), light: tr('Light'), dark: tr('Dark') };
 
         /**
          * Initialize theme from storage and set up the theme selector (custom list: option hover matches FAQ rows)
@@ -110,8 +110,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
             if (isMobile) {
-                const generalSection = document.getElementById('general-section');
-                if (generalSection) generalSection.style.display = 'none';
+                // Only the language is for phones and tablets.
+                document.querySelectorAll('#general-section .settings-row:not(#language-settings)').forEach(function (row) { row.style.display = 'none'; });
                 chrome.storage.sync.set({ themePreference: 'system' });
                 applyTheme('system');
                 return;
@@ -186,6 +186,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Setup theme immediately
         setupTheme();
+
+        function setupLanguage() {
+            const select = document.getElementById('languageSelect');
+            if (!select) return;
+            chrome.storage.sync.get(LANGUAGE_KEY, function (result) { select.value = result[LANGUAGE_KEY] || ''; });
+            select.addEventListener('change', function () {
+                const done = function () {
+                    try { localStorage.setItem(LANGUAGE_KEY, select.value); } catch (e) { /* no storage */ }
+                    location.reload();
+                };
+                // '' follows the browser.
+                if (select.value) chrome.storage.sync.set({ [LANGUAGE_KEY]: select.value }, done);
+                else chrome.storage.sync.remove(LANGUAGE_KEY, done);
+            });
+        }
+
+        setupLanguage();
 
         const MANUAL_CSS_SELECTORS_KEY = 'manualCssSelectorsEnabled';
 
@@ -304,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // no "we count" line and no "How we count" details.
             if (chrome.runtime.getURL('').startsWith('moz-extension://')) {
                 const lead = document.getElementById('eula-privacy-lead');
-                if (lead) lead.textContent = 'We collect no personal data, and Focus sends nothing to us.';
+                if (lead) lead.textContent = tr('We collect no personal data, and Focus sends nothing to us.');
                 const details = document.getElementById('eula-how-we-count');
                 if (details) details.style.display = 'none';
             }
@@ -329,7 +346,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (checkbox) checkbox.removeEventListener('change', onCheckboxChange);
                 const originalText = continueBtn.textContent;
                 continueBtn.disabled = true;
-                continueBtn.textContent = 'Continuing...';
+                continueBtn.textContent = tr('Continuing...');
                 const toSet = {};
                 toSet[EULA_STORAGE_KEY] = {
                     acceptedRevision: CURRENT_EULA_REVISION,
@@ -379,7 +396,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let isSettingsLocked = false;
         let protectedHiddenAtLock = new Set();
         let unlockWaitTime = 10;
-        const DEFAULT_UNLOCK_WAIT_TEXT = "What's your intention?";
+        const DEFAULT_UNLOCK_WAIT_TEXT = tr("What's your intention?");
         let unlockWaitText = DEFAULT_UNLOCK_WAIT_TEXT;
 
         function resolveUnlockWaitText(raw) {
@@ -391,7 +408,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (typeof raw !== 'string') return '';
             const trimmed = raw.trim();
             // Legacy: default was stored as the field value — treat that as empty so placeholder shows
-            if (!trimmed || trimmed === DEFAULT_UNLOCK_WAIT_TEXT) return '';
+            if (!trimmed || trimmed === DEFAULT_UNLOCK_WAIT_TEXT || trimmed === "What's your intention?") return '';
             return raw;
         }
 
@@ -619,7 +636,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             unlockedIcon.style.display = isSettingsLocked ? 'none' : 'block';
             lockedIcon.style.display = isSettingsLocked ? 'block' : 'none';
-            lockBtn.title = isSettingsLocked ? 'Unlock settings' : 'Lock settings';
+            lockBtn.title = tr(isSettingsLocked ? 'Unlock settings' : 'Lock settings');
             lockBtn.setAttribute('aria-label', lockBtn.title);
             lockBtn.setAttribute('aria-pressed', isSettingsLocked ? 'true' : 'false');
 
@@ -646,7 +663,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 row.classList.toggle('lock-protected', locked);
                 if (removeButton) {
                     removeButton.disabled = locked;
-                    removeButton.title = locked ? 'Locked while settings are locked' : 'Remove';
+                    removeButton.title = tr(locked ? 'Locked while settings are locked' : 'Remove');
                 }
             });
         }
@@ -889,7 +906,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function showLockStartDialog(waitSecs, onConfirm) {
             const secs = clampSecondsField(waitSecs);
-            const waitLabel = secs === 1 ? '1 second' : `${secs} seconds`;
+            const waitLabel = secs === 1 ? tr('1 second') : tr('{n} seconds', { n: secs });
 
             const overlay = document.createElement('div');
             overlay.className = 'edit-dialog-overlay lock-start-overlay';
@@ -912,6 +929,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <button type="button" id="accept-lock-start" class="lock-start-primary-btn">Lock in</button>
                 <button type="button" id="cancel-lock-start" class="lock-start-secondary-btn">Not now</button>
                 <p class="lock-start-footer">Change the wait time in <button type="button" id="lock-start-settings-link" class="lock-start-settings-link">Settings</button>.</p>`;
+            translatePage(dialog);
 
             overlay.appendChild(dialog);
             document.body.appendChild(overlay);
@@ -981,7 +999,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('accept-lock-start').addEventListener('click', function () {
                 closeDialog();
                 onConfirm();
-                showToast(`Locked in. To change locked settings, click the lock icon again and wait ${waitLabel}.`);
+                showToast(tr('Locked in. To change locked settings, click the lock icon again and wait {time}.', { time: waitLabel }));
             });
             cancelBtn.addEventListener('click', closeDialog);
             settingsBtn.addEventListener('click', function (e) {
@@ -1247,7 +1265,7 @@ document.addEventListener('DOMContentLoaded', function () {
             lockBtn.addEventListener('click', function () {
                 if (!isSettingsLocked) {
                     if (!hasSomethingToLock()) {
-                        showToast('Nothing to lock yet. Hide something, or turn on Greyscale, Delay or Redirect, then lock.');
+                        showToast(tr('Nothing to lock yet. Hide something, or turn on Greyscale, Delay or Redirect, then lock.'));
                         return;
                     }
                     const waitSecs = clampSecondsField(unlockWaitTime);
@@ -1286,7 +1304,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (addButton) {
                     isSelectionModeActive = false;
                     addButton.classList.remove('active');
-                    addButton.textContent = 'Pick…';
+                    addButton.textContent = tr('Pick…');
                 }
             }
         });
@@ -1424,8 +1442,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function showEditDialog(siteIdentifier, selector, name, onSave, options) {
             options = options || {};
-            const dialogTitle = options.title || 'Edit pick';
-            const saveLabel = options.saveLabel || 'Save';
+            const dialogTitle = options.title || tr('Edit pick');
+            const saveLabel = options.saveLabel || tr('Save');
             const showRemove = typeof options.onRemove === 'function' && !options.selectorLocked;
 
             const overlay = document.createElement('div');
@@ -1479,6 +1497,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </div>
                 </div>
             `;
+            translatePage(overlay);
 
             document.body.appendChild(overlay);
             document.body.classList.add('modal-open');
@@ -1553,14 +1572,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 const newSelector = options.selectorLocked ? selector : selectorInput.value.trim();
 
                 if (!newSelector) {
-                    alert('CSS Selector cannot be empty');
+                    alert(tr('CSS Selector cannot be empty'));
                     return;
                 }
 
                 try {
                     document.querySelector(newSelector);
                 } catch (err) {
-                    alert('This is not a valid CSS selector');
+                    alert(tr('This is not a valid CSS selector'));
                     return;
                 }
 
@@ -1736,7 +1755,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <svg width="14px" height="14px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                     </svg>`;
-                editButton.title = 'Edit';
+                editButton.title = tr('Edit');
                 editButton.addEventListener('click', function () {
                     const selectorLocked = isPickLocked(checkbox.checked);
                     showEditDialog(siteIdentifier, selector, name, function (newName, newSelector) {
@@ -1794,7 +1813,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>`;
-                removeButton.title = 'Remove';
+                removeButton.title = tr('Remove');
                 removeButton.addEventListener('click', function () {
                     if (isPickLocked(checkbox.checked)) return;
                     removePick(siteIdentifier, selector);
@@ -1816,7 +1835,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const moreButton = document.createElement('button');
                 moreButton.type = 'button';
                 moreButton.className = 'picks-show-more';
-                moreButton.textContent = expanded ? 'Show less' : `Show ${extraPicks} more`;
+                moreButton.textContent = expanded ? tr('Show less') : tr('Show {n} more', { n: extraPicks });
                 moreButton.setAttribute('aria-expanded', String(expanded));
                 moreButton.addEventListener('click', function () {
                     expanded ? expandedPickLists.delete(containerId) : expandedPickLists.add(containerId);
@@ -1861,6 +1880,7 @@ document.addEventListener('DOMContentLoaded', function () {
             row.innerHTML = `
                 <input type="checkbox" id="grayscaleToggle" name="grayscaleToggle" aria-label="Greyscale">
                 <label id="grayscaleToggleLabel">Greyscale</label>`;
+            translatePage(row);
 
             wrapper.appendChild(row);
 
@@ -1940,9 +1960,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 card.className = 'feature-card';
                 card.dataset.feature = feature;
                 card.innerHTML = `
-                    <span class="feature-card-name">${name}</span>
+                    <span class="feature-card-name">${tr(name)}</span>
                     <span class="feature-card-foot">
-                        <span class="feature-card-state">Off</span>
+                        <span class="feature-card-state">${tr('Off')}</span>
                         <span class="feature-tile">${iconHtml}</span>
                     </span>`;
                 grid.appendChild(card);
@@ -1962,7 +1982,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const off = document.createElement('button');
                 off.type = 'button';
                 off.className = 'feature-panel-off';
-                off.textContent = 'Turn off';
+                off.textContent = tr('Turn off');
                 off.addEventListener('click', function () {
                     setToggle(toggles[feature], false);
                     if (!toggles[feature].checked) openPanel(null);
@@ -1970,7 +1990,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const done = document.createElement('button');
                 done.type = 'button';
                 done.className = 'feature-panel-done';
-                done.textContent = 'Done';
+                done.textContent = tr('Done');
                 done.addEventListener('click', function () { openPanel(null); });
                 footer.appendChild(off);
                 footer.appendChild(done);
@@ -1982,9 +2002,9 @@ document.addEventListener('DOMContentLoaded', function () {
             delayPanel.hidden = true;
             const delayLine = document.createElement('div');
             delayLine.className = 'feature-panel-line';
-            delayLine.appendChild(document.createTextNode('Delay by'));
+            delayLine.appendChild(document.createTextNode(tr('Delay by')));
             if (secondsInput) delayLine.appendChild(secondsInput);
-            delayLine.appendChild(document.createTextNode('sec'));
+            delayLine.appendChild(document.createTextNode(tr('sec')));
             delayPanel.appendChild(delayLine);
             delayPanel.appendChild(panelFooter('delay'));
             panels.appendChild(delayPanel);
@@ -1999,7 +2019,7 @@ document.addEventListener('DOMContentLoaded', function () {
             redirectTitle.className = 'feature-panel-title';
             redirectTitle.id = 'redirect-panel-title';
             redirectTitle.htmlFor = 'redirectUrl';
-            redirectTitle.textContent = 'Redirect to';
+            redirectTitle.textContent = tr('Redirect to');
             redirectPanel.appendChild(redirectTitle);
             if (redirectDetails) redirectPanel.appendChild(redirectDetails);
             redirectPanel.appendChild(panelFooter('redirect'));
@@ -2067,9 +2087,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     card.setAttribute('aria-pressed', on ? 'true' : 'false');
                     const row = lockedRows[key];
                     card.classList.toggle('lock-protected', !!(row && row.classList.contains('lock-protected')));
-                    let state = 'Off';
-                    if (on && key === 'grayscale') state = 'On';
-                    if (on && key === 'delay') state = `${secondsInput ? secondsInput.value : 10} sec`;
+                    let state = tr('Off');
+                    if (on && key === 'grayscale') state = tr('On');
+                    if (on && key === 'delay') state = tr('{n} sec', { n: secondsInput ? secondsInput.value : 10 });
                     if (on && key === 'redirect') {
                         const dest = urlInput ? shortDestination(urlInput.value.trim()) : '';
                         state = dest || 'Set up';
@@ -2146,7 +2166,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const label = document.createElement('label');
             label.id = 'accessDelayToggleLabel';
-            label.textContent = 'Delay opening ' + getPopupDisplayHost();
+            label.textContent = tr('Delay opening {site}', { site: getPopupDisplayHost() });
             toggle.setAttribute('aria-label', label.textContent);
 
             const suffix = document.createElement('div');
@@ -2165,7 +2185,7 @@ document.addEventListener('DOMContentLoaded', function () {
             secondsInput.inputMode = 'numeric';
             secondsInput.setAttribute('pattern', '[0-9]*');
             secondsInput.className = 'access-delay-seconds-input compact-seconds-input';
-            secondsInput.setAttribute('aria-label', 'Delay seconds');
+            secondsInput.setAttribute('aria-label', tr('Delay seconds'));
 
             suffix.appendChild(secondsInput);
             suffix.appendChild(document.createTextNode(' seconds'));
@@ -2387,7 +2407,7 @@ document.addEventListener('DOMContentLoaded', function () {
             fromInput.spellcheck = false;
             fromInput.autocomplete = 'off';
             fromInput.placeholder = opts.fromPlaceholder || 'instagram.com';
-            fromInput.setAttribute('aria-label', opts.fromLabel || 'Redirect from');
+            fromInput.setAttribute('aria-label', opts.fromLabel || tr('Redirect from'));
             if (opts.fromValue != null) fromInput.value = opts.fromValue;
 
             const arrow = document.createElement('span');
@@ -2401,7 +2421,7 @@ document.addEventListener('DOMContentLoaded', function () {
             toInput.spellcheck = false;
             toInput.autocomplete = 'off';
             toInput.placeholder = opts.toPlaceholder || 'wikipedia.org';
-            toInput.setAttribute('aria-label', opts.toLabel || 'Redirect destination');
+            toInput.setAttribute('aria-label', opts.toLabel || tr('Redirect destination'));
             if (opts.toValue != null) toInput.value = opts.toValue;
 
             pair.appendChild(fromInput);
@@ -2413,8 +2433,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 removeButton.type = 'button';
                 removeButton.className = 'redirect-rule-remove';
                 removeButton.textContent = '×';
-                removeButton.setAttribute('aria-label', 'Remove redirect');
-                removeButton.title = 'Remove redirect';
+                removeButton.setAttribute('aria-label', tr('Remove redirect'));
+                removeButton.title = tr('Remove redirect');
                 if (typeof opts.onRemove === 'function') {
                     removeButton.addEventListener('click', function (e) {
                         e.stopPropagation();
@@ -2551,6 +2571,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <p id="redirect-to-current-site-heading" class="redirect-to-current-site-heading"></p>
                     <div id="redirect-to-current-site-list" class="redirect-to-current-site-list"></div>
                 </div>`;
+            translatePage(row);
             wrapper.appendChild(row);
 
             const toggle = document.getElementById('redirectToggle');
@@ -2559,13 +2580,13 @@ document.addEventListener('DOMContentLoaded', function () {
             const redirectToCurrentSiteHeading = document.getElementById('redirect-to-current-site-heading');
             if (!toggle || !urlInput || !loopWarning || !redirectToCurrentSiteHeading) return;
 
-            redirectToCurrentSiteHeading.textContent = `Redirects to ${getPopupDisplayHost()}`;
+            redirectToCurrentSiteHeading.textContent = tr('Redirects to {site}', { site: getPopupDisplayHost() });
 
             const urlKey = `${siteIdentifier}RedirectUrl`;
             const allPagesKey = `${siteIdentifier}RedirectAllPages`;
             const allPagesRow = document.getElementById('redirect-all-pages-row');
             const allPagesToggle = document.getElementById('redirectAllPages');
-            document.getElementById('redirectAllPagesLabel').textContent = `Always load ${getPopupDisplayHost()} on this page`;
+            document.getElementById('redirectAllPagesLabel').textContent = tr('Always load {site} on this page', { site: getPopupDisplayHost() });
             let redirectLoopConflict = null;
             let loopCheckGeneration = 0;
 
@@ -2580,7 +2601,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const fromHost = displayHostLabel(conflict.fromHost);
                 const toHost = displayHostLabel(conflict.toHost);
                 loopWarning.textContent =
-                    `You are already redirecting from ${fromHost} to ${toHost}.`;
+                    tr('You are already redirecting from {from} to {to}.', { from: fromHost, to: toHost });
                 loopWarning.hidden = false;
                 urlInput.setAttribute('aria-invalid', 'true');
             }
@@ -2638,7 +2659,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const sameSite = raw.startsWith('/') || site(extractRedirectDestinationHost(raw)) === site(currentPageHostname);
                 const title = document.getElementById('redirect-panel-title');
                 const host = getPopupDisplayHost();
-                if (title) title.textContent = !raw ? 'Redirect to' : sameSite ? `Redirect from the ${host} home page to` : `Redirect all of ${host} to`;
+                if (title) title.textContent = tr(!raw ? 'Redirect to' : sameSite ? 'Redirect from the {site} home page to' : 'Redirect all of {site} to', { site: host });
                 allPagesRow.hidden = !sameSite;
             }
 
@@ -2769,7 +2790,7 @@ document.addEventListener('DOMContentLoaded', function () {
             group.classList.add('custom-section');
 
             const heading = Array.prototype.find.call(group.children, function (el) {
-                return el.tagName === 'H2' && el.textContent.trim().toLowerCase() === 'custom';
+                return el.tagName === 'H2' && el.textContent.trim() === tr('Custom');
             });
             if (heading) heading.remove();
 
@@ -2781,7 +2802,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const title = document.createElement('div');
                 title.className = 'hide-distractions-title';
-                title.textContent = 'Hide distractions';
+                title.textContent = tr('Hide distractions');
                 controls.prepend(title);
             }
 
@@ -2789,7 +2810,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (list) {
                 const picksHeading = document.createElement('h2');
                 picksHeading.className = 'your-picks-heading';
-                picksHeading.textContent = 'Your picks';
+                picksHeading.textContent = tr('Your picks');
                 list.insertAdjacentElement('beforebegin', picksHeading);
             }
             setupPopupTabOrder();
@@ -2805,7 +2826,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     (typeof s === 'string' ? s : s.selector) === selector
                 );
                 if (alreadyExists) {
-                    alert('This selector is already in the list');
+                    alert(tr('This selector is already in the list'));
                     return;
                 }
 
@@ -2846,7 +2867,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const addButton = currentPickButton();
             if (!addButton) return;
             addButton.classList.toggle('active', active);
-            addButton.textContent = active ? 'Click to hide' : 'Pick…';
+            addButton.textContent = tr(active ? 'Click to hide' : 'Pick…');
         }
 
         /*
@@ -2865,10 +2886,10 @@ document.addEventListener('DOMContentLoaded', function () {
             note.className = 'page-needs-reload';
             note.setAttribute('role', 'status');
             const text = document.createElement('p');
-            text.textContent = 'Reload this page to use Focus on it.';
+            text.textContent = tr('Reload this page to use Focus on it.');
             const button = document.createElement('button');
             button.type = 'button';
-            button.textContent = 'Reload page';
+            button.textContent = tr('Reload page');
             button.addEventListener('click', function () {
                 chrome.tabs.reload(tabId, {}, function () {
                     void chrome.runtime.lastError;
@@ -2934,12 +2955,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (isSelectionModeActive) {
                         isSelectionModeActive = false;
                         addButton.classList.remove('active');
-                        addButton.textContent = 'Pick…';
+                        addButton.textContent = tr('Pick…');
                         setActiveTabSelection(false);
                     } else {
                         isSelectionModeActive = true;
                         addButton.classList.add('active');
-                        addButton.textContent = 'Click to hide';
+                        addButton.textContent = tr('Click to hide');
                         setActiveTabSelection(true);
                     }
                 });
@@ -2952,7 +2973,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 manualAddButton.addEventListener('click', function () {
                     showEditDialog(siteIdentifier, '', '', function (newName, newSelector) {
                         addCustomSelector(siteIdentifier, newName, newSelector);
-                    }, { title: 'Add CSS Selector', saveLabel: 'Add', focusSelector: true });
+                    }, { title: tr('Add CSS Selector'), saveLabel: tr('Add'), focusSelector: true });
                 });
             } else { console.error("Manual add button not found:", manualAddButtonId); }
         }
@@ -3002,7 +3023,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const frame = document.createElement('iframe');
             frame.className = 'blocked-page-frame';
-            frame.title = 'Blocked by Digital Habits: Blocker';
+            frame.title = tr('Blocked by Digital Habits: Blocker');
             try {
                 const frameUrl = new URL(normalizeBlockedPageUrl(blockedPageUrl));
                 frameUrl.searchParams.set('popup', '1');
@@ -3035,7 +3056,7 @@ document.addEventListener('DOMContentLoaded', function () {
         chrome.tabs.query({ active: true, currentWindow: true }, function (tab) {
             if (chrome.runtime.lastError || !tab || tab.length === 0 || !tab[0].url) {
                 console.error("Could not get active tab information.");
-                showUnsupportedPageMessage('Could not get tab information. Try reloading the page.');
+                showUnsupportedPageMessage(tr('Could not get tab information. Try reloading the page.'));
                 return;
             }
 
@@ -3044,7 +3065,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 currentURL = new URL(tab[0].url);
             } catch (e) {
                 console.warn("Invalid URL:", tab[0].url);
-                showUnsupportedPageMessage(`Cannot run on this page (${tab[0].url.split('/')[0]}...).`);
+                showUnsupportedPageMessage(tr('Cannot run on this page ({page}).', { page: `${tab[0].url.split('/')[0]}...` }));
                 return;
             }
 
@@ -3055,7 +3076,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Extension pages aren't sites (Safari uses the extension UUID as hostname).
             if (/^(chrome|chrome-extension|moz-extension|safari-web-extension|about):/.test(currentURL.protocol)) {
-                showUnsupportedPageMessage('Open a website tab to use Digital Habits: Focus.');
+                showUnsupportedPageMessage(tr('Open a website tab to use Digital Habits: Focus.'));
                 return;
             }
 
@@ -3123,7 +3144,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
 
             } else {
-                showUnsupportedPageMessage(`Extension cannot modify this page (${currentURL.protocol}//...).`);
+                showUnsupportedPageMessage(tr('Extension cannot modify this page ({page}).', { page: `${currentURL.protocol}//...` }));
             }
 
             if (currentSiteIdentifier) {
@@ -3171,13 +3192,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (saveBtn) {
                     saveBtn.addEventListener('click', function () {
                         const originalLabel = saveBtn.textContent;
-                        saveBtn.textContent = 'Saving...';
+                        saveBtn.textContent = tr('Saving...');
                         saveBtn.disabled = true;
 
                         // Ask content script for current session overrides and persist them
                         chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
                             if (!tabs || !tabs[0]) {
-                                saveBtn.textContent = 'Save as default';
+                                saveBtn.textContent = tr('Save as default');
                                 saveBtn.disabled = false;
                                 return;
                             }
@@ -3205,7 +3226,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     // Clear session selectors since they're now saved to storage
                                     chrome.tabs.sendMessage(tabs[0].id, { type: 'clearSessionSelectors' }, function () { void chrome.runtime.lastError; });
 
-                                    saveBtn.textContent = 'Saved!';
+                                    saveBtn.textContent = tr('Saved!');
                                     saveBtn.classList.add('is-success');
                                     setTimeout(() => {
                                         saveBtn.textContent = originalLabel;
@@ -3329,7 +3350,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const versionEl = document.getElementById('settings-app-version');
             if (versionEl && chrome.runtime.getManifest) {
-                versionEl.textContent = 'Version ' + chrome.runtime.getManifest().version;
+                versionEl.textContent = tr('Version {n}', { n: chrome.runtime.getManifest().version });
             }
 
             // Toggle FAQ dropdown and overlay visibility

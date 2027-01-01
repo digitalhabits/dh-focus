@@ -41,18 +41,9 @@
     if (el) el.hidden = false;
   }
 
-  const da = (navigator.language || "").toLowerCase().startsWith("da");
   const subtitleEl = document.getElementById("subtitle");
-  if (subtitleEl) {
-    if (blockMode === "allowlist") {
-      subtitleEl.textContent = da
-        ? "Dette websted er ikke et af dem, du har givet dig selv lov til at bruge."
-        : "This site isn't one of the ones you've allowed yourself to use.";
-    } else {
-      subtitleEl.textContent = da
-        ? "Dette websted er på din nuværende blokeringsliste."
-        : "This site is on your current blocklist.";
-    }
+  if (subtitleEl && blockMode === "allowlist") {
+    subtitleEl.textContent = "This site isn't one of the ones you've allowed yourself to use.";
   }
 
   // ---- Blocklist pill -------------------------------------------------
@@ -118,10 +109,10 @@
 
   // ---- Source (manual vs schedule) ------------------------------------
   if (source === "schedule") {
-    setText("source-value", "On schedule");
+    setText("source-value", tr("On schedule"));
     show("row-source");
   } else if (source === "manual") {
-    setText("source-value", "Manual block");
+    setText("source-value", tr("Manual block"));
     show("row-source");
   }
 
@@ -158,21 +149,21 @@
   if (endsAt) {
     show("row-ends");
     if (endsAt >= ALWAYS_ON_CUTOFF_MS) {
-      document.getElementById("ends-label").textContent = "Ends";
-      countdownEl.textContent = "when turned off";
+      document.getElementById("ends-label").textContent = tr("Ends");
+      countdownEl.textContent = tr("when turned off");
       endsAtSuffix.textContent = "";
       return;
     }
     const renderCountdown = () => {
       const remainingMs = endsAt - Date.now();
       if (remainingMs <= 0) {
-        countdownEl.textContent = "now";
+        countdownEl.textContent = tr("now");
         endsAtSuffix.textContent = "";
-        document.getElementById("ends-label").textContent = "Ends";
+        document.getElementById("ends-label").textContent = tr("Ends");
         return;
       }
       countdownEl.textContent = formatHms(remainingMs);
-      endsAtSuffix.textContent = " · at " + formatClock(endsAt);
+      endsAtSuffix.textContent = " " + tr("· at {time}", { time: formatClock(endsAt) });
     };
     renderCountdown();
     setInterval(renderCountdown, 1000);

@@ -5,6 +5,7 @@
  *   CAPTURE=ipad node scripts/focus-store-assets.mjs --capture   # only the pictures whose name has "ipad"
  *   node scripts/focus-store-assets.mjs             # writes store-listing/screenshots/
  *   node scripts/focus-store-assets.mjs 01          # one slide only
+ *   node scripts/focus-store-assets.mjs tile        # only the promo tiles of the Chrome Web Store
  *
  * Each slide is a small HTML page: a heading, some words, and pictures of the
  * extension. The popup is drawn here, from the real popup.html, with a stand-in
@@ -18,6 +19,7 @@
  * Sizes:
  *   chrome  1280 x 800   Chrome Web Store, Edge Add-ons and Firefox Add-ons
  *   mac     2880 x 1800  Mac App Store
+ *   tiles   440 x 280 and 1400 x 560, promo tiles for the Chrome Web Store
  *   ipad    2064 x 2752  App Store, iPad 13" (portrait)
  *   iphone  1320 x 2868  App Store, iPhone 6.9"
  * Chrome and Mac are one 1440 x 900 drawing, scaled. The iPad (portrait) and iPhone have their own.
@@ -25,7 +27,7 @@
  * Playwright and lucide come from DH Planner (../digital-habits-planner), as
  * this repository has no node_modules. Set DH_PLANNER to use another copy.
  *
- * Fonts: Georgia and Futura, which a Mac has. Run this on a Mac.
+ * Fonts: Georgia, which a Mac has, and the extension's own Schibsted Grotesk. Run this on a Mac.
  */
 
 import { execFile } from "node:child_process";
@@ -49,11 +51,11 @@ const TARGETS = {
   iphone: { width: 440, height: 956, scale: 3, phone: true }, // 1320 x 2868
 };
 
-const INK = "#2f3a4a";
-const NAVY = "#1e2837";
-const PAPER = "#edebe7";
-const GREEN = "#3f9c8d";
-const MINT = "#8fd3c5"; // the labels on the dark slide
+// The look of Digital Habits Classroom and Studio: cream, a light serif, Schibsted Grotesk, a mint glow in the corner.
+const INK = "#1b3d4a";
+const MUTED = "rgba(27, 61, 74, 0.8)";
+const PAPER = "#f5f1ea";
+const FONT = path.join(EXT, "images/fonts/SchibstedGrotesk-Variable-latin.woff2");
 
 const VERSION = JSON.parse(fs.readFileSync(path.join(EXT, "manifest.json"), "utf8")).version;
 const EULA = { reddfocus_eula: { acceptedRevision: 1 } };
@@ -233,7 +235,7 @@ async function popupPicture(browser, { url, store = {}, height = 600, prepare, s
 // Frames
 // ---------------------------------------------------------------------------
 
-const SHADOW = "box-shadow: 0 0 0 1.5px rgba(47,58,74,0.22), 0 18px 44px rgba(20,30,45,0.22);";
+const SHADOW = "box-shadow: 0 1px 3px rgba(27,61,74,0.14), 0 22px 54px rgba(27,61,74,0.13);";
 const ICON = fileUri(path.join(EXT, "images/icon-128.png"));
 
 /**
@@ -328,7 +330,7 @@ async function ipad({ x, y, width, site, popup, host = "youtube.com" }) {
   return { html, at, s };
 }
 
-/** Green arrows: a curve from each label to its place, with a head. */
+/** Arrows: a curve from each label to its place, with a head. */
 function drawArrows(arrows, colour) {
   const paths = arrows
     .map(({ from, to, bend }) => {
@@ -349,11 +351,14 @@ function drawArrows(arrows, colour) {
 function page(target, { background, colour, body, css = "", stage }) {
   stage ??= target.phone ? { width: 440, height: 956 } : target.portrait ? { width: target.width, height: target.height } : { width: 1440, height: 900 };
   return `<!doctype html><meta charset="utf-8"><style>
+    @font-face { font-family: "Schibsted Grotesk"; src: url(data:font/woff2;base64,${fs.readFileSync(FONT).toString("base64")}) format("woff2"); font-weight: 400 900; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    body::before { content: ""; position: absolute; top: 0; right: 0; width: ${target.phone ? 36 : 20}%; height: ${target.phone ? 11 : target.portrait ? 11 : 24}%; background: radial-gradient(ellipse 90% 95% at 100% 0, rgba(167,222,210,0.7), rgba(167,222,210,0.24) 45%, rgba(167,222,210,0) 100%); }
     html, body { width: 100%; height: 100%; overflow: hidden; }
-    body { background: ${background}; color: ${colour}; font-family: Futura, "Jost", "Avenir Next", sans-serif; -webkit-font-smoothing: antialiased; }
+    body { background: ${background}; color: ${colour}; font-family: "Schibsted Grotesk", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
     .stage { position: absolute; left: 50%; top: 50%; width: ${stage.width}px; height: ${stage.height}px; margin: -${stage.height / 2}px 0 0 -${stage.width / 2}px; }
-    h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -0.01em; text-align: center; }
+    h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
+    h2 { font-family: inherit; letter-spacing: -0.005em; color: ${MUTED}; } li, p, .cap { color: ${MUTED}; } li { text-wrap: balance; }
     .label { position: absolute; font-size: 28px; line-height: 1.22; white-space: nowrap; }
     ${css}
   </style><div class="stage">${body}</div>`;
@@ -367,23 +372,15 @@ const YOUTUBE_HIDDEN = { youtubeShortsStatus: true, youtubeRecVidsStatus: true, 
 
 /** Slide 1: a clean YouTube, and the popup that made it so. */
 async function slideHide(browser, target) {
-  const icons = { feed: await lucide("eye-off", 30), reels: await lucide("ban", 30), any: await lucide("mouse-pointer-click", 30) };
-  const points = [
-    [icons.feed, "Addictive feeds"],
-    [icons.reels, "Shorts / Reels"],
-    [icons.any, "and anything else you want"],
-  ];
+  const words = "Feeds, Shorts, Reels and anything else, on any website";
   if (target.phone) {
     const popup = await popupPicture(browser, { url: "https://m.youtube.com/", store: YOUTUBE_HIDDEN, height: 640 });
     return page(target, {
-      background: NAVY,
-      colour: "#f4f1ea",
-      css: `h1 { font-size: 33px; line-height: 1.12; padding: 52px 24px 0; } h2 { font-size: 26px; margin-top: 8px; }
-        ul { list-style: none; margin: 22px auto 0; width: max-content; } li { display: flex; align-items: center; gap: 12px; font-size: 21px; line-height: 1.75; }
-        li svg { width: 24px; height: 24px; }`,
-      body: `<h1>Hide addictive &amp; distracting features</h1><h2>on any website</h2>
-        <ul>${points.map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("")}</ul>
-        ${phone({ x: 40, y: 330, width: 360, site: source("youtube-mobile-home-hidden.png"), popup, sheetTop: 0.3 })}`,
+      background: PAPER,
+      colour: INK,
+      css: `h1 { font-size: 33px; line-height: 1.12; padding: 52px 24px 0; } h2 { font-size: 20px; line-height: 1.4; margin-top: 14px; padding: 0 40px; }`,
+      body: `<h1>Hide addictive &amp; distracting features</h1><h2>${words}</h2>
+        ${phone({ x: 40, y: 270, width: 360, site: source("youtube-mobile-home-hidden.png"), popup, sheetTop: 0.3 })}`,
     });
   }
   const popup = await popupPicture(browser, {
@@ -394,48 +391,44 @@ async function slideHide(browser, target) {
   });
   // Portrait pages follow the iPhone: words at the top, the picture filling the rest.
   if (target.portrait) {
-    const pad = await ipad({ x: 110, y: 700, width: 1220, site: source("youtube-ipad-home-hidden.png"), popup });
+    const pad = await ipad({ x: 110, y: 520, width: 1220, site: source("youtube-ipad-home-hidden.png"), popup });
     const pick = popup.spots.pick;
     const rec = popup.spots.rec;
     // "Ready-made" on the empty page to the left; "Click to hide" below the popover, up its right side to Pick.
     const labels = [
-      { text: "Ready-made options<br>for popular sites", x: 300, y: 1020, from: { x: 470, y: 1135 }, to: pad.at(rec, -30), bend: { y: 26 } },
-      { text: "Click to hide<br>any element", x: 1040, y: 1520, from: { x: 1170, y: 1505 }, to: pad.at(pick, pick.w + 22), bend: { x: 90 } },
+      { text: "Ready-made options<br>for popular sites", x: 300, y: 840, from: { x: 470, y: 955 }, to: pad.at(rec, -30), bend: { y: 26 } },
+      { text: "Click to hide<br>any element", x: 1040, y: 1340, from: { x: 1170, y: 1325 }, to: pad.at(pick, pick.w + 22), bend: { x: 90 } },
     ];
     return page(target, {
-      background: NAVY,
-      colour: "#f4f1ea",
-      css: `h1 { font-size: 84px; line-height: 1.1; padding: 150px 80px 0; } h2 { font-size: 58px; margin-top: 12px; }
-        ul { list-style: none; margin: 44px auto 0; width: max-content; } li { display: flex; align-items: center; gap: 18px; font-size: 46px; line-height: 1.6; }
-        li svg { width: 46px; height: 46px; }`,
-      body: `<h1>Hide addictive &amp; distracting features</h1><h2>on any website</h2>
-        <ul>${points.map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("")}</ul>
+      background: PAPER,
+      colour: INK,
+      css: `h1 { font-size: 84px; line-height: 1.1; padding: 150px 80px 0; } h2 { font-size: 42px; line-height: 1.4; margin-top: 26px; }`,
+      body: `<h1>Hide addictive &amp; distracting features</h1><h2>${words}</h2>
         ${pad.html}
-        ${labels.map((l) => `<div class="label" style="left:${l.x}px; top:${l.y}px; color:${GREEN}; font-size:42px">${l.text}</div>`).join("")}
-        ${drawArrows(labels, GREEN)}`,
+        ${labels.map((l) => `<div class="label" style="left:${l.x}px; top:${l.y}px; color:${INK}; font-size:42px">${l.text}</div>`).join("")}
+        ${drawArrows(labels, INK)}`,
     });
   }
-  const win = { x: 70, y: 280, width: 900 };
+  const win = { x: 70, y: 236, width: 900 };
   const pop = { width: 300, ratio: popup.size.height / popup.size.width, right: 18 };
   const k = pop.width / popup.size.width;
   const popX = win.x + win.width - pop.right - pop.width;
   const popY = win.y + 42 - 4;
   const at = (s, fx, fy) => ({ x: popX + (s.x + s.w * fx) * k, y: popY + (s.y + s.h * fy) * k });
+  const edge = win.x + win.width + 12; // the arrows stop beside the window, so they never cross it
   const { html } = browserWindow({ ...win, host: "youtube.com", site: source("youtube-home-hidden.png"), popup: { ...popup, ...pop } });
   const labels = [
-    { text: "Click to hide<br>any element", x: 1010, y: 330, from: { x: 1002, y: 352 }, to: at(popup.spots.pick, 1.15, 0.5), bend: { y: -20 } },
-    { text: "Ready-made options<br>for popular sites", x: 1010, y: 520, from: { x: 1002, y: 545 }, to: at(popup.spots.rec, 1.06, 0.5), bend: { y: 26 } },
+    { text: "Click to hide<br>any element", x: 1064, y: 336, from: { x: 1054, y: 371 }, to: { x: edge, y: at(popup.spots.pick, 1, 0.5).y }, bend: { y: -14 } },
+    { text: "Ready-made options<br>for popular sites", x: 1064, y: 516, from: { x: 1054, y: 551 }, to: { x: edge, y: at(popup.spots.rec, 1, 0.5).y }, bend: { y: 14 } },
   ];
   return page(target, {
-    background: NAVY,
-    colour: "#f4f1ea",
-    css: `h1 { font-size: 64px; padding-top: 58px; } h2 { font-size: 44px; margin-top: 6px; }
-      ul { list-style: none; display: flex; justify-content: center; gap: 44px; margin-top: 30px; } li { display: flex; align-items: center; gap: 12px; font-size: 29px; }`,
-    body: `<h1>Hide addictive &amp; distracting features</h1><h2>on any website</h2>
-      <ul>${points.map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("")}</ul>
+    background: PAPER,
+    colour: INK,
+    css: `h1 { font-size: 64px; padding-top: 58px; } h2 { font-size: 29px; margin-top: 16px; }`,
+    body: `<h1>Hide addictive &amp; distracting features</h1><h2>${words}</h2>
       ${html}
-      ${labels.map((l) => `<div class="label" style="left:${l.x}px; top:${l.y}px; color:${MINT}">${l.text}</div>`).join("")}
-      ${drawArrows(labels, MINT)}`,
+      ${labels.map((l) => `<div class="label" style="left:${l.x}px; top:${l.y}px; color:${INK}">${l.text}</div>`).join("")}
+      ${drawArrows(labels, INK)}`,
   });
 }
 
@@ -472,8 +465,8 @@ async function slideYourNeeds(browser, target) {
       background: PAPER,
       colour: INK,
       css: `h1 { font-size: 84px; line-height: 1.1; padding: 150px 80px 0; } p { font-size: 40px; line-height: 1.4; text-align: center; padding: 0 110px; margin-top: 28px; }
-        .cards { position: absolute; left: 100px; top: 700px; display: flex; gap: 20px; } .cap { color: ${GREEN}; font-size: 38px; margin-bottom: 18px; }`,
-      body: `<h1>Change websites<br>to YOUR needs</h1>
+        .cards { position: absolute; left: 100px; top: 700px; display: flex; gap: 20px; } .cap { font-size: 38px; margin-bottom: 18px; }`,
+      body: `<h1>Change websites<br>to your needs</h1>
         <p>Ready-made for ${siteList}</p>
         <p>… and hide anything you want on any other website</p>
         <div class="cards">
@@ -488,8 +481,8 @@ async function slideYourNeeds(browser, target) {
       background: PAPER,
       colour: INK,
       css: `h1 { font-size: 34px; line-height: 1.12; padding: 52px 20px 0; } p { font-size: 20px; line-height: 1.4; text-align: center; padding: 0 30px; margin-top: 16px; }
-        .cap { position: absolute; color: ${GREEN}; font-size: 19px; line-height: 1.2; }`,
-      body: `<h1>Change websites to YOUR needs</h1>
+        .cap { position: absolute; font-size: 19px; line-height: 1.2; }`,
+      body: `<h1>Change websites to your needs</h1>
         <p>Ready-made for ${siteList}</p>
         <p>… and hide anything you want on any other website</p>
         <div class="cap" style="left:30px; top:330px">Ready-made</div>
@@ -502,23 +495,20 @@ async function slideYourNeeds(browser, target) {
     background: PAPER,
     colour: INK,
     css: `h1 { font-size: 64px; padding-top: 60px; }
-      .lead { position: absolute; left: 70px; top: 260px; width: 380px; font-size: 27px; line-height: 1.35; }
-      .lead ul { list-style: none; margin: 10px 0 24px; display: grid; grid-template-columns: 150px 1fr; } .lead li { font-size: 24px; line-height: 1.6; white-space: nowrap; }
-      .lead li::before { content: "•"; margin-right: 8px; color: ${GREEN}; }
-      .cards { position: absolute; left: 480px; top: 250px; display: flex; gap: 24px; } .cap { color: ${GREEN}; font-size: 25px; margin-bottom: 14px; }`,
-    body: `<h1>Change websites to YOUR needs</h1>
-      <div class="lead">Ready-made for<ul>${sites.map((s) => `<li>${s}</li>`).join("")}</ul>… and hide anything you want on any other website</div>
+      p { font-size: 27px; line-height: 1.45; text-align: center; margin: 16px auto 0; width: 1040px; text-wrap: balance; }
+      .cards { position: absolute; left: 0; right: 0; top: 290px; display: flex; justify-content: center; gap: 36px; } .cap { font-size: 23px; margin-bottom: 12px; }`,
+    body: `<h1>Change websites to your needs</h1>
+      <p>Ready-made for ${siteList}. Hide anything you want on any other website.</p>
       <div class="cards">
-        <div><div class="cap">Ready-made</div>${card(instagram, 290)}</div>
-        <div><div class="cap">&nbsp;</div>${card(linkedin, 290)}</div>
-        <div><div class="cap">Your own picks</div>${card(any, 290)}</div>
+        <div><div class="cap">Ready-made</div>${card(instagram, 340)}</div>
+        <div><div class="cap">&nbsp;</div>${card(linkedin, 340)}</div>
+        <div><div class="cap">Your own picks</div>${card(any, 340)}</div>
       </div>`,
   });
 }
 
 /** Slide 3: Delay, and a lock on your settings. */
 async function slideHabits(browser, target) {
-  const check = await lucide("circle-check-big", 30);
   const points = [
     "Wait a few seconds before a site opens, and remember why you came",
     "Lock your settings, so a change takes time",
@@ -538,14 +528,14 @@ async function slideHabits(browser, target) {
       background: PAPER,
       colour: INK,
       css: `h1 { font-size: 34px; line-height: 1.12; padding: 52px 20px 0; } h2 { font-weight: 400; font-size: 21px; margin-top: 10px; padding: 0 30px; }
-        ul { list-style: none; margin: 18px 34px 0; } li { display: flex; gap: 10px; font-size: 18px; line-height: 1.3; margin-bottom: 10px; } li svg { width: 22px; height: 22px; flex-shrink: 0; color: ${GREEN}; }`,
+        ul { list-style: none; margin: 18px 34px 0; } li { display: flex; gap: 10px; font-size: 18px; line-height: 1.3; margin-bottom: 10px; }`,
       body: `<h1>Build better online habits</h1><h2>with tools to hold you accountable to your better self</h2>
-        <ul>${points.map((t) => `<li>${check}<span>${t}</span></li>`).join("")}</ul>
-        ${phone({ x: 40, y: 380, width: 360, site: source("youtube-mobile-home-delay.png") })}`,
+        <ul>${points.map((t) => `<li>${t}</li>`).join("")}</ul>
+        ${phone({ x: 40, y: 320, width: 360, site: source("youtube-mobile-home-delay.png") })}`,
     });
   }
-  const popup = await delayPopup(330);
-  const popCard = (x, y, size = 330) => `<div style="position:absolute; left:${x}px; top:${y}px; width:${size}px; height:${size}px; border-radius:12px; overflow:hidden; ${SHADOW}"><img src="${pngUri(popup.picture)}" style="width:100%; display:block"></div>`;
+  const popup = await delayPopup(314);
+  const popCard = (x, y, size = 330) => `<div style="position:absolute; left:${x}px; top:${y}px; width:${size}px; height:${(size * popup.size.height) / popup.size.width}px; border-radius:12px; overflow:hidden; ${SHADOW}"><img src="${pngUri(popup.picture)}" style="width:100%; display:block"></div>`;
   if (target.portrait) {
     // No device: the Delay screen, and the popup that set it, as on the desktop slide.
     return page(target, {
@@ -553,26 +543,24 @@ async function slideHabits(browser, target) {
       colour: INK,
       css: `h1 { font-size: 84px; line-height: 1.1; padding: 150px 80px 0; } h2 { font-weight: 400; font-size: 46px; margin-top: 14px; padding: 0 80px; }
         ul { list-style: none; margin: 50px auto 0; width: 1120px; } li { display: flex; gap: 20px; font-size: 42px; line-height: 1.3; margin-bottom: 22px; }
-        li svg { width: 48px; height: 48px; flex-shrink: 0; margin-top: 2px; color: ${GREEN}; }
         .shot { position: absolute; left: 200px; top: 640px; width: 1120px; height: 860px; border-radius: 16px; overflow: hidden; ${SHADOW} }
         .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 53%; display: block; }`,
       body: `<h1>Build better online habits</h1><h2>with tools to hold you accountable to your better self</h2>
-        <ul>${points.map((t) => `<li>${check}<span>${t}</span></li>`).join("")}</ul>
+        <ul>${points.map((t) => `<li>${t}</li>`).join("")}</ul>
         <div class="shot"><img src="${source("youtube-ipad-home-delay.png")}"></div>
         ${popCard(100, 1320, 480)}`,
     });
   }
   const { html } = browserWindow({ x: 560, y: 250, width: 820, host: "youtube.com", site: source("youtube-home-delay.png") });
   // Centred between the left edge and the window, its foot level with the window's.
-  const card = popCard((560 - 330) / 2, 250 + 42 + 820 / 1.6 - 330);
+  const card = popCard((560 - 330) / 2, 250 + 42 + 820 / 1.6 - (330 * popup.size.height) / popup.size.width);
   return page(target, {
     background: PAPER,
     colour: INK,
     css: `h1 { font-size: 64px; padding-top: 60px; } h2 { font-weight: 400; font-size: 34px; margin-top: 8px; }
-      ul { position: absolute; left: 80px; top: 250px; width: 440px; list-style: none; } li { display: flex; gap: 16px; font-size: 29px; line-height: 1.3; margin-bottom: 30px; }
-      li svg { width: 34px; height: 34px; flex-shrink: 0; margin-top: 2px; color: ${GREEN}; }`,
+      ul { position: absolute; left: 80px; top: 250px; width: 420px; list-style: none; } li { font-size: 25px; line-height: 1.4; margin-bottom: 20px; }`,
     body: `<h1>Build better online habits</h1><h2>with tools to hold you accountable to your better self</h2>
-      <ul>${points.map((t) => `<li>${check}<span>${t}</span></li>`).join("")}</ul>
+      <ul>${points.map((t) => `<li>${t}</li>`).join("")}</ul>
       ${html}${card}`,
   });
 }
@@ -605,7 +593,7 @@ async function slideLessTempting(browser, target) {
       background: PAPER,
       colour: INK,
       css: `h1 { font-size: 34px; line-height: 1.12; padding: 52px 20px 0; }
-        .cap { color: ${GREEN}; font-size: 19px; line-height: 1.25; text-align: center; }`,
+        .cap { font-size: 19px; line-height: 1.25; text-align: center; }`,
       body: `<h1>Make distractions less tempting</h1>
         <div class="cap" style="margin-top:16px">Greyscale takes the colour out of a site</div>
         <div style="position:absolute; left:51px; top:180px; border-radius:22px; overflow:hidden; ${SHADOW}">${split(source("youtube-mobile-search-colour.png"), source("youtube-mobile-search-greyscale.png"), w, h)}</div>
@@ -620,12 +608,12 @@ async function slideLessTempting(browser, target) {
     return page(target, {
       background: PAPER,
       colour: INK,
-      css: `h1 { font-size: 84px; line-height: 1.1; padding: 150px 80px 0; } .cap { position: absolute; left: 0; right: 0; color: ${GREEN}; font-size: 44px; text-align: center; }`,
+      css: `h1 { font-size: 84px; line-height: 1.1; padding: 150px 80px 0; } .cap { position: absolute; left: 0; right: 0; font-size: 44px; text-align: center; }`,
       body: `<h1>Make distractions less tempting</h1>
-        <div class="cap" style="top:420px">Greyscale takes the colour out of a site</div>
-        <div style="position:absolute; left:${(1440 - w) / 2}px; top:500px; border-radius:16px; overflow:hidden; ${SHADOW}">${split(source("youtube-ipad-search-colour.jpg"), source("youtube-ipad-search-greyscale.jpg"), w, h, [0.34, 0.28])}</div>
-        <div class="cap" style="top:${500 + h + 50}px">Redirects send you somewhere better</div>
-        <div style="position:absolute; left:${(1440 - 560) / 2}px; top:${500 + h + 120}px">${card(redirect, 560)}</div>`,
+        <div class="cap" style="top:350px">Greyscale takes the colour out of a site</div>
+        <div style="position:absolute; left:${(1440 - w) / 2}px; top:430px; border-radius:16px; overflow:hidden; ${SHADOW}">${split(source("youtube-ipad-search-colour.jpg"), source("youtube-ipad-search-greyscale.jpg"), w, h, [0.34, 0.28])}</div>
+        <div class="cap" style="top:${430 + h + 70}px">Redirects send you somewhere better</div>
+        <div style="position:absolute; left:${(1440 - 560) / 2}px; top:${430 + h + 145}px">${card(redirect, 560)}</div>`,
     });
   }
   const winW = 860;
@@ -634,7 +622,7 @@ async function slideLessTempting(browser, target) {
     background: PAPER,
     colour: INK,
     css: `h1 { font-size: 64px; padding-top: 60px; }
-      .cap { position: absolute; color: ${GREEN}; font-size: 28px; line-height: 1.25; }`,
+      .cap { position: absolute; font-size: 28px; line-height: 1.25; }`,
     body: `<h1>Make distractions less tempting</h1>
       <div class="cap" style="left:70px; top:192px">Greyscale takes the colour out of a site</div>
       <div style="position:absolute; left:70px; top:250px; border-radius:12px; overflow:hidden; ${SHADOW}">${split(source("youtube-search-colour.png"), source("youtube-search-greyscale.png"), winW, winH, thumbs)}</div>
@@ -643,87 +631,56 @@ async function slideLessTempting(browser, target) {
   });
 }
 
-/** Slide 5: the research, and what the extension does with your data. */
+/** Slide 5: the research, and what the extension does with your data. Words and logos only. */
 async function slideResearch(browser, target) {
-  const icon = (name) => lucide(name, 26);
-  const icons = { brain: await icon("brain"), chart: await icon("chart-scatter"), code: await icon("code-xml"), lock: await icon("lock") };
-  const logos = ["oxford.png", "maastricht.svg", "santa-clara.png", "copenhagen.svg", "linacre.png"].map((f) => path.join(SRC, `logo-${f}`));
-  const logoRow = (h) => `<div style="display:flex; align-items:center; gap:${h * 0.28}px">${logos.map((f) => `<img src="${fileUri(f)}" style="height:${h}px">`).join("")}</div>`;
-  const cardCss = `.card { background: #fff; border-radius: 14px; box-shadow: 0 0 0 1.5px rgba(47,58,74,0.12), 0 10px 28px rgba(47,58,74,0.08); }
-    .card h3 { font-family: Georgia, serif; }
-    .row { display: flex; color: #4a5565; } .row svg { flex-shrink: 0; color: ${INK}; }`;
-  const research = `Digital Habits: Focus is based on research on digital distraction by the Centre for Digital Habits, led by Dr Ulrik Lyngs at the University of Oxford.`;
-  const privacy = `Open source, and private by design: we collect no personal data, and only count how many people use Focus.`;
-  if (target.phone) {
-    return page(target, {
-      background: PAPER,
-      colour: INK,
-      css: `${cardCss} h1 { font-size: 30px; line-height: 1.15; padding: 48px 26px 0; } h2 { font-weight: 400; font-size: 20px; margin-top: 10px; padding: 0 30px; }
-        .card { margin: 0 22px 14px; padding: 16px 18px; } .card h3 { font-size: 19px; margin-bottom: 8px; }
-        .row { gap: 10px; font-size: 14px; line-height: 1.35; margin-top: 6px; } .row svg { width: 18px; height: 18px; }`,
-      body: `<h1>Based on 10+ years of award-winning research</h1><h2>to help you take back control of your attention online</h2>
-        <div class="card" style="margin-top:24px">
-          <h3>Research-based</h3>
-          <div class="row">${icons.brain}<span>${research}</span></div>
-          <div style="margin:14px 0 8px">${logoRow(34)}</div>
-          <img src="${source("research-wasted-time.png")}" style="width:100%; display:block; margin-top:6px">
-        </div>
-        <div class="card"><div class="row" style="margin:0">${icons.lock}<span>${privacy}</span></div></div>`,
-    });
-  }
-  // The iPad page is tall enough for the phone's order: one card with the chart under the words, then privacy.
-  if (target.portrait) {
-    return page(target, {
-      background: PAPER,
-      colour: INK,
-      css: `${cardCss} h1 { font-size: 84px; line-height: 1.1; padding: 150px 80px 0; } h2 { font-weight: 400; font-size: 42px; margin-top: 14px; }
-        .cards { position: absolute; left: 100px; right: 100px; top: 470px; display: flex; flex-direction: column; gap: 32px; }
-        .card { padding: 40px 52px; } .card h3 { font-size: 44px; margin-bottom: 14px; }
-        .row { gap: 18px; font-size: 32px; line-height: 1.4; margin-top: 14px; } .row svg { width: 36px; height: 36px; margin-top: 4px; }
-        .thanks { font-size: 28px; color: #4a5565; margin: 24px 0 14px; }`,
-      body: `<h1>Based on 10+ years of award-winning research</h1><h2>to help you take back control of your attention online</h2>
-        <div class="cards">
-          <div class="card">
-            <h3>Research-based</h3>
-            <div class="row">${icons.brain}<span>${research}</span></div>
-            <div class="row">${icons.chart}<span>digitalhabits.org/research</span></div>
-            <div class="thanks">With researchers at</div>
-            ${logoRow(76)}
-            <img src="${source("research-wasted-time.png")}" style="width:600px; display:block; margin:30px auto 0">
-          </div>
-          <div class="card">
-            <h3>Your data stays with you</h3>
-            <div class="row">${icons.lock}<span>${privacy}</span></div>
-            <div class="row">${icons.code}<span>github.com/digitalhabits/dh-focus</span></div>
-          </div>
-        </div>`,
-    });
-  }
+  const logos = ["oxford.png", "maastricht.svg", "santa-clara.png", "copenhagen.svg"].map((f) => path.join(SRC, `logo-${f}`));
+  // Sizes for each drawing: page margin, heading, subheading, words, logo height, space between the parts.
+  const z = target.phone
+    ? { side: 32, h1: 38, h2: 22, text: 20, logo: 46, gap: 56 }
+    : target.portrait
+      ? { side: 150, h1: 92, h2: 46, text: 42, logo: 140, gap: 140 }
+      : { side: 210, h1: 64, h2: 34, text: 30, logo: 104, gap: 76 };
   return page(target, {
     background: PAPER,
     colour: INK,
-    css: `${cardCss} h1 { font-size: 56px; line-height: 1.12; padding: 56px 60px 0; } h2 { font-weight: 400; font-size: 32px; margin-top: 12px; }
-      .card { position: absolute; padding: 26px 30px; } .card h3 { font-size: 30px; margin-bottom: 12px; }
-      .row { gap: 14px; font-size: 22px; line-height: 1.38; margin-top: 10px; } .row svg { width: 26px; height: 26px; margin-top: 2px; }
-      .thanks { font-size: 20px; color: #4a5565; margin: 18px 0 10px; }`,
-    body: `<h1>Based on 10+ years of award-winning research</h1><h2>to help you take back control of your attention online</h2>
-      <div class="card" style="left:80px; top:250px; width:530px; height:590px; padding:22px 30px; display:grid; place-items:center">
-        <img src="${source("research-wasted-time.png")}" style="width:100%; display:block">
-      </div>
-      <div class="card" style="left:650px; top:250px; width:710px">
-        <h3>Research-based</h3>
-        <div class="row">${icons.brain}<span>${research}</span></div>
-        <div class="row">${icons.chart}<span>digitalhabits.org/research</span></div>
-        <div class="thanks">With researchers at</div>
-        ${logoRow(54)}
-      </div>
-      <div class="card" style="left:650px; top:628px; width:710px; height:212px">
-        <h3>Your data stays with you</h3>
-        <div class="row">${icons.lock}<span>${privacy}</span></div>
-        <div class="row">${icons.code}<span>github.com/digitalhabits/dh-focus</span></div>
-      </div>`,
+    css: `.stage { display: flex; flex-direction: column; justify-content: center; } h1, h2, p { text-wrap: balance; }
+      h1 { font-size: ${z.h1}px; line-height: 1.14; padding: 0 ${target.phone ? 24 : 100}px; }
+      h2 { font-weight: 400; font-size: ${z.h2}px; line-height: 1.3; margin-top: ${z.h2 * 0.45}px; padding: 0 ${z.side}px; }
+      .logos { display: flex; justify-content: center; align-items: center; gap: ${z.logo * 0.5}px; margin: ${z.gap}px 0; }
+      .logos img { height: ${z.logo}px; }
+      p { font-size: ${z.text}px; line-height: 1.45; text-align: center; padding: 0 ${z.side}px; }
+      p + p { margin-top: ${z.text}px; }`,
+    body: `<h1>Based on 10+ years of <span style="white-space:nowrap">award-winning</span> research</h1><h2>to help you take back control of your attention online</h2>
+      <div class="logos">${logos.map((f) => `<img src="${fileUri(f)}">`).join("")}</div>
+      <p>From the Centre for Digital Habits, led by Dr Ulrik Lyngs at the University of Oxford.</p>
+      <p>Open source, and private by design: we collect no personal data, and only count how many people use Focus.</p>`,
   });
 }
+
+/** The promo tiles of the Chrome Web Store: the boat, the name, and on the wide one the popup too. */
+async function promoTile(browser, target) {
+  const wide = target.width > 1000;
+  const z = wide ? { boat: 150, name: 116, maker: 24, line: 34, gap: 34 } : { boat: 84, name: 66, maker: 14.5, line: 20, gap: 18 };
+  const popup = wide && (await popupPicture(browser, { url: "https://www.youtube.com/", store: YOUTUBE_HIDDEN, height: 560 }));
+  return page(target, {
+    background: PAPER,
+    colour: INK,
+    stage: { width: target.width, height: target.height },
+    css: `.brand { position: absolute; left: ${wide ? 110 : 0}px; ${wide ? "width: 690px" : "right: 0"}; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .name { display: flex; align-items: center; gap: ${z.gap}px; } .name img { height: ${z.boat}px; }
+      .maker { font-size: ${z.maker}px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: ${MUTED}; margin-left: 0.25em; }
+      h1 { font-size: ${z.name}px; line-height: 1; text-align: left; }
+      p { font-size: ${z.line}px; line-height: 1.4; margin-top: ${z.line * 1.1}px; text-align: center; }`,
+    body: `<div class="brand"><div class="name"><img src="${ICON}"><div><div class="maker">Digital Habits</div><h1>Focus</h1></div></div>
+      <p>Hide distractions on any website</p></div>
+      ${wide ? `<div style="position:absolute; left:900px; top:56px; width:360px; border-radius:14px; overflow:hidden; ${SHADOW}"><img src="${pngUri(popup.picture)}" style="width:100%; display:block"></div>` : ""}`,
+  });
+}
+
+const TILES = [
+  { id: "tile-small-440x280", target: { width: 440, height: 280, scale: 1 } },
+  { id: "tile-marquee-1400x560", target: { width: 1400, height: 560, scale: 1 } },
+];
 
 // The order of the store listing. The first ones show before a person scrolls.
 const SLIDES = [
@@ -745,11 +702,13 @@ const browser = await chromium.launch({ executablePath: shellPath() });
 const shrink = (...args) => new Promise((ok, fail) => execFile("sips", args, (e) => (e ? fail(e) : ok())));
 await Promise.all(
   stores.map(async (store) => {
-    const target = TARGETS[store];
     const dir = path.join(OUT, store, "en");
     fs.mkdirSync(dir, { recursive: true });
-    for (const slide of SLIDES) {
+    const slides = SLIDES.map((slide) => ({ ...slide, target: TARGETS[store] }));
+    if (store === "chrome") slides.push(...TILES.map((tile) => ({ ...tile, make: promoTile })));
+    for (const slide of slides) {
       if (only && !slide.id.startsWith(only)) continue;
+      const { target } = slide;
       const html = await slide.make(browser, target);
       // Drawn at twice the size, then shrunk: cleaner text than drawing small.
       const context = await browser.newContext({ viewport: { width: target.width, height: target.height }, deviceScaleFactor: target.scale * 2 });
