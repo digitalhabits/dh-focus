@@ -16,7 +16,7 @@ const DANISH = {
     'Menu bar': 'Menulinje', 'Home page': 'Startside', 'Watch page': 'Videoside', 'General': 'Generelt', 'Sidebar': 'Sidemenu',
     'Shorts': 'Shorts', 'Subscriptions': 'Abonnementer', 'You': 'Dig', 'History': 'Historik', 'Explore': 'Udforsk',
     'More from YouTube': 'Mere fra YouTube', 'Recommended videos': 'Anbefalede videoer', 'Playables': 'Spillehjørnet',
-    'Explore more topics': 'Udforsk flere emner', 'Related/Up next videos': 'Relaterede/næste videoer',
+    'Explore more topics': 'Forslag til emner', 'Related/Up next videos': 'Relaterede/næste videoer',
     'Entire right sidebar': 'Hele højre side', 'Comments': 'Kommentarer', 'Like numbers': 'Antal likes',
     'Notifications': 'Notifikationer', 'Video thumbnails': 'Miniaturebilleder', 'Account images': 'Profilbilleder',
     'View numbers': 'Antal visninger', 'Subscriber numbers': 'Antal abonnenter', 'Search box': 'Søgefelt',

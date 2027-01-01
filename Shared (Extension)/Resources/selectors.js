@@ -14,7 +14,7 @@ const cssSelectors = {
     youtubeRecVidsCssOn: 'ytd-browse[page-subtype="home"] { visibility: visible !important; } div[tab-identifier="FEwhat_to_watch"] { visibility: visible !important; }',
     youtubeRecVidsCssOff: 'ytd-browse[page-subtype="home"] { display: none; } div[tab-identifier="FEwhat_to_watch"] { display: none !important; }',
     youtubePlayablesCssOn: '',
-    youtubePlayablesCssOff: 'ytd-rich-section-renderer:has(ytd-mini-game-card-view-model) { display: none !important; }',
+    youtubePlayablesCssOff: 'ytd-rich-section-renderer:has(ytd-mini-game-card-view-model), /* its link in the menu */ ytd-guide-entry-renderer:has(> a[href="/playables"]) { display: none !important; }',
     youtubeExploreTopicsCssOn: '',
     youtubeExploreTopicsCssOff: 'ytd-rich-section-renderer:has(ytd-chips-shelf-with-video-shelf-renderer) { display: none !important; }',
     youtubeThumbnailsCssOn: 'yt-thumbnail-view-model, ytd-thumbnail, ytd-playlist-thumbnail, yt-collection-thumbnail-view-model, a.yt-lockup-view-model-wiz__content-image, ytd-rich-item-renderer:has(.ytwTopLandscapeImageLayoutViewModelHostIsClickableAdComponent){ display: block !important; } ytd-thumbnail img, ytd-playlist-thumbnail img { filter: none; } /* mobile */ .media-item-thumbnail-container, .video-thumbnail-img { display: block !important; filter: none; } .reel-shelf-items ytm-reel-item-renderer, .reel-shelf-items .reel-item-endpoint, .video-thumbnail-container-vertical { height: auto !important; }',
