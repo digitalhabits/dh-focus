@@ -3110,6 +3110,9 @@ document.addEventListener('DOMContentLoaded', function () {
             chrome.storage.local.get('classHiding', result => showClassHiding(result.classHiding));
 
             if (currentPlatform) {
+                chrome.tabs.sendMessage(tab[0].id, { type: 'getPageLanguage' }, function (language) {
+                    if (!chrome.runtime.lastError) nameParts(pageLanguage(language));
+                });
                 document.querySelector('.dropdown.' + currentPlatform).classList.add('shown');
                 const websiteToggles = document.getElementById('website-toggles');
                 if (websiteToggles) websiteToggles.style.display = 'none';

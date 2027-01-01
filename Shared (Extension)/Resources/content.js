@@ -2431,6 +2431,8 @@
             if (message.active === true) startSelecting();
             else stopSelecting(false);
             sendResponse({ active: isSelecting });
+        } else if (message.type === 'getPageLanguage') {
+            sendResponse(document.documentElement.lang);
         } else if (message.type === 'getSelectionState') {
             sendResponse({ active: isSelecting });
         } else if (message.type === 'getSessionOverrides') {
