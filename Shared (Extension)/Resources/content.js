@@ -2354,11 +2354,11 @@
     // Tag them with a data attribute so plain CSS options (selectors.js) can hide them;
     // the tag alone changes nothing, so this is safe whether or not the option is on.
     const postTaggers = {
-        // English UI only: Instagram's markup gives suggested posts no other marker.
+        // English and Danish only: Instagram's markup gives suggested posts no other marker.
         instagram: () => {
             // Re-check every post each time: the feed may reuse post elements for new content.
             document.querySelectorAll('main article').forEach(article => {
-                const suggested = [...article.querySelectorAll('span')].some(span => span.childElementCount === 0 && span.textContent.trim() === 'Suggested for you');
+                const suggested = [...article.querySelectorAll('span')].some(span => span.childElementCount === 0 && ['Suggested for you', 'Foreslået til dig'].includes(span.textContent.trim()));
                 article.toggleAttribute('data-dh-suggested', suggested);
             });
         },
